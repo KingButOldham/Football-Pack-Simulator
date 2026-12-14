@@ -1,0 +1,3667 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football Pack Simulator — Division Rivals &amp; Squad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0c101a;
+      color: #f2f5fa;
+      overflow-x: hidden;
+    }
+    .pitch-surface {
+      background: repeating-linear-gradient(
+        to bottom,
+        #184c2c 0px,
+        #184c2c 44px,
+        #1e5a34 44px,
+        #1e5a34 88px
+      );
+      border: 2px solid #c6e2ce;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 0.45; }
+      100% { transform: scale(0.88); opacity: 0.9; }
+    }
+    .walkout-ring {
+      animation: pulseRing 1.4s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101624;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3b58;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#0c101a] text-[#f2f5fa] min-h-screen flex flex-col">
+  <!-- Top Navigation & Resource HUD (Shown outside Start Screen) -->
+  <header id="topHud" class="hidden sticky top-0 z-30 bg-[#121828]/95 backdrop-blur border-b border-[#384460] px-3 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Primary Tabs">
+        <button data-tab="draft" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#384460] bg-[#161c2c] hover:bg-[#222c44] transition">Draft</button>
+        <button data-tab="signature" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#e8445c] bg-[#381622] hover:bg-[#4d1e2e] text-[#ffd4dc] transition">Signature ★</button>
+        <button data-tab="collection" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#384460] bg-[#161c2c] hover:bg-[#222c44] transition">Collection</button>
+        <button data-tab="shop" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#40d6ff] bg-[#18344a] hover:bg-[#204562] text-[#bceeff] transition">Shard Shop</button>
+        <button data-tab="squad" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#38c96c] bg-[#1a3e2a] hover:bg-[#225238] text-[#c8f7d9] transition">Squad</button>
+        <button data-tab="ranked" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#ba76ff] bg-[#36224c] hover:bg-[#472d64] text-[#e7ceff] transition">Ranked Room</button>
+        <button id="btnOpenSaveModal" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#38c96c] bg-[#1c4434] hover:bg-[#255944] text-[#d3fae2] transition">Save / Code</button>
+      </nav>
+
+      <div id="hudStatsBar" class="flex flex-wrap items-center gap-2 text-xs font-bold text-[#f5c642] bg-[#0c101a] border border-[#2c3852] rounded-xl px-3 py-1.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Toast / Status Banner -->
+  <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-3 pt-2.5">
+    <div id="toastInner" class="rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold border flex items-center justify-between gap-3">
+      <span id="toastText"></span>
+      <button id="btnDismissToast" class="text-xs opacity-75 hover:opacity-100 px-2 py-0.5 rounded bg-black/30">✕</button>
+    </div>
+  </div>
+
+  <!-- Main View Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- 1. START SCREEN -->
+    <section id="view-start" class="py-2 sm:py-4">
+      <div class="max-w-5xl mx-auto rounded-3xl bg-[#161c2c] border-2 border-[#f5c642] p-5 sm:p-8 shadow-2xl">
+        <div class="text-center space-y-2 mb-6">
+          <p class="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-[#40d6ff]">
+            SEASON 2026 • CLUBS • WORLD CUP 26 • COMEBACKS • UCL 26 • VERCEL WEB EDITION
+          </p>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            FOOTBALL PACK SIMULATOR
+          </h1>
+          <p class="text-xs sm:text-base text-[#94a0b8] max-w-2xl mx-auto">
+            Open drafts, transfer HK$30 → 300 FC from your ∞ HKD bank, build an 11-man XI with position tax &amp; playstyles, and climb Division Rivals from Pro V.
+          </p>
+        </div>
+
+        <!-- 4 Start Stat Cards (Compact sizing so long division names never overflow) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-7">
+          <div class="rounded-2xl bg-[#101624] border-2 border-[#f5c642] p-4 flex flex-col items-center justify-center text-center min-h-[108px]">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#94a0b8]">COLLECTION</span>
+            <span id="startColCount" class="mt-1.5 text-lg sm:text-xl font-extrabold text-[#f5c642] truncate max-w-full">0 Cards</span>
+          </div>
+
+          <div class="rounded-2xl bg-[#101624] border-2 border-[#40d6ff] p-4 flex flex-col items-center justify-center text-center min-h-[108px]">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#94a0b8]">BANK &amp; FC</span>
+            <span id="startBankFc" class="mt-1.5 text-base sm:text-lg font-extrabold text-[#40d6ff] truncate max-w-full">∞ HKD • 500 FC</span>
+          </div>
+
+          <div class="rounded-2xl bg-[#101624] border-2 border-[#38c96c] p-4 flex flex-col items-center justify-center text-center min-h-[108px]">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#94a0b8]">SHARDS &amp; DRAFTS</span>
+            <span id="startShardsDrafts" class="mt-1.5 text-base sm:text-lg font-extrabold text-[#38c96c] truncate max-w-full">0 Sh • 60 Dr</span>
+          </div>
+
+          <div class="rounded-2xl bg-[#101624] border-2 border-[#ba76ff] p-4 flex flex-col items-center justify-center text-center min-h-[108px]">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#94a0b8]">RANKED ROOM</span>
+            <div id="startRankedDivs" class="mt-1.5 w-full space-y-0.5 text-xs font-extrabold text-[#ba76ff] leading-tight">
+              <div class="truncate">AI: Pro V (0p)</div>
+              <div class="truncate">H2H: Pro V (0p)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary & Quick Navigation Buttons -->
+        <div class="flex flex-col items-center gap-3">
+          <button id="btnEnterSim" class="w-full sm:w-auto min-w-[280px] px-7 py-4 rounded-2xl bg-[#1e5638] hover:bg-[#266b47] border-2 border-[#38c96c] text-white font-extrabold text-base sm:text-lg shadow-lg transition cursor-pointer">
+            Enter Football Pack Simulator
+          </button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
+            <button data-jump="draft" class="jump-btn py-3 px-4 rounded-xl bg-[#101624] hover:bg-[#222c44] border border-[#40d6ff] text-[#40d6ff] font-bold text-sm transition cursor-pointer">
+              Open Drafts
+            </button>
+            <button data-jump="squad" class="jump-btn py-3 px-4 rounded-xl bg-[#101624] hover:bg-[#222c44] border border-[#f5c642] text-[#f5c642] font-bold text-sm transition cursor-pointer">
+              Build 11-Man Squad
+            </button>
+            <button data-jump="ranked" class="jump-btn py-3 px-4 rounded-xl bg-[#101624] hover:bg-[#222c44] border border-[#ba76ff] text-[#ba76ff] font-bold text-sm transition cursor-pointer">
+              Division Rivals
+            </button>
+          </div>
+        </div>
+
+        <p id="startSaveStatus" class="mt-5 text-center text-xs font-semibold text-[#38c96c]"></p>
+      </div>
+    </section>
+
+    <!-- 2. DRAFT TAB -->
+    <section id="view-draft" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-draft-mode="club" class="draft-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Club Draft</button>
+        <button data-draft-mode="world_cup" class="draft-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">World Cup 2026</button>
+        <button data-draft-mode="comeback" class="draft-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Comeback Moments</button>
+        <button data-draft-mode="ucl_2026" class="draft-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Champions League 26</button>
+      </div>
+
+      <div id="draftModePanel" class="rounded-2xl bg-[#161c2c] border border-[#384460] p-4 space-y-3">
+        <!-- Club grid or Special pool banner rendered here -->
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <button id="btnOpen1Draft" class="py-3.5 px-4 rounded-xl bg-[#1e5236] hover:bg-[#266744] border-2 border-[#38c96c] font-extrabold text-sm text-white transition cursor-pointer">
+          Open 1 Draft
+        </button>
+        <button id="btnOpen10Drafts" class="py-3.5 px-4 rounded-xl bg-[#1e5236] hover:bg-[#266744] border-2 border-[#38c96c] font-extrabold text-sm text-white transition cursor-pointer">
+          Open 10 Drafts
+        </button>
+        <button id="btnBankTransferDraft" class="py-3.5 px-4 rounded-xl bg-[#183654] hover:bg-[#1f456b] border-2 border-[#f5c642] font-extrabold text-xs sm:text-sm text-[#ffe38a] transition cursor-pointer">
+          Bank: HK$30 → +300 FC
+        </button>
+        <button id="btnBuyDrafts" class="py-3.5 px-4 rounded-xl bg-[#1a3a56] hover:bg-[#224c70] border-2 border-[#40d6ff] font-extrabold text-xs sm:text-sm text-[#c4f2ff] transition cursor-pointer">
+          300 FC → +10 Drafts
+        </button>
+        <button id="btnBuyRankTokenDraft" class="py-3.5 px-4 rounded-xl bg-[#40244e] hover:bg-[#532f65] border-2 border-[#ba76ff] font-extrabold text-xs sm:text-sm text-[#ebd6ff] disabled:opacity-40 transition cursor-pointer">
+          250 FC → +1 RankTok
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-[#161c2c] border border-[#384460] p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#94a0b8]">
+            PACK LOG &amp; BANK (BALANCE: ∞ HKD | RATE: HK$30 = +300 FC)
+          </h2>
+          <span id="draftPityBadge" class="text-xs font-bold text-[#40d6ff]">Pity: 0/70</span>
+        </div>
+        <div id="packLogList" class="space-y-1.5 max-h-56 overflow-y-auto text-xs font-medium">
+          <!-- Pack log entries -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SIGNATURE ★ TAB -->
+    <section id="view-signature" class="hidden space-y-4">
+      <div id="sigLegendSelector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+        <!-- 8 Signature Legend buttons -->
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-4 flex flex-col items-center justify-center rounded-2xl bg-[#161c2c] border border-[#384460] p-4">
+          <canvas id="sigShowcaseCanvas" width="300" height="420" class="max-w-full h-auto rounded-2xl"></canvas>
+        </div>
+
+        <div class="lg:col-span-8 rounded-2xl bg-[#161c2c] border-2 border-[#e8445c] p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-[#f5c642]">SIGNATURE BOX (CARD HIDDEN UNTIL WON)</h2>
+              <p class="text-xs text-[#94a0b8]">
+                No repeat slots. Includes Yashin (GK), Ronaldinho, Henry, Messi &amp; Neymar with Purple Lvl 3!
+              </p>
+            </div>
+            <span id="sigBoxProgressText" class="text-xs font-bold px-3 py-1 rounded-full bg-[#101624] border border-[#384460] text-[#40d6ff]"></span>
+          </div>
+
+          <div id="sigSlotsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- 8 Box Slots -->
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="btnSigDraw" class="px-6 py-3.5 rounded-xl bg-[#481826] hover:bg-[#5f2033] border-2 border-[#f5c642] font-extrabold text-sm text-[#ffe38a] disabled:opacity-40 transition cursor-pointer">
+              Draw Box (100 FC)
+            </button>
+            <button id="btnSigReset" class="px-5 py-3.5 rounded-xl bg-[#101624] hover:bg-[#222c44] border border-[#384460] font-bold text-sm text-white transition cursor-pointer">
+              Reset Box
+            </button>
+            <button id="btnSigBank" class="px-5 py-3.5 rounded-xl bg-[#183654] hover:bg-[#1f456b] border border-[#f5c642] font-bold text-xs sm:text-sm text-[#ffe38a] transition cursor-pointer">
+              HK$30 → 300 FC
+            </button>
+          </div>
+
+          <p id="sigStatusText" class="text-xs sm:text-sm font-bold text-[#38c96c]"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. COLLECTION TAB -->
+    <section id="view-collection" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-col-filter="pool_a" class="col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">1: Pool A</button>
+          <button data-col-filter="119_plus" class="col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">2: 119+ OVR</button>
+          <button data-col-filter="low_base" class="col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">3: 114-118 Base</button>
+          <button id="btnColBuyToken" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-[#ba76ff] bg-[#382046] hover:bg-[#4b2a5e] text-[#ebd6ff] disabled:opacity-40 transition cursor-pointer">
+            Buy RankTok (250 FC)
+          </button>
+        </div>
+        <div id="colMetaBadge" class="text-xs font-bold text-[#f5c642]"></div>
+      </div>
+
+      <div id="collectionCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Up to 3 full cards per page -->
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-1">
+        <button id="btnColPrev" class="px-4 py-2 rounded-xl bg-[#161c2c] hover:bg-[#222c44] border border-[#384460] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer">← Prev</button>
+        <button id="btnColNext" class="px-4 py-2 rounded-xl bg-[#161c2c] hover:bg-[#222c44] border border-[#384460] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer">Next →</button>
+      </div>
+    </section>
+
+    <!-- 5. SHARD SHOP TAB -->
+    <section id="view-shop" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs sm:text-sm font-bold text-[#40d6ff]">
+          SHARD SHOP (120–124 PlayStyles Only • 119 Plain • No Signature Cards)
+        </p>
+        <span id="shopPageBadge" class="text-xs font-bold text-[#f5c642]">Page 1/1</span>
+      </div>
+
+      <div id="shopCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 3 shop cards per page -->
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-1">
+        <button id="btnShopPrev" class="px-4 py-2 rounded-xl bg-[#161c2c] hover:bg-[#222c44] border border-[#384460] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer">← Prev</button>
+        <button id="btnShopNext" class="px-4 py-2 rounded-xl bg-[#161c2c] hover:bg-[#222c44] border border-[#384460] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer">Next →</button>
+      </div>
+    </section>
+
+    <!-- 6. SQUAD TAB -->
+    <section id="view-squad" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="formationButtonsRow" class="flex flex-wrap items-center gap-1.5">
+          <!-- Formation buttons -->
+        </div>
+        <div id="squadSummaryBadge" class="text-xs sm:text-sm font-extrabold text-[#f5c642]"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Pitch Slots -->
+        <div class="lg:col-span-7 pitch-surface rounded-2xl relative h-[520px] sm:h-[550px] overflow-hidden shadow-inner">
+          <div class="absolute inset-x-0 top-1/2 h-[2px] bg-[#c6e2ce]/70 -translate-y-1/2 pointer-events-none"></div>
+          <div class="absolute left-1/2 top-1/2 w-24 h-24 rounded-full border-2 border-[#c6e2ce]/70 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+          <div id="squadPitchSlots" class="relative w-full h-full">
+            <!-- 11 Formation Slot Buttons -->
+          </div>
+        </div>
+
+        <!-- Bench / Collection Picker -->
+        <div class="lg:col-span-5 rounded-2xl bg-[#161c2c] border border-[#384460] p-4 flex flex-col justify-between min-h-[520px] sm:min-h-[550px]">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 id="squadPickerHeader" class="text-xs sm:text-sm font-extrabold text-[#f5c642] uppercase"></h2>
+              <span id="squadPickerPage" class="text-xs text-[#94a0b8]"></span>
+            </div>
+            <div id="squadCandidatesList" class="space-y-2">
+              <!-- 5 candidate rows per page -->
+            </div>
+          </div>
+
+          <div class="pt-3 space-y-2.5 border-t border-[#2c3852] mt-3">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btnSquadPrev" class="px-3 py-1.5 rounded-lg bg-[#101624] hover:bg-[#222c44] border border-[#384460] text-xs font-bold disabled:opacity-40 cursor-pointer">← Prev</button>
+              <button id="btnSquadNext" class="px-3 py-1.5 rounded-lg bg-[#101624] hover:bg-[#222c44] border border-[#384460] text-xs font-bold disabled:opacity-40 cursor-pointer">Next →</button>
+              <button id="btnSquadClearSlot" class="px-3 py-1.5 rounded-lg bg-[#3c1a1e] hover:bg-[#522328] border border-[#e14c4c] text-xs font-bold text-[#ffaaaa] cursor-pointer">Clear Slot</button>
+              <button id="btnSquadAutoFill" class="px-3 py-1.5 rounded-lg bg-[#1c422e] hover:bg-[#25573d] border border-[#38c96c] text-xs font-bold text-[#c7f9d9] cursor-pointer">Auto-Fill 11</button>
+            </div>
+            <p id="squadStatusMsg" class="text-xs font-semibold text-[#40d6ff]"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RANKED ROOM TAB -->
+    <section id="view-ranked" class="hidden space-y-4">
+      <!-- Sliding Mode Selector Hub -->
+      <div id="rankedSliderView" class="space-y-4">
+        <div class="rounded-2xl bg-[#161c2c] border border-[#384460] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-lg font-black text-[#f5c642]">
+              DIVISION RIVALS — SLIDE &amp; SELECT MODE (10 PTS / DIV • W +3 / D +1 / L -2)
+            </h2>
+            <div class="flex items-center gap-2">
+              <button id="btnSlideVsAi" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-[#40d6ff] bg-[#101624] hover:bg-[#1a2842] text-[#40d6ff] cursor-pointer">← Slide VS AI</button>
+              <button id="btnSlideH2h" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-[#ba76ff] bg-[#101624] hover:bg-[#231836] text-[#ba76ff] cursor-pointer">Slide H2H →</button>
+            </div>
+          </div>
+          <p class="text-xs text-[#94a0b8]">
+            Ladder: Pro V → Pro I → World Class V → World Class I → Legendary V → Legendary I → FC Champion
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div id="slideProgAi" class="rounded-xl bg-[#101624] border border-[#384460] p-2.5"></div>
+            <div id="slideProgH2h" class="rounded-xl bg-[#101624] border border-[#384460] p-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Sliding Track Container -->
+        <div class="overflow-hidden rounded-2xl">
+          <div id="rankedSlideTrack" class="flex flex-col md:flex-row gap-4 transition-transform duration-300 ease-out">
+            <!-- VS AI Card -->
+            <div id="cardModeVsAi" class="w-full md:w-1/2 shrink-0 rounded-2xl bg-[#161c2c] hover:bg-[#1b2337] border-2 border-[#40d6ff] p-5 flex flex-col justify-between space-y-4 transition cursor-pointer">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl font-black text-[#40d6ff]">VS AI</span>
+                  <span id="hubAiDivBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#101624] border border-[#f5c642] text-[#f5c642]">Pro V (0 pts)</span>
+                </div>
+                <ul class="text-xs sm:text-sm text-[#dce4f2] space-y-2 pt-1">
+                  <li>• Higher division = stronger AI squads &amp; PlayStyles</li>
+                  <li>• Strikers push high; last touch on ball is scorer</li>
+                  <li>• Finesse, Power, Trickster &amp; Tiki-Taka shape play</li>
+                  <li>• Goal pauses match 1.5s with scorer card pop-out</li>
+                </ul>
+              </div>
+              <button id="btnEnterVsAi" class="w-full py-3 rounded-xl bg-[#183e56] hover:bg-[#205170] border-2 border-[#40d6ff] font-extrabold text-sm text-white cursor-pointer">
+                Enter VS AI
+              </button>
+            </div>
+
+            <!-- Head to Head Card -->
+            <div id="cardModeH2h" class="w-full md:w-1/2 shrink-0 rounded-2xl bg-[#161c2c] hover:bg-[#1b2337] border-2 border-[#ba76ff] p-5 flex flex-col justify-between space-y-4 transition cursor-pointer">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl font-black text-[#ba76ff]">HEAD TO HEAD</span>
+                  <span id="hubH2hDivBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#101624] border border-[#f5c642] text-[#f5c642]">Pro V (0 pts)</span>
+                </div>
+                <ul class="text-xs sm:text-sm text-[#dce4f2] space-y-2 pt-1">
+                  <li>• Host room, join with 6-char code, or 配對 Match</li>
+                  <li>• Leave before match start with 0 loss penalty</li>
+                  <li>• Ball into net only • last toucher gets goal</li>
+                  <li>• Scorer card pops out for 1.5s on every goal</li>
+                </ul>
+              </div>
+              <button id="btnEnterH2h" class="w-full py-3 rounded-xl bg-[#3e2254] hover:bg-[#522d6e] border-2 border-[#ba76ff] font-extrabold text-sm text-white cursor-pointer">
+                Enter Head to Head
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Match / Room Arena View -->
+      <div id="rankedArenaView" class="hidden space-y-3">
+        <div class="rounded-2xl bg-[#161c2c] border border-[#384460] p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnBackToModes" class="px-3 py-2 rounded-lg bg-[#101624] hover:bg-[#222c44] border border-[#f5c642] text-xs font-bold text-[#f5c642] cursor-pointer">← Modes</button>
+            <button id="btnStartMatch" class="px-3.5 py-2 rounded-lg bg-[#1e5236] hover:bg-[#276845] border border-[#38c96c] text-xs font-extrabold text-white cursor-pointer">Start a Match</button>
+            <button id="btnHostH2hRoom" class="px-3 py-2 rounded-lg bg-[#183a56] hover:bg-[#204c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] disabled:opacity-40 cursor-pointer">Host H2H Room</button>
+            <button id="btnLeaveH2hRoom" class="px-3 py-2 rounded-lg bg-[#3c1a1e] hover:bg-[#522328] border border-[#e14c4c] text-xs font-bold text-[#ffaaaa] disabled:opacity-40 cursor-pointer">Leave Room</button>
+            <button id="btnPairMatch" class="px-3.5 py-2 rounded-lg bg-[#482a12] hover:bg-[#5e3718] border border-[#f5c642] text-xs font-extrabold text-[#ffe38a] cursor-pointer">配對 Match</button>
+            <button id="btnClearMatch" class="px-3 py-2 rounded-lg bg-[#101624] hover:bg-[#222c44] border border-[#384460] text-xs font-bold text-[#dce4f2] cursor-pointer">Clear Pitch</button>
+            <button id="btnPlay18s" class="px-3.5 py-2 rounded-lg bg-[#1e5236] hover:bg-[#276845] border border-[#38c96c] text-xs font-extrabold text-white cursor-pointer">Play 18s</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="inputRoomCode" type="text" maxlength="6" placeholder="Room Code (6 chars)" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs font-mono uppercase text-white w-44" />
+            <input id="inputRoomHostLabel" type="text" maxlength="24" placeholder="Peer / Lobby Label (optional)" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs text-white w-52" />
+            <button id="btnJoinRoomCode" class="px-3.5 py-1.5 rounded-lg bg-[#1a3a56] hover:bg-[#224c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] disabled:opacity-40 cursor-pointer">Join Code</button>
+            <div id="activeRoomPill" class="text-xs font-bold text-[#ba76ff] px-2.5 py-1 rounded-lg bg-[#101624] border border-[#2c3852]">
+              No active H2H room
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div id="arenaProgAi" class="rounded-xl bg-[#101624] border border-[#2c3852] p-2"></div>
+            <div id="arenaProgH2h" class="rounded-xl bg-[#101624] border border-[#2c3852] p-2"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Match Pitch Canvas -->
+          <div class="lg:col-span-7 rounded-2xl bg-[#161c2c] border border-[#384460] p-3">
+            <canvas id="matchPitchCanvas" width="620" height="490" class="w-full h-auto rounded-xl block"></canvas>
+          </div>
+
+          <!-- Goals & PlayStyle Feed -->
+          <div class="lg:col-span-5 rounded-2xl bg-[#161c2c] border border-[#384460] p-4 space-y-2.5 min-h-[420px]">
+            <div class="border-b border-[#2c3852] pb-2">
+              <h3 class="text-sm font-black text-[#f5c642]">LAST TOUCH &amp; PLAYSTYLE GOALS</h3>
+              <p class="text-xs text-[#94a0b8]">Pass → final toucher scores • 1.5s card pop-out</p>
+            </div>
+            <div id="matchGoalsFeed" class="space-y-2 max-h-[410px] overflow-y-auto text-xs">
+              <p class="text-[#94a0b8]">No goals yet — start a match!</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="roomStatusBanner" class="text-xs sm:text-sm font-bold text-[#38c96c]"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. GOAL SCORER POP-OUT OVERLAY (1.5s Pause) -->
+  <div id="goalScorerModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full rounded-3xl bg-[#121828] border-2 border-[#f5c642] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-center gap-6 shadow-2xl">
+      <canvas id="goalScorerCardCanvas" width="296" height="400" class="rounded-2xl shrink-0"></canvas>
+      <div class="space-y-3 text-center sm:text-left flex-1">
+        <div id="goalModalMinute" class="text-2xl font-black text-[#f5c642]">⚽ GOAL!</div>
+        <div id="goalModalScorer" class="text-lg font-extrabold text-white"></div>
+        <div id="goalModalPlaystyle" class="text-sm font-bold text-[#40d6ff]"></div>
+        <p class="text-xs text-[#38c96c] font-semibold">Ball entered opponent's net — final toucher credited!</p>
+        <div id="goalModalCountdown" class="inline-block px-3.5 py-1.5 rounded-xl bg-[#101624] border border-[#f5c642] text-sm font-extrabold text-[#f5c642]">
+          Match Paused: 1.5s
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. WALKOUT / CARD REVEAL MODAL -->
+  <div id="revealModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4">
+    <div id="revealStageContainer" class="flex flex-col items-center justify-center space-y-4">
+      <!-- Walkout animation or revealed card -->
+    </div>
+    <div class="mt-5 flex items-center gap-4">
+      <span id="revealQueueLabel" class="text-xs sm:text-sm font-bold text-[#f5c642]"></span>
+      <button id="btnSkipRevealQueue" class="hidden px-4 py-2 rounded-xl bg-[#3c1a1e] hover:bg-[#522328] border border-[#e14c4c] text-xs font-extrabold text-white cursor-pointer">
+        Skip Queue
+      </button>
+    </div>
+  </div>
+
+  <!-- 10. SAVE / CODE MODAL -->
+  <div id="saveCodeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full rounded-2xl bg-[#161c2c] border-2 border-[#f5c642] p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-black text-[#f5c642]">SAVE CODE &amp; RESTORE</h2>
+        <button id="btnCloseSaveModalX" class="text-[#94a0b8] hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#94a0b8]">
+        Auto-saved to browser storage and generated as a compressed <code class="text-[#40d6ff]">CD1:</code> code. Copy or paste any <code class="text-[#40d6ff]">CD1:</code> code to restore across devices or sessions.
+      </p>
+      <div id="saveModalSummary" class="rounded-xl bg-[#101624] border border-[#2c3852] px-3.5 py-2.5 text-xs font-bold text-[#40d6ff]"></div>
+
+      <div>
+        <label for="saveCodeTextarea" class="block text-xs font-bold text-white mb-1.5">
+          Save Code (edit/paste code below and click Load Save Code):
+        </label>
+        <textarea id="saveCodeTextarea" rows="3" class="w-full rounded-xl bg-[#101624] border-2 border-[#384460] focus:border-[#f5c642] outline-none p-3 text-xs font-mono text-white break-all"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="btnModalCopyCode" class="px-4 py-2.5 rounded-xl bg-[#1c4434] hover:bg-[#255944] border border-[#38c96c] text-xs font-extrabold text-white cursor-pointer">Copy Save Code</button>
+        <button id="btnModalPasteCode" class="px-4 py-2.5 rounded-xl bg-[#1a3a56] hover:bg-[#224c70] border border-[#40d6ff] text-xs font-extrabold text-white cursor-pointer">Paste Clipboard</button>
+        <button id="btnModalLoadCode" class="px-4 py-2.5 rounded-xl bg-[#482a12] hover:bg-[#5e3718] border border-[#f5c642] text-xs font-extrabold text-[#ffe38a] cursor-pointer">Load Save Code</button>
+        <button id="btnModalClose" class="px-4 py-2.5 rounded-xl bg-[#3c1a1e] hover:bg-[#522328] border border-[#e14c4c] text-xs font-extrabold text-white ml-auto cursor-pointer">Close</button>
+      </div>
+
+      <p id="saveModalStatus" class="text-xs sm:text-sm font-bold text-[#38c96c]"></p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & GAME DATA (Adapted from club_draft_pygame.py for Web/Vercel)
+    // =========================================================================
+    const STORAGE_KEY = "club_draft_web_save_v1";
+    const SAVE_CODE_PREFIX = "CD1:";
+
+    const SELL_SHARDS_BY_OVR = {
+      114: 150, 115: 150, 116: 150, 117: 150, 118: 150,
+      119: 300, 120: 600, 121: 1500, 122: 3500, 123: 5000, 124: 10000,
+    };
+
+    const RANK_UP_TOKENS_REQ = { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5 };
+    const RANK_UP_FC_COST = 250;
+    const BANK_TRANSFER_HKD = 30;
+    const BANK_TRANSFER_FC = 300;
+
+    const TOP_PLAYSTYLES = new Set(["Trickster"]);
+    const MID_TO_WEAK_PLAYSTYLES = new Set(["Relentless", "Power Shot", "Tiki-Taka"]);
+
+    const DIVISION_LADDER = [
+      "Pro V", "Pro IV", "Pro III", "Pro II", "Pro I",
+      "World Class V", "World Class IV", "World Class III", "World Class II", "World Class I",
+      "Legendary V", "Legendary IV", "Legendary III", "Legendary II", "Legendary I",
+      "FC Champion",
+    ];
+    const POINTS_PER_DIVISION = 10;
+
+    const FORMATIONS = {
+      "4-3-3 1 AM": [
+        ["GK", ["GK"], [0.50, 0.89]],
+        ["LB", ["LB", "CB"], [0.16, 0.71]],
+        ["LCB", ["CB", "LB", "RB"], [0.38, 0.74]],
+        ["RCB", ["CB", "LB", "RB"], [0.62, 0.74]],
+        ["RB", ["RB", "CB"], [0.84, 0.71]],
+        ["LCM", ["CM", "CDM", "CAM"], [0.28, 0.53]],
+        ["RCM", ["CM", "CDM", "CAM"], [0.72, 0.53]],
+        ["CAM", ["CAM", "CM", "CF"], [0.50, 0.38]],
+        ["LW", ["LW", "CF", "ST"], [0.18, 0.24]],
+        ["ST", ["ST", "CF", "LW", "RW"], [0.50, 0.17]],
+        ["RW", ["RW", "CF", "ST"], [0.82, 0.24]],
+      ],
+      "4-3-3": [
+        ["GK", ["GK"], [0.50, 0.89]],
+        ["LB", ["LB", "CB"], [0.16, 0.71]],
+        ["LCB", ["CB", "LB", "RB"], [0.38, 0.74]],
+        ["RCB", ["CB", "LB", "RB"], [0.62, 0.74]],
+        ["RB", ["RB", "CB"], [0.84, 0.71]],
+        ["LCM", ["CM", "CDM", "CAM"], [0.25, 0.49]],
+        ["CM", ["CM", "CDM", "CAM"], [0.50, 0.51]],
+        ["RCM", ["CM", "CDM", "CAM"], [0.75, 0.49]],
+        ["LW", ["LW", "CF", "ST"], [0.18, 0.24]],
+        ["ST", ["ST", "CF", "LW", "RW"], [0.50, 0.17]],
+        ["RW", ["RW", "CF", "ST"], [0.82, 0.24]],
+      ],
+      "4-3-3 1 DM": [
+        ["GK", ["GK"], [0.50, 0.89]],
+        ["LB", ["LB", "CB"], [0.16, 0.71]],
+        ["LCB", ["CB", "LB", "RB"], [0.38, 0.74]],
+        ["RCB", ["CB", "LB", "RB"], [0.62, 0.74]],
+        ["RB", ["RB", "CB"], [0.84, 0.71]],
+        ["CDM", ["CDM", "CM"], [0.50, 0.57]],
+        ["LCM", ["CM", "CAM", "CDM"], [0.28, 0.42]],
+        ["RCM", ["CM", "CAM", "CDM"], [0.72, 0.42]],
+        ["LW", ["LW", "CF", "ST"], [0.18, 0.24]],
+        ["ST", ["ST", "CF", "LW", "RW"], [0.50, 0.17]],
+        ["RW", ["RW", "CF", "ST"], [0.82, 0.24]],
+      ],
+      "4-2-3-1": [
+        ["GK", ["GK"], [0.50, 0.89]],
+        ["LB", ["LB", "CB"], [0.16, 0.71]],
+        ["LCB", ["CB", "LB", "RB"], [0.38, 0.74]],
+        ["RCB", ["CB", "LB", "RB"], [0.62, 0.74]],
+        ["RB", ["RB", "CB"], [0.84, 0.71]],
+        ["LDM", ["CDM", "CM"], [0.36, 0.56]],
+        ["RDM", ["CDM", "CM"], [0.64, 0.56]],
+        ["LAM", ["CAM", "LW", "CM"], [0.22, 0.37]],
+        ["CAM", ["CAM", "CF", "CM"], [0.50, 0.36]],
+        ["RAM", ["CAM", "RW", "CM"], [0.78, 0.37]],
+        ["ST", ["ST", "CF"], [0.50, 0.17]],
+      ],
+      "5-4-1": [
+        ["GK", ["GK"], [0.50, 0.89]],
+        ["LWB", ["LB", "CB"], [0.12, 0.66]],
+        ["LCB", ["CB", "LB", "RB"], [0.30, 0.73]],
+        ["CB", ["CB", "CDM"], [0.50, 0.75]],
+        ["RCB", ["CB", "LB", "RB"], [0.70, 0.73]],
+        ["RWB", ["RB", "CB"], [0.88, 0.66]],
+        ["LM", ["LW", "LB", "CM"], [0.18, 0.45]],
+        ["LCM", ["CM", "CDM", "CAM"], [0.39, 0.47]],
+        ["RCM", ["CM", "CDM", "CAM"], [0.61, 0.47]],
+        ["RM", ["RW", "RB", "CM"], [0.82, 0.45]],
+        ["ST", ["ST", "CF", "LW", "RW"], [0.50, 0.20]],
+      ],
+    };
+    const FORMATION_NAMES = Object.keys(FORMATIONS);
+
+    const SLOT_TO_GROUP = {
+      GK: "GK", LB: "DEF", LCB: "DEF", CB: "DEF", RCB: "DEF", RB: "DEF",
+      LWB: "DEF", RWB: "DEF", CDM: "MID", LDM: "MID", RDM: "MID",
+      LCM: "MID", CM: "MID", RCM: "MID", CAM: "MID",
+      LAM: "ATT", RAM: "ATT", LM: "ATT", RM: "ATT", LW: "ATT", RW: "ATT", ST: "ATT",
+    };
+
+    const POS_TO_GROUP = {
+      GK: "GK", CB: "DEF", LB: "DEF", RB: "DEF",
+      CDM: "MID", CM: "MID", CAM: "MID",
+      LW: "ATT", RW: "ATT", CF: "ATT", ST: "ATT",
+    };
+
+    const PIXEL_TEMPLATES = {
+      forward: [
+        ".....HHHHH.....",
+        "....HHHHHHH....",
+        "....HSSSSSH....",
+        "....HSESESH....",
+        "....HSSSSSH....",
+        ".....SSSSS.....",
+        "...KKKKKKKKK...",
+        "..KKKAKKKAKKK..",
+        ".KKKKAKKKAKKKK.",
+        ".SS.KKKKKKK.SS.",
+        ".SS.KKKKKKK.SS.",
+        "....BBBBBBB....",
+        "....BBB.BBB....",
+        "....SSS.SSS....",
+        "...HHHH.HHHH...",
+      ],
+      midfielder: [
+        "....HHHHHHH....",
+        "...HHHHHHHHH...",
+        "....HSSSSSH....",
+        "....HSESESH....",
+        ".....SSSSS.....",
+        "......KKK......",
+        "...KKKKKKKKK...",
+        "..KKKKKKKKKKK..",
+        ".SS.KKAAAKK.SS.",
+        ".SS.KKAAAKK.SS.",
+        "....KKKKKKK....",
+        "....BBBBBBB....",
+        "....BBB.BBB....",
+        "....SSS.SSS....",
+        "...HHHH.HHHH...",
+      ],
+      defender: [
+        ".....HHHHH.....",
+        "....HHHHHHH....",
+        "....HSSSSSH....",
+        "....HSESESH....",
+        ".....SSSSS.....",
+        "..KKKKKKKKKKK..",
+        ".KKKKKKKKKKKKK.",
+        ".KKKKAAKAAKKKK.",
+        ".SS.KKKKKKK.SS.",
+        ".SS.KKKKKKK.SS.",
+        "....BBBBBBB....",
+        "....BBB.BBB....",
+        "....SSS.SSS....",
+        "...HHHH.HHHH...",
+        "...HHHH.HHHH...",
+      ],
+      icon: [
+        ".....HHHHH.....",
+        "....HHHHHHH....",
+        "....HSSSSSH....",
+        "....HSESESH....",
+        ".....SSSSS.....",
+        "...AAKKKKKAA...",
+        "..AAKKKKKKKAA..",
+        ".AAKKKKKKKKKAA.",
+        ".SS.KKKKKKK.SS.",
+        ".SS.KKKKKKK.SS.",
+        "....BBBBBBB....",
+        "....BBB.BBB....",
+        "....SSS.SSS....",
+        "...HHHH.HHHH...",
+        "...HHHH.HHHH...",
+      ],
+    };
+
+    function makeClub(kit, accent, c124, c123, c122, c121List, c120List, c119List) {
+      return {
+        kit,
+        accent,
+        top_cards: { 124: c124, 123: c123, 122: c122 },
+        tiered_cards: { 121: c121List, 120: c120List, 119: c119List },
+      };
+    }
+
+    const CLUB_DATA = {
+      "Man City": makeClub(
+        [108, 171, 221], [255, 255, 255],
+        ["Yaya Touré", "Legend", "Ivory Coast", "CM", "midfielder", [25, 25, 28], [115, 72, 48], [["Incisive Through", 2], ["Power Shot", 1]]],
+        ["Rodri", "Featured", "Spain", "CDM", "midfielder", [45, 34, 26], [232, 190, 158], [["Tiki-Taka", 2], ["Relentless", 1]]],
+        ["Vincent Kompany", "Legend", "Belgium", "CB", "defender", [30, 30, 34], [132, 86, 58], [["Anticipate", 1]]],
+        [
+          ["Erling Haaland", "Club Star", "Norway", "ST", "forward", [222, 192, 118], [242, 206, 178], [["Power Shot", 1]]],
+          ["Josko Gvardiol", "Club Star", "Croatia", "CB", "defender", [35, 28, 24], [234, 192, 160], [["Anticipate", 1]]],
+          ["Bernardo Silva", "Club Star", "Portugal", "CM", "midfielder", [62, 46, 34], [234, 192, 160], [["Tiki-Taka", 1]]],
+        ],
+        [
+          ["Phil Foden", "Club Star", "England", "LW", "forward", [65, 48, 34], [240, 200, 172], [["Trickster", 1]]],
+          ["Jérémy Doku", "Club Star", "Belgium", "LW", "forward", [22, 22, 25], [108, 68, 45], [["Trickster", 1]]],
+          ["Mateo Kovačić", "Club Star", "Croatia", "CM", "midfielder", [38, 30, 24], [228, 186, 154], [["Relentless", 1]]],
+        ],
+        [
+          ["Kevin De Bruyne", "Club Star", "Belgium", "CAM", "midfielder", [215, 175, 95], [242, 205, 178], []],
+          ["Rico Lewis", "Club Star", "England", "RB", "defender", [75, 55, 38], [238, 198, 170], []],
+          ["Savinho", "Club Star", "Brazil", "RW", "forward", [24, 24, 28], [156, 108, 74], []],
+        ]
+      ),
+      "Arsenal": makeClub(
+        [218, 41, 28], [255, 255, 255],
+        ["Thierry Henry", "Legend", "France", "ST", "forward", [25, 25, 28], [125, 80, 52], [["Finesse Shots", 2], ["Rapid", 1]]],
+        ["Bukayo Saka", "Featured", "England", "RW", "forward", [22, 22, 25], [108, 68, 45], [["Finesse Shots", 1], ["Trickster", 1]]],
+        ["Dennis Bergkamp", "Legend", "Netherlands", "CF", "icon", [195, 155, 85], [240, 202, 175], [["Trickster", 1]]],
+        [
+          ["William Saliba", "Club Star", "France", "CB", "defender", [22, 22, 25], [112, 68, 44], [["Anticipate", 1]]],
+          ["Declan Rice", "Club Star", "England", "CDM", "midfielder", [70, 50, 35], [238, 198, 170], [["Relentless", 1]]],
+          ["Gabriel Magalhães", "Club Star", "Brazil", "CB", "defender", [22, 22, 25], [114, 70, 46], [["Anticipate", 1]]],
+        ],
+        [
+          ["Martin Ødegaard", "Club Star", "Norway", "CAM", "midfielder", [195, 165, 102], [242, 206, 178], [["Tiki-Taka", 1]]],
+          ["David Raya", "Club Star", "Spain", "GK", "defender", [45, 34, 26], [232, 190, 158], [["Deflector", 1]]],
+          ["Ethan Nwaneri", "Club Star", "England", "CAM", "midfielder", [22, 22, 25], [118, 74, 48], [["Finesse Shots", 1]]],
+        ],
+        [
+          ["Myles Lewis-Skelly", "Club Star", "England", "LB", "defender", [22, 22, 25], [116, 72, 46], []],
+          ["Gabriel Martinelli", "Club Star", "Brazil", "LW", "forward", [42, 32, 24], [228, 186, 154], []],
+          ["Riccardo Calafiori", "Club Star", "Italy", "LB", "defender", [118, 86, 56], [238, 198, 170], []],
+        ]
+      ),
+      "Chelsea": makeClub(
+        [3, 70, 148], [255, 255, 255],
+        ["Didier Drogba", "Legend", "Ivory Coast", "ST", "forward", [25, 25, 28], [110, 68, 44], [["Power Shot", 2], ["Clinical Finisher", 1]]],
+        ["Cole Palmer", "Featured", "England", "CAM", "midfielder", [130, 100, 65], [242, 206, 180], [["Trickster", 2]]],
+        ["Frank Lampard", "Legend", "England", "CM", "midfielder", [85, 60, 40], [238, 198, 170], [["Tiki-Taka", 1]]],
+        [
+          ["Eden Hazard", "Club Star", "Belgium", "LW", "forward", [55, 40, 28], [238, 198, 170], [["Trickster", 1]]],
+          ["Moisés Caicedo", "Club Star", "Ecuador", "CDM", "midfielder", [22, 22, 25], [118, 74, 48], [["Relentless", 1]]],
+          ["Enzo Fernández", "Club Star", "Argentina", "CM", "midfielder", [145, 112, 72], [238, 198, 170], [["Incisive Through", 1]]],
+        ],
+        [
+          ["Reece James", "Club Star", "England", "RB", "defender", [24, 24, 28], [148, 100, 68], [["Relentless", 1]]],
+          ["Pedro Neto", "Club Star", "Portugal", "RW", "forward", [65, 48, 34], [234, 192, 160], [["Rapid", 1]]],
+          ["Levi Colwill", "Club Star", "England", "CB", "defender", [24, 24, 28], [144, 96, 66], [["Anticipate", 1]]],
+        ],
+        [
+          ["Malo Gusto", "Club Star", "France", "RB", "defender", [22, 22, 25], [114, 70, 46], []],
+          ["Christopher Nkunku", "Club Star", "France", "CAM", "midfielder", [24, 24, 28], [124, 78, 50], []],
+          ["Marc Cucurella", "Club Star", "Spain", "LB", "defender", [145, 102, 68], [236, 196, 168], []],
+        ]
+      ),
+      "Tottenham": makeClub(
+        [240, 244, 250], [19, 34, 87],
+        ["Gareth Bale", "Legend", "Wales", "RW", "forward", [95, 68, 45], [238, 198, 170], [["Rapid", 2], ["Power Shot", 1]]],
+        ["Son Heung-min", "Featured", "South Korea", "LW", "forward", [24, 24, 28], [225, 185, 148], [["Finesse Shots", 1], ["Rapid", 1]]],
+        ["Ledley King", "Legend", "England", "CB", "defender", [25, 25, 28], [118, 74, 48], [["Anticipate", 1]]],
+        [
+          ["Harry Kane", "Club Star", "England", "ST", "forward", [125, 95, 62], [242, 206, 178], [["Finesse Shots", 1]]],
+          ["Cristian Romero", "Club Star", "Argentina", "CB", "defender", [45, 34, 26], [228, 186, 154], [["Anticipate", 1]]],
+          ["Dejan Kulusevski", "Club Star", "Sweden", "RW", "forward", [130, 98, 62], [240, 202, 175], [["Finesse Shots", 1]]],
+        ],
+        [
+          ["Micky van de Ven", "Club Star", "Netherlands", "CB", "defender", [165, 132, 78], [242, 206, 178], [["Relentless", 1]]],
+          ["James Maddison", "Club Star", "England", "CAM", "midfielder", [92, 66, 44], [240, 200, 172], [["Tiki-Taka", 1]]],
+          ["Mikey Moore", "Club Star", "England", "LW", "forward", [82, 58, 38], [238, 198, 170], [["Trickster", 1]]],
+        ],
+        [
+          ["Pedro Porro", "Club Star", "Spain", "RB", "defender", [65, 48, 34], [232, 190, 158], []],
+          ["Rodrigo Bentancur", "Club Star", "Uruguay", "CM", "midfielder", [48, 36, 28], [228, 186, 154], []],
+          ["Lucas Bergvall", "Club Star", "Sweden", "CM", "midfielder", [198, 168, 105], [242, 206, 178], []],
+        ]
+      ),
+      "Aston Villa": makeClub(
+        [103, 14, 54], [149, 191, 229],
+        ["Peter Schmeichel", "Legend", "Denmark", "GK", "defender", [215, 180, 105], [242, 206, 178], [["Deflector", 2], ["Rush Out", 1]]],
+        ["Ollie Watkins", "Featured", "England", "ST", "forward", [25, 25, 28], [150, 102, 70], [["Rapid", 2]]],
+        ["Paul McGrath", "Legend", "Ireland", "CB", "defender", [28, 28, 32], [138, 92, 62], [["Anticipate", 1]]],
+        [
+          ["Emiliano Martínez", "Club Star", "Argentina", "GK", "defender", [45, 35, 28], [224, 182, 148], [["Rush Out", 1]]],
+          ["Youri Tielemans", "Club Star", "Belgium", "CM", "midfielder", [82, 58, 38], [238, 198, 170], [["Tiki-Taka", 1]]],
+          ["Pau Torres", "Club Star", "Spain", "CB", "defender", [95, 68, 45], [236, 196, 168], [["Anticipate", 1]]],
+        ],
+        [
+          ["Morgan Rogers", "Club Star", "England", "CAM", "midfielder", [24, 24, 28], [156, 108, 74], [["Trickster", 1]]],
+          ["Amadou Onana", "Club Star", "Belgium", "CDM", "midfielder", [22, 22, 25], [108, 66, 44], [["Relentless", 1]]],
+          ["Jacob Ramsey", "Club Star", "England", "LW", "forward", [65, 48, 34], [236, 196, 168], [["Rapid", 1]]],
+        ],
+        [
+          ["Boubacar Kamara", "Club Star", "France", "CDM", "midfielder", [22, 22, 26], [116, 72, 46], []],
+          ["Ezri Konsa", "Club Star", "England", "CB", "defender", [24, 24, 28], [136, 90, 60], []],
+          ["Ian Maatsen", "Club Star", "Netherlands", "LB", "defender", [22, 22, 25], [124, 78, 50], []],
+        ]
+      ),
+      "Man United": makeClub(
+        [218, 41, 28], [25, 25, 28],
+        ["Cristiano Ronaldo", "Legend", "Portugal", "LW", "forward", [32, 26, 22], [218, 174, 138], [["Trickster", 2], ["Power Shot", 1]]],
+        ["Bruno Fernandes", "Featured", "Portugal", "CAM", "midfielder", [45, 34, 26], [224, 182, 148], [["Incisive Through", 1], ["Tiki-Taka", 1]]],
+        ["Wayne Rooney", "Legend", "England", "ST", "forward", [115, 82, 55], [240, 196, 170], [["Power Shot", 1]]],
+        [
+          ["Rio Ferdinand", "Club Star", "England", "CB", "defender", [25, 25, 28], [144, 96, 66], [["Anticipate", 1]]],
+          ["Matthijs de Ligt", "Club Star", "Netherlands", "CB", "defender", [145, 112, 72], [240, 202, 175], [["Anticipate", 1]]],
+          ["Amad Diallo", "Club Star", "Ivory Coast", "RW", "forward", [22, 22, 25], [112, 68, 44], [["Trickster", 1]]],
+        ],
+        [
+          ["Kobbie Mainoo", "Club Star", "England", "CM", "midfielder", [22, 22, 25], [118, 74, 48], [["Tiki-Taka", 1]]],
+          ["Manuel Ugarte", "Club Star", "Uruguay", "CDM", "midfielder", [38, 30, 24], [226, 184, 150], [["Relentless", 1]]],
+          ["Rasmus Højlund", "Club Star", "Denmark", "ST", "forward", [138, 104, 68], [240, 202, 175], [["Power Shot", 1]]],
+        ],
+        [
+          ["Lisandro Martínez", "Club Star", "Argentina", "CB", "defender", [35, 28, 24], [220, 178, 144], []],
+          ["Diogo Dalot", "Club Star", "Portugal", "RB", "defender", [52, 38, 28], [232, 190, 158], []],
+          ["Shea Lacey", "Club Star", "England", "RW", "forward", [105, 76, 50], [238, 198, 170], []],
+        ]
+      ),
+      "Liverpool": makeClub(
+        [200, 16, 46], [246, 235, 97],
+        ["Steven Gerrard", "Legend", "England", "CM", "midfielder", [75, 52, 35], [238, 198, 170], [["Power Shot", 2], ["Tiki-Taka", 1]]],
+        ["Mohamed Salah", "Featured", "Egypt", "RW", "forward", [25, 22, 20], [196, 148, 110], [["Finesse Shots", 2]]],
+        ["Kenny Dalglish", "Legend", "Scotland", "ST", "icon", [90, 62, 42], [240, 202, 175], [["Trickster", 1]]],
+        [
+          ["Virgil van Dijk", "Club Star", "Netherlands", "CB", "defender", [35, 28, 24], [168, 120, 84], [["Anticipate", 1]]],
+          ["Dominik Szoboszlai", "Club Star", "Hungary", "CAM", "midfielder", [155, 122, 76], [240, 202, 175], [["Power Shot", 1]]],
+          ["Ryan Gravenberch", "Club Star", "Netherlands", "CDM", "midfielder", [22, 22, 25], [116, 72, 46], [["Tiki-Taka", 1]]],
+        ],
+        [
+          ["Alisson Becker", "Club Star", "Brazil", "GK", "defender", [60, 42, 28], [226, 184, 150], [["Cross Claimer", 1]]],
+          ["Luis Díaz", "Club Star", "Colombia", "LW", "forward", [24, 24, 28], [178, 130, 94], [["Rapid", 1]]],
+          ["Ibrahima Konaté", "Club Star", "France", "CB", "defender", [22, 22, 25], [110, 68, 44], [["Anticipate", 1]]],
+        ],
+        [
+          ["Alexis Mac Allister", "Club Star", "Argentina", "CM", "midfielder", [58, 42, 30], [236, 196, 168], []],
+          ["Conor Bradley", "Club Star", "Northern Ireland", "RB", "defender", [85, 60, 40], [238, 198, 170], []],
+          ["Trey Nyoni", "Club Star", "England", "CM", "midfielder", [22, 22, 25], [118, 74, 48], []],
+        ]
+      ),
+      "Brighton": makeClub(
+        [0, 87, 184], [255, 255, 255],
+        ["Bobby Zamora", "Legend", "England", "ST", "forward", [28, 26, 25], [172, 124, 88], [["Power Shot", 2], ["Clinical Finisher", 1]]],
+        ["Kaoru Mitoma", "Featured", "Japan", "LW", "forward", [22, 22, 26], [228, 188, 152], [["Trickster", 1], ["Rapid", 1]]],
+        ["Lewis Dunk", "Legend", "England", "CB", "defender", [110, 82, 56], [240, 202, 175], [["Anticipate", 1]]],
+        [
+          ["João Pedro", "Club Star", "Brazil", "ST", "forward", [24, 24, 28], [162, 114, 80], [["Finesse Shots", 1]]],
+          ["Georginio Rutter", "Club Star", "France", "CAM", "midfielder", [24, 24, 28], [124, 78, 50], [["Trickster", 1]]],
+          ["Jan Paul van Hecke", "Club Star", "Netherlands", "CB", "defender", [132, 98, 64], [238, 198, 170], [["Anticipate", 1]]],
+        ],
+        [
+          ["Carlos Baleba", "Club Star", "Cameroon", "CDM", "midfielder", [22, 22, 25], [105, 64, 42], [["Relentless", 1]]],
+          ["Charalampos Kostoulas", "Club Star", "Greece", "ST", "forward", [68, 50, 36], [234, 194, 162], [["Power Shot", 1]]],
+          ["Yasin Ayari", "Club Star", "Sweden", "CM", "midfielder", [45, 34, 26], [226, 184, 150], [["Tiki-Taka", 1]]],
+        ],
+        [
+          ["Yankuba Minteh", "Club Star", "Gambia", "RW", "forward", [22, 22, 25], [102, 62, 40], []],
+          ["Pervis Estupiñán", "Club Star", "Ecuador", "LB", "defender", [22, 22, 25], [118, 74, 48], []],
+          ["Mats Wieffer", "Club Star", "Netherlands", "CDM", "midfielder", [145, 112, 72], [240, 202, 175], []],
+        ]
+      ),
+      "Bayern Munich": makeClub(
+        [220, 5, 45], [255, 255, 255],
+        ["Franz Beckenbauer", "Legend", "Germany", "CB", "defender", [85, 60, 40], [238, 198, 170], [["Anticipate", 2], ["Relentless", 1]]],
+        ["Jamal Musiala", "Featured", "Germany", "CAM", "midfielder", [25, 25, 28], [158, 110, 76], [["Trickster", 2]]],
+        ["Gerd Müller", "Legend", "Germany", "ST", "forward", [55, 40, 28], [236, 196, 168], [["Clinical Finisher", 1]]],
+        [
+          ["Michael Olise", "Club Star", "France", "RW", "forward", [24, 24, 28], [152, 104, 72], [["Finesse Shots", 1]]],
+          ["Harry Kane", "Club Star", "England", "ST", "forward", [125, 95, 62], [242, 206, 178], [["Power Shot", 1]]],
+          ["Dayot Upamecano", "Club Star", "France", "CB", "defender", [22, 22, 25], [110, 68, 44], [["Anticipate", 1]]],
+        ],
+        [
+          ["Joshua Kimmich", "Club Star", "Germany", "CDM", "midfielder", [130, 98, 62], [240, 202, 175], [["Relentless", 1]]],
+          ["Aleksandar Pavlović", "Club Star", "Germany", "CM", "midfielder", [72, 52, 36], [238, 198, 170], [["Tiki-Taka", 1]]],
+          ["Lennart Karl", "Club Star", "Germany", "CAM", "midfielder", [92, 66, 44], [238, 198, 170], [["Trickster", 1]]],
+        ],
+        [
+          ["Alphonso Davies", "Club Star", "Canada", "LB", "defender", [22, 22, 25], [112, 68, 44], []],
+          ["Kim Min-jae", "Club Star", "South Korea", "CB", "defender", [24, 24, 28], [225, 185, 148], []],
+          ["Serge Gnabry", "Club Star", "Germany", "RW", "forward", [24, 24, 28], [150, 102, 70], []],
+        ]
+      ),
+      "Real Madrid": makeClub(
+        [245, 247, 252], [212, 175, 55],
+        ["Zinedine Zidane", "Legend", "France", "CAM", "midfielder", [220, 182, 152], [220, 182, 152], [["Trickster", 2], ["Tiki-Taka", 1]]],
+        ["Jude Bellingham", "Featured", "England", "CAM", "midfielder", [25, 25, 28], [152, 104, 72], [["Trickster", 1], ["Incisive Through", 1]]],
+        ["Roberto Carlos", "Legend", "Brazil", "LB", "defender", [148, 100, 68], [148, 100, 68], [["Power Shot", 1]]],
+        [
+          ["Vinícius Júnior", "Club Star", "Brazil", "LW", "forward", [22, 22, 25], [114, 70, 46], [["Trickster", 1]]],
+          ["Kylian Mbappé", "Club Star", "France", "ST", "forward", [22, 22, 25], [114, 70, 46], [["Rapid", 1]]],
+          ["Aurélien Tchouaméni", "Club Star", "France", "CDM", "midfielder", [22, 22, 25], [112, 68, 44], [["Anticipate", 1]]],
+        ],
+        [
+          ["Federico Valverde", "Club Star", "Uruguay", "CM", "midfielder", [50, 38, 28], [232, 190, 158], [["Relentless", 1]]],
+          ["Eduardo Camavinga", "Club Star", "France", "CM", "midfielder", [22, 22, 25], [110, 68, 44], [["Relentless", 1]]],
+          ["Rodrygo", "Club Star", "Brazil", "RW", "forward", [35, 28, 24], [175, 126, 90], [["Finesse Shots", 1]]],
+        ],
+        [
+          ["Antonio Rüdiger", "Club Star", "Germany", "CB", "defender", [22, 22, 26], [112, 70, 46], []],
+          ["Arda Güler", "Club Star", "Turkey", "CAM", "midfielder", [42, 32, 24], [232, 190, 158], []],
+          ["Franco Mastantuono", "Club Star", "Argentina", "RW", "forward", [178, 146, 88], [238, 198, 170], []],
+        ]
+      ),
+      "Barcelona": makeClub(
+        [165, 0, 68], [0, 77, 152],
+        ["Lionel Messi", "Legend", "Argentina", "RW", "forward", [65, 45, 32], [232, 190, 158], [["Finesse Shots", 2], ["Tiki-Taka", 1]]],
+        ["Lamine Yamal", "Featured", "Spain", "RW", "forward", [25, 25, 28], [168, 120, 84], [["Trickster", 2]]],
+        ["Ronaldinho", "Legend", "Brazil", "LW", "icon", [25, 22, 20], [145, 96, 64], [["Trickster", 1]]],
+        [
+          ["Pedri", "Club Star", "Spain", "CM", "midfielder", [45, 34, 26], [228, 186, 154], [["Tiki-Taka", 1]]],
+          ["Pau Cubarsí", "Club Star", "Spain", "CB", "defender", [52, 38, 28], [234, 192, 160], [["Anticipate", 1]]],
+          ["Gavi", "Club Star", "Spain", "CM", "midfielder", [58, 42, 30], [232, 190, 158], [["Relentless", 1]]],
+        ],
+        [
+          ["Ferran Torres", "Club Star", "Spain", "LW", "forward", [68, 50, 36], [234, 194, 162], [["Rapid", 1]]],
+          ["Marc Bernal", "Club Star", "Spain", "CDM", "midfielder", [62, 46, 34], [232, 190, 158], [["Tiki-Taka", 1]]],
+          ["Dani Olmo", "Club Star", "Spain", "CAM", "midfielder", [75, 55, 38], [234, 192, 160], [["Incisive Through", 1]]],
+        ],
+        [
+          ["Jules Koundé", "Club Star", "France", "RB", "defender", [22, 22, 25], [118, 74, 48], []],
+          ["Alejandro Balde", "Club Star", "Spain", "LB", "defender", [22, 22, 25], [116, 72, 46], []],
+          ["Fermín López", "Club Star", "Spain", "CM", "midfielder", [55, 40, 30], [230, 188, 156], []],
+        ]
+      ),
+      "PSG": makeClub(
+        [0, 65, 112], [218, 41, 28],
+        ["Zlatan Ibrahimović", "Legend", "Sweden", "ST", "forward", [62, 44, 32], [230, 188, 156], [["Power Shot", 2], ["Trickster", 1]]],
+        ["Ousmane Dembélé", "Featured", "France", "RW", "forward", [24, 24, 28], [112, 70, 46], [["Trickster", 1], ["Rapid", 1]]],
+        ["Jay-Jay Okocha", "Legend", "Nigeria", "CAM", "midfielder", [24, 24, 28], [108, 66, 44], [["Trickster", 1]]],
+        [
+          ["Khvicha Kvaratskhelia", "Club Star", "Georgia", "LW", "forward", [32, 26, 22], [234, 192, 160], [["Trickster", 1]]],
+          ["Achraf Hakimi", "Club Star", "Morocco", "RB", "defender", [25, 25, 28], [195, 150, 115], [["Rapid", 1]]],
+          ["Warren Zaïre-Emery", "Club Star", "France", "CM", "midfielder", [22, 22, 25], [118, 74, 48], [["Relentless", 1]]],
+        ],
+        [
+          ["Nuno Mendes", "Club Star", "Portugal", "LB", "defender", [24, 24, 28], [146, 98, 66], [["Relentless", 1]]],
+          ["João Neves", "Club Star", "Portugal", "CDM", "midfielder", [72, 52, 36], [236, 196, 168], [["Tiki-Taka", 1]]],
+          ["Désiré Doué", "Club Star", "France", "RW", "forward", [22, 22, 25], [124, 78, 50], [["Trickster", 1]]],
+        ],
+        [
+          ["Vitinha", "Club Star", "Portugal", "CM", "midfielder", [55, 40, 30], [228, 186, 152], []],
+          ["Bradley Barcola", "Club Star", "France", "LW", "forward", [22, 22, 25], [114, 70, 46], []],
+          ["Senny Mayulu", "Club Star", "France", "CM", "midfielder", [22, 22, 25], [116, 72, 46], []],
+        ]
+      ),
+    };
+
+    const SIGNATURE_LEGENDS = [
+      ["Lev Yashin", "Dynamo Moscow", "Russia", "GK", "icon", [22, 22, 26], [234, 194, 164], [20, 22, 28], [245, 198, 66], [["Deflector", 3], ["Rush Out", 1]]],
+      ["Ronaldinho", "Barcelona", "Brazil", "LW", "icon", [25, 22, 20], [145, 96, 64], [165, 0, 68], [0, 77, 152], [["Trickster", 3], ["Finesse Shots", 1]]],
+      ["David Ginola", "Tottenham", "France", "LW", "forward", [82, 58, 38], [236, 196, 168], [240, 244, 250], [19, 34, 87], [["Trickster", 2], ["Rapid", 2]]],
+      ["Dennis Bergkamp", "Arsenal", "Netherlands", "CF", "icon", [195, 155, 85], [240, 202, 175], [218, 41, 28], [255, 255, 255], [["Tiki-Taka", 2], ["Finesse Shots", 2]]],
+      ["Thierry Henry", "Arsenal", "France", "ST", "forward", [25, 25, 28], [125, 80, 52], [218, 41, 28], [255, 255, 255], [["Rapid", 3], ["Finesse Shots", 1]]],
+      ["Lionel Messi", "Barcelona", "Argentina", "RW", "forward", [65, 45, 32], [232, 190, 158], [165, 0, 68], [0, 77, 152], [["Finesse Shots", 3], ["Tiki-Taka", 1]]],
+      ["Neymar Jr", "PSG", "Brazil", "LW", "forward", [28, 26, 24], [186, 138, 100], [0, 65, 112], [218, 41, 28], [["Trickster", 3], ["Power Shot", 1]]],
+      ["Sun Jihai", "Man City", "China", "RB", "defender", [22, 22, 26], [226, 186, 150], [108, 171, 221], [255, 255, 255], [["Relentless", 2], ["Anticipate", 2]]],
+    ];
+
+    const SIGNATURE_BOX_COSTS = [100, 200, 400, 600, 900, 1200, 1600, 2000];
+
+    const COMMON_POOL = [
+      ["Luka Vušković", "Hamburg", "Croatia", "CB", "defender", [145, 112, 72], [238, 198, 170], [242, 245, 250], [0, 90, 170]],
+      ["Gilberto Mora", "Tijuana", "Mexico", "CAM", "midfielder", [24, 24, 28], [168, 120, 84], [218, 41, 28], [20, 22, 28]],
+      ["Joel Ordóñez", "Club Brugge", "Ecuador", "CB", "defender", [22, 22, 25], [118, 74, 48], [0, 87, 184], [20, 22, 28]],
+      ["Kerim Alajbegovic", "Salzburg", "Bosnia", "LW", "forward", [55, 40, 30], [232, 190, 158], [218, 41, 28], [245, 198, 66]],
+      ["Francesco Camarda", "Lecce", "Italy", "ST", "forward", [65, 48, 34], [236, 196, 168], [218, 41, 28], [245, 198, 66]],
+      ["Ethan Nwaneri", "Arsenal", "England", "CAM", "midfielder", [22, 22, 25], [118, 74, 48], [218, 41, 28], [255, 255, 255]],
+      ["Mikey Moore", "Rangers", "England", "LW", "forward", [82, 58, 38], [238, 198, 170], [0, 77, 152], [255, 255, 255]],
+      ["Marc Bernal", "Barcelona", "Spain", "CDM", "midfielder", [62, 46, 34], [232, 190, 158], [165, 0, 68], [0, 77, 152]],
+      ["Pau Cubarsí", "Barcelona", "Spain", "CB", "defender", [52, 38, 28], [234, 192, 160], [165, 0, 68], [0, 77, 152]],
+      ["Franco Mastantuono", "Real Madrid", "Argentina", "RW", "forward", [178, 146, 88], [238, 198, 170], [245, 247, 252], [212, 175, 55]],
+      ["Lennart Karl", "Bayern Munich", "Germany", "CAM", "midfielder", [92, 66, 44], [238, 198, 170], [220, 5, 45], [255, 255, 255]],
+      ["Estêvão", "Chelsea", "Brazil", "RW", "forward", [22, 22, 25], [148, 100, 68], [3, 70, 148], [255, 255, 255]],
+      ["Jorrel Hato", "Ajax", "Netherlands", "CB", "defender", [22, 22, 25], [118, 74, 48], [255, 255, 255], [210, 18, 46]],
+      ["Trey Nyoni", "Liverpool", "England", "CM", "midfielder", [22, 22, 25], [118, 74, 48], [200, 16, 46], [246, 235, 97]],
+      ["Chris Rigg", "Sunderland", "England", "CM", "midfielder", [110, 82, 54], [238, 198, 170], [218, 41, 28], [255, 255, 255]],
+      ["Konstantinos Karetsas", "Genk", "Greece", "CAM", "midfielder", [45, 34, 26], [232, 190, 158], [0, 87, 184], [255, 255, 255]],
+      ["Caleb Yirenkyi", "Nordsjælland", "Ghana", "CM", "midfielder", [22, 22, 25], [108, 66, 44], [220, 5, 45], [245, 198, 66]],
+      ["Kendry Páez", "River Plate", "Ecuador", "CAM", "midfielder", [24, 24, 28], [165, 118, 84], [255, 255, 255], [218, 41, 28]],
+      ["Evanilson", "Bournemouth", "Brazil", "ST", "forward", [26, 24, 24], [168, 120, 84], [218, 41, 28], [20, 22, 28]],
+      ["Hatem Ben Arfa", "Free Agent", "France", "CAM", "midfielder", [24, 24, 28], [162, 114, 80], [60, 68, 84], [245, 198, 66]],
+      ["Michu", "Oviedo", "Spain", "CAM", "midfielder", [38, 30, 24], [232, 190, 158], [0, 87, 184], [255, 255, 255]],
+      ["Adel Taarabt", "Sharjah", "Morocco", "CAM", "midfielder", [24, 24, 28], [186, 138, 100], [205, 18, 36], [255, 255, 255]],
+      ["Papiss Cissé", "Retro XI", "Senegal", "ST", "forward", [22, 22, 25], [106, 64, 42], [242, 245, 250], [20, 22, 28]],
+      ["Yannick Bolasie", "Cruzeiro", "DR Congo", "LW", "forward", [22, 22, 25], [108, 66, 44], [0, 87, 184], [255, 255, 255]],
+      ["Charlie Adam", "Retro XI", "Scotland", "CM", "midfielder", [175, 142, 86], [240, 202, 175], [203, 53, 36], [255, 255, 255]],
+      ["Santi Cazorla", "Oviedo", "Spain", "CM", "midfielder", [68, 50, 36], [234, 192, 160], [0, 87, 184], [255, 255, 255]],
+      ["Shinji Kagawa", "Cerezo", "Japan", "CAM", "midfielder", [22, 22, 26], [228, 188, 152], [165, 0, 68], [20, 22, 28]],
+      ["Bafétimbi Gomis", "Retro XI", "France", "ST", "forward", [22, 22, 25], [108, 66, 44], [220, 5, 45], [245, 198, 66]],
+      ["Gylfi Sigurðsson", "Valur", "Iceland", "CAM", "midfielder", [185, 152, 94], [240, 202, 175], [0, 87, 184], [255, 255, 255]],
+      ["Chicharito", "Guadalajara", "Mexico", "ST", "forward", [35, 28, 24], [175, 126, 90], [218, 41, 28], [255, 255, 255]],
+      ["Salomon Kalou", "Retro XI", "Ivory Coast", "LW", "forward", [22, 22, 25], [110, 68, 44], [3, 70, 148], [255, 255, 255]],
+      ["Mousa Dembélé", "Retro XI", "Belgium", "CM", "midfielder", [22, 22, 25], [112, 68, 44], [240, 244, 250], [19, 34, 87]],
+      ["Demba Ba", "Retro XI", "Senegal", "ST", "forward", [22, 22, 25], [108, 66, 44], [242, 245, 250], [20, 22, 28]],
+      ["Lukas Podolski", "Górnik", "Poland", "LW", "forward", [165, 132, 78], [240, 202, 175], [220, 5, 45], [255, 255, 255]],
+      ["Wout Weghorst", "Ajax", "Netherlands", "ST", "forward", [195, 165, 102], [242, 206, 178], [255, 255, 255], [210, 18, 46]],
+      ["Tarik Muharemović", "Sassuolo", "Bosnia", "CB", "defender", [48, 36, 28], [232, 190, 158], [0, 135, 78], [20, 22, 28]],
+      ["Veljko Milosavljević", "Bournemouth", "Serbia", "CB", "defender", [75, 55, 38], [236, 196, 168], [218, 41, 28], [20, 22, 28]],
+      ["Jair Cunha", "Nottingham Forest", "Brazil", "CB", "defender", [22, 22, 25], [124, 78, 50], [218, 41, 28], [255, 255, 255]],
+      ["Brian Madjo", "Retro XI", "France", "ST", "forward", [22, 22, 25], [114, 70, 46], [0, 87, 184], [255, 255, 255]],
+      ["Shea Charles", "Southampton", "N. Ireland", "CDM", "midfielder", [65, 48, 34], [236, 196, 168], [218, 41, 28], [255, 255, 255]],
+      ["Abdoul Ouattara", "Strasbourg", "Ivory Coast", "RW", "forward", [22, 22, 25], [110, 68, 44], [0, 87, 184], [255, 255, 255]],
+      ["Jens Hjertø-Dahl", "Hull City", "Norway", "CM", "midfielder", [155, 122, 76], [240, 202, 175], [245, 198, 66], [20, 22, 28]],
+      ["Álex Baena", "Spain NT", "Spain", "CM", "midfielder", [58, 42, 30], [232, 190, 158], [218, 41, 28], [245, 198, 66]],
+      ["Ferran Torres", "Barcelona", "Spain", "LW", "forward", [68, 50, 36], [234, 194, 162], [165, 0, 68], [0, 77, 152]],
+      ["Rodri", "Man City", "Spain", "CDM", "midfielder", [45, 34, 26], [232, 190, 158], [108, 171, 221], [255, 255, 255]],
+      ["Nuno Mendes", "PSG", "Portugal", "LB", "defender", [24, 24, 28], [146, 98, 66], [0, 65, 112], [218, 41, 28]],
+      ["Declan Rice", "Arsenal", "England", "CDM", "midfielder", [70, 50, 35], [238, 198, 170], [218, 41, 28], [255, 255, 255]],
+      ["Phil Foden", "Man City", "England", "LW", "forward", [65, 48, 34], [240, 200, 172], [108, 171, 221], [255, 255, 255]],
+      ["Alisson Becker", "Liverpool", "Brazil", "GK", "defender", [60, 42, 28], [226, 184, 150], [35, 140, 85], [255, 255, 255]],
+      ["Antonio Rüdiger", "Real Madrid", "Germany", "CB", "defender", [22, 22, 26], [112, 70, 46], [245, 247, 252], [212, 175, 55]],
+      ["Pedri", "Barcelona", "Spain", "CM", "midfielder", [45, 34, 26], [228, 186, 154], [165, 0, 68], [0, 77, 152]],
+      ["Achraf Hakimi", "PSG", "Morocco", "RB", "defender", [25, 25, 28], [195, 150, 115], [0, 65, 112], [218, 41, 28]],
+      ["Joshua Kimmich", "Bayern Munich", "Germany", "CDM", "midfielder", [130, 98, 62], [240, 202, 175], [220, 5, 45], [255, 255, 255]],
+      ["Moisés Caicedo", "Chelsea", "Ecuador", "CDM", "midfielder", [22, 22, 25], [118, 74, 48], [3, 70, 148], [255, 255, 255]],
+      ["Micky van de Ven", "Tottenham", "Netherlands", "CB", "defender", [165, 132, 78], [242, 206, 178], [240, 244, 250], [19, 34, 87]],
+      ["Emiliano Martínez", "Aston Villa", "Argentina", "GK", "defender", [45, 35, 28], [224, 182, 148], [103, 14, 54], [149, 191, 229]],
+      ["Lisandro Martínez", "Man United", "Argentina", "CB", "defender", [35, 28, 24], [220, 178, 144], [218, 41, 28], [25, 25, 28]],
+      ["João Pedro", "Brighton", "Brazil", "ST", "forward", [24, 24, 28], [162, 114, 80], [0, 87, 184], [255, 255, 255]],
+      ["William Saliba", "Arsenal", "France", "CB", "defender", [22, 22, 25], [112, 68, 44], [218, 41, 28], [255, 255, 255]],
+      ["Federico Valverde", "Real Madrid", "Uruguay", "CM", "midfielder", [50, 38, 28], [232, 190, 158], [245, 247, 252], [212, 175, 55]],
+      ["Vitinha", "PSG", "Portugal", "CM", "midfielder", [55, 40, 30], [228, 186, 152], [0, 65, 112], [218, 41, 28]],
+      ["Lautaro Martínez", "Inter Milan", "Argentina", "ST", "forward", [32, 26, 22], [224, 182, 148], [0, 102, 178], [20, 22, 28]],
+      ["Nicolò Barella", "Inter Milan", "Italy", "CM", "midfielder", [55, 40, 30], [234, 192, 160], [0, 102, 178], [20, 22, 28]],
+      ["Rafael Leão", "AC Milan", "Portugal", "LW", "forward", [22, 22, 25], [116, 72, 46], [205, 18, 36], [20, 22, 28]],
+      ["Theo Hernández", "AC Milan", "France", "LB", "defender", [195, 175, 120], [236, 196, 168], [205, 18, 36], [20, 22, 28]],
+      ["Florian Wirtz", "Leverkusen", "Germany", "CAM", "midfielder", [110, 82, 54], [242, 206, 178], [227, 6, 19], [20, 22, 28]],
+      ["Jeremie Frimpong", "Leverkusen", "Netherlands", "RB", "defender", [22, 22, 25], [112, 68, 44], [227, 6, 19], [20, 22, 28]],
+      ["Julián Álvarez", "Atlético Madrid", "Argentina", "ST", "forward", [55, 40, 30], [232, 190, 158], [203, 53, 36], [255, 255, 255]],
+      ["Antoine Griezmann", "Atlético Madrid", "France", "CF", "forward", [185, 150, 92], [242, 206, 178], [203, 53, 36], [255, 255, 255]],
+      ["Kenan Yıldız", "Juventus", "Turkey", "LW", "forward", [35, 28, 24], [234, 192, 160], [242, 245, 250], [20, 22, 28]],
+      ["Gleison Bremer", "Juventus", "Brazil", "CB", "defender", [24, 24, 28], [138, 92, 62], [242, 245, 250], [20, 22, 28]],
+      ["Alexander Isak", "Newcastle", "Sweden", "ST", "forward", [22, 22, 25], [124, 78, 50], [242, 245, 250], [20, 22, 28]],
+      ["Bruno Guimarães", "Newcastle", "Brazil", "CM", "midfielder", [45, 34, 26], [222, 180, 146], [242, 245, 250], [20, 22, 28]],
+      ["Viktor Gyökeres", "Sporting CP", "Sweden", "ST", "forward", [75, 54, 38], [240, 200, 172], [0, 135, 78], [255, 255, 255]],
+      ["Gregor Kobel", "Dortmund", "Switzerland", "GK", "defender", [85, 62, 42], [240, 200, 172], [253, 225, 0], [20, 22, 28]],
+      ["Denzel Dumfries", "Inter Milan", "Netherlands", "RB", "defender", [22, 22, 25], [116, 72, 46], [0, 102, 178], [20, 22, 28]],
+      ["Piero Hincapié", "Leverkusen", "Ecuador", "LB", "defender", [35, 28, 24], [220, 178, 144], [227, 6, 19], [20, 22, 28]],
+      ["Martin Zubimendi", "Real Sociedad", "Spain", "CDM", "midfielder", [52, 38, 28], [232, 190, 158], [0, 103, 177], [255, 255, 255]],
+    ];
+
+    const WORLD_CUP_2026_POOL = [
+      [124, "Kylian Mbappé", "France (WC26)", "France", "ST", "forward", [22, 22, 25], [114, 70, 46], [22, 42, 118], [255, 255, 255], [["Rapid", 2], ["Power Shot", 1]]],
+      [124, "Lionel Messi", "Argentina (WC26)", "Argentina", "RW", "forward", [65, 45, 32], [232, 190, 158], [117, 170, 219], [255, 255, 255], [["Finesse Shots", 2], ["Tiki-Taka", 1]]],
+      [123, "Rodri", "Spain (WC26)", "Spain", "CDM", "midfielder", [45, 34, 26], [232, 190, 158], [218, 41, 28], [245, 198, 66], [["Tiki-Taka", 2], ["Relentless", 1]]],
+      [123, "Lamine Yamal", "Spain (WC26)", "Spain", "RW", "forward", [25, 25, 28], [168, 120, 84], [218, 41, 28], [245, 198, 66], [["Trickster", 1], ["Finesse Shots", 1]]],
+      [122, "Vozinha", "Cape Verde (WC26)", "Cape Verde", "GK", "defender", [26, 24, 24], [132, 86, 58], [214, 40, 57], [0, 56, 168], [["Deflector", 1]]],
+      [121, "Johan Manzambi", "Switzerland (WC26)", "Switzerland", "CAM", "midfielder", [24, 24, 28], [118, 74, 48], [218, 41, 28], [255, 255, 255], [["Trickster", 1]]],
+      [121, "Jordan Bos", "Australia (WC26)", "Australia", "LB", "defender", [145, 112, 72], [238, 198, 170], [255, 205, 0], [0, 132, 61], [["Rapid", 1]]],
+      [121, "Julián Quiñones", "Mexico (WC26)", "Mexico", "LW", "forward", [22, 22, 25], [114, 70, 46], [0, 104, 71], [206, 17, 38], [["Power Shot", 1]]],
+      [120, "Álex Baena", "Spain (WC26)", "Spain", "CM", "midfielder", [58, 42, 30], [232, 190, 158], [218, 41, 28], [245, 198, 66], [["Incisive Through", 1]]],
+      [120, "Keito Nakamura", "Japan (WC26)", "Japan", "LW", "forward", [22, 22, 26], [228, 188, 152], [0, 56, 168], [255, 255, 255], [["Finesse Shots", 1]]],
+      [120, "Joel Ordóñez", "Ecuador (WC26)", "Ecuador", "CB", "defender", [22, 22, 25], [118, 74, 48], [245, 198, 66], [0, 87, 184], [["Anticipate", 1]]],
+      [119, "Ferran Torres", "Spain (WC26)", "Spain", "LW", "forward", [68, 50, 36], [234, 194, 162], [218, 41, 28], [245, 198, 66], []],
+      [119, "Elijah Just", "New Zealand (WC26)", "New Zealand", "RW", "forward", [120, 92, 62], [240, 202, 175], [20, 22, 28], [255, 255, 255], []],
+      [119, "Gilberto Mora", "Mexico (WC26)", "Mexico", "CAM", "midfielder", [24, 24, 28], [168, 120, 84], [0, 104, 71], [206, 17, 38], []],
+    ];
+
+    const COMEBACK_MOMENTS_POOL = [
+      [124, "Neymar Jr", "Barcelona (6-1)", "Brazil", "LW", "forward", [28, 26, 24], [186, 138, 100], [165, 0, 68], [0, 77, 152], [["Trickster", 2], ["Finesse Shots", 1]]],
+      [123, "Lucas Moura", "Tottenham (3-2)", "Brazil", "RW", "forward", [24, 24, 28], [175, 126, 90], [240, 244, 250], [19, 34, 87], [["Rapid", 2]]],
+      [122, "Divock Origi", "Liverpool (4-0)", "Belgium", "ST", "forward", [22, 22, 25], [112, 68, 44], [200, 16, 46], [246, 235, 97], [["Power Shot", 1]]],
+      [121, "Sergi Roberto", "Barcelona (6-1)", "Spain", "RB", "defender", [48, 36, 28], [232, 190, 158], [165, 0, 68], [0, 77, 152], [["Relentless", 1]]],
+      [121, "Luis Suárez", "Barcelona (6-1)", "Uruguay", "ST", "forward", [68, 50, 36], [232, 190, 158], [165, 0, 68], [0, 77, 152], [["Clinical Finisher", 1]]],
+      [121, "Steven Gerrard", "Liverpool (3-3)", "England", "CM", "midfielder", [75, 52, 35], [238, 198, 170], [200, 16, 46], [246, 235, 97], [["Power Shot", 1]]],
+      [120, "Joselu", "Real Madrid (2-1)", "Spain", "ST", "forward", [65, 48, 36], [236, 196, 168], [245, 247, 252], [212, 175, 55], [["Power Shot", 1]]],
+      [120, "Edinson Cavani", "Barcelona (6-1)", "Uruguay", "ST", "forward", [120, 92, 62], [232, 190, 158], [0, 65, 112], [218, 41, 28], [["Clinical Finisher", 1]]],
+      [120, "Georginio Wijnaldum", "Liverpool (4-0)", "Netherlands", "CM", "midfielder", [22, 22, 25], [114, 70, 46], [200, 16, 46], [246, 235, 97], [["Relentless", 1]]],
+      [119, "Federico Macheda", "Man United (3-2)", "Italy", "ST", "forward", [35, 28, 24], [232, 190, 158], [218, 41, 28], [25, 25, 28], []],
+      [119, "Angel Di María", "Barcelona (6-1)", "Argentina", "RW", "forward", [42, 32, 24], [226, 184, 150], [0, 65, 112], [218, 41, 28], []],
+      [119, "Trent Alexander-Arnold", "Liverpool (4-0)", "England", "RB", "defender", [125, 95, 62], [238, 198, 170], [200, 16, 46], [246, 235, 97], []],
+    ];
+
+    const UCL_2026_POOL = [
+      [124, "Khvicha Kvaratskhelia", "PSG (UCL 26)", "Georgia", "LW", "forward", [32, 26, 22], [234, 192, 160], [0, 65, 112], [218, 41, 28], [["Trickster", 2], ["Finesse Shots", 1]]],
+      [123, "Kylian Mbappé", "Real Madrid (UCL 26)", "France", "ST", "forward", [22, 22, 25], [114, 70, 46], [245, 247, 252], [212, 175, 55], [["Rapid", 2]]],
+      [122, "Vitinha", "PSG (UCL 26)", "Portugal", "CM", "midfielder", [55, 40, 30], [228, 186, 152], [0, 65, 112], [218, 41, 28], [["Tiki-Taka", 1]]],
+      [121, "João Neves", "PSG (UCL 26)", "Portugal", "CDM", "midfielder", [72, 52, 36], [236, 196, 168], [0, 65, 112], [218, 41, 28], [["Relentless", 1]]],
+      [121, "Bukayo Saka", "Arsenal (UCL 26)", "England", "RW", "forward", [22, 22, 25], [108, 68, 45], [218, 41, 28], [255, 255, 255], [["Finesse Shots", 1]]],
+      [121, "Michael Olise", "Bayern (UCL 26)", "France", "RW", "forward", [24, 24, 28], [152, 104, 72], [220, 5, 45], [255, 255, 255], [["Trickster", 1]]],
+      [120, "David Raya", "Arsenal (UCL 26)", "Spain", "GK", "defender", [45, 34, 26], [232, 190, 158], [218, 41, 28], [255, 255, 255], [["Deflector", 1]]],
+      [120, "Pedri", "Barcelona (UCL 26)", "Spain", "CM", "midfielder", [45, 34, 26], [228, 186, 154], [165, 0, 68], [0, 77, 152], [["Tiki-Taka", 1]]],
+      [120, "William Saliba", "Arsenal (UCL 26)", "France", "CB", "defender", [22, 22, 25], [112, 68, 44], [218, 41, 28], [255, 255, 255], [["Anticipate", 1]]],
+      [119, "Arda Güler", "Real Madrid (UCL 26)", "Turkey", "CAM", "midfielder", [42, 32, 24], [232, 190, 158], [245, 247, 252], [212, 175, 55], []],
+      [119, "Gabriel Magalhães", "Arsenal (UCL 26)", "Brazil", "CB", "defender", [22, 22, 25], [114, 70, 46], [218, 41, 28], [255, 255, 255], []],
+      [119, "Désiré Doué", "PSG (UCL 26)", "France", "RW", "forward", [22, 22, 25], [124, 78, 50], [0, 65, 112], [218, 41, 28], []],
+    ];
+
+    const SHARD_SHOP_CATALOG = [
+      [119, "Ferran Torres", "Barcelona", "Spain", "LW", "forward", [68, 50, 36], [234, 194, 162], [165, 0, 68], [0, 77, 152], []],
+      [119, "Nuno Mendes", "PSG", "Portugal", "LB", "defender", [24, 24, 28], [146, 98, 66], [0, 65, 112], [218, 41, 28], []],
+      [119, "Vitinha", "PSG", "Portugal", "CM", "midfielder", [55, 40, 30], [228, 186, 152], [0, 65, 112], [218, 41, 28], []],
+      [119, "Gilberto Mora", "Tijuana", "Mexico", "CAM", "midfielder", [24, 24, 28], [168, 120, 84], [218, 41, 28], [20, 22, 28], []],
+      [120, "Álex Baena", "Spain NT", "Spain", "CM", "midfielder", [58, 42, 30], [232, 190, 158], [218, 41, 28], [245, 198, 66], [["Incisive Through", 1]]],
+      [120, "Alisson Becker", "Liverpool", "Brazil", "GK", "defender", [60, 42, 28], [226, 184, 150], [35, 140, 85], [255, 255, 255], [["Cross Claimer", 1]]],
+      [120, "Phil Foden", "Man City", "England", "LW", "forward", [65, 48, 34], [240, 200, 172], [108, 171, 221], [255, 255, 255], [["Trickster", 1]]],
+      [120, "David Raya", "Arsenal", "Spain", "GK", "defender", [45, 34, 26], [232, 190, 158], [218, 41, 28], [255, 255, 255], [["Deflector", 1]]],
+      [121, "Emiliano Martínez", "Aston Villa", "Argentina", "GK", "defender", [45, 35, 28], [224, 182, 148], [103, 14, 54], [149, 191, 229], [["Rush Out", 1]]],
+      [121, "Erling Haaland", "Man City", "Norway", "ST", "forward", [222, 192, 118], [242, 206, 178], [108, 171, 221], [255, 255, 255], [["Power Shot", 1]]],
+      [121, "Vinícius Júnior", "Real Madrid", "Brazil", "LW", "forward", [22, 22, 25], [114, 70, 46], [245, 247, 252], [212, 175, 55], [["Trickster", 1]]],
+      [121, "Johan Manzambi", "Switzerland", "Switzerland", "CAM", "midfielder", [24, 24, 28], [118, 74, 48], [218, 41, 28], [255, 255, 255], [["Trickster", 1]]],
+      [122, "Ledley King", "Tottenham", "England", "CB", "defender", [25, 25, 28], [118, 74, 48], [240, 244, 250], [19, 34, 87], [["Anticipate", 1]]],
+      [122, "Frank Lampard", "Chelsea", "England", "CM", "midfielder", [85, 60, 40], [238, 198, 170], [3, 70, 148], [255, 255, 255], [["Tiki-Taka", 1]]],
+      [122, "Dennis Bergkamp", "Arsenal", "Netherlands", "CF", "icon", [195, 155, 85], [240, 202, 175], [218, 41, 28], [255, 255, 255], [["Trickster", 1]]],
+      [122, "Julián Quiñones", "Mexico", "Mexico", "LW", "forward", [22, 22, 25], [114, 70, 46], [0, 104, 71], [206, 17, 38], [["Power Shot", 1]]],
+      [123, "Rodri", "Man City", "Spain", "CDM", "midfielder", [45, 34, 26], [232, 190, 158], [108, 171, 221], [255, 255, 255], [["Tiki-Taka", 2], ["Relentless", 1]]],
+      [123, "Bukayo Saka", "Arsenal", "England", "RW", "forward", [22, 22, 25], [108, 68, 45], [218, 41, 28], [255, 255, 255], [["Finesse Shots", 1], ["Trickster", 1]]],
+      [123, "Mohamed Salah", "Liverpool", "Egypt", "RW", "forward", [25, 22, 20], [196, 148, 110], [200, 16, 46], [246, 235, 97], [["Finesse Shots", 2]]],
+      [123, "Lamine Yamal", "Barcelona", "Spain", "RW", "forward", [25, 25, 28], [168, 120, 84], [165, 0, 68], [0, 77, 152], [["Trickster", 1], ["Finesse Shots", 1]]],
+      [124, "Peter Schmeichel", "Aston Villa", "Denmark", "GK", "defender", [215, 180, 105], [242, 206, 178], [103, 14, 54], [149, 191, 229], [["Deflector", 2], ["Rush Out", 1]]],
+      [124, "Gareth Bale", "Tottenham", "Wales", "RW", "forward", [95, 68, 45], [238, 198, 170], [240, 244, 250], [19, 34, 87], [["Rapid", 2], ["Power Shot", 1]]],
+      [124, "Franz Beckenbauer", "Bayern Munich", "Germany", "CB", "defender", [85, 60, 40], [238, 198, 170], [220, 5, 45], [255, 255, 255], [["Anticipate", 2], ["Relentless", 1]]],
+      [124, "Vozinha", "Cape Verde", "Cape Verde", "GK", "defender", [26, 24, 24], [132, 86, 58], [214, 40, 57], [0, 56, 168], [["Deflector", 2], ["Rush Out", 1]]],
+    ];
+
+    const OVR_ODDS = [
+      [114, 28.0], [115, 21.0], [116, 15.0], [117, 11.0], [118, 8.0],
+      [119, 6.8], [120, 5.0], [121, 3.2], [122, 1.10], [123, 0.65], [124, 0.25],
+    ];
+
+    const POOL_A_PITY_LIMIT = 70;
+    const DRAFT_SIGNATURE_CHANCE = 0.0003;
+
+    // =========================================================================
+    // PURE GAME LOGIC HELPERS
+    // =========================================================================
+    function rgbStr(arr, alpha = 1) {
+      const [r = 120, g = 120, b = 120] = arr || [];
+      return alpha < 1 ? `rgba(${r},${g},${b},${alpha})` : `rgb(${r},${g},${b})`;
+    }
+
+    function computePositionTax(playerPos, slotLabel) {
+      const p = String(playerPos || "").toUpperCase();
+      const s = String(slotLabel || "").toUpperCase();
+      if (p === s) return 0;
+      if (p === "GK" || s === "GK") return 60;
+
+      const closePairs = new Set([
+        "CB|RB", "CB|LB", "CB|LCB", "CB|RCB", "CB|LWB", "CB|RWB",
+        "RB|CB", "RB|RWB", "RB|LB",
+        "LB|CB", "LB|LWB", "LB|RB",
+        "CDM|CM", "CDM|LDM", "CDM|RDM", "CDM|LCM", "CDM|RCM",
+        "CM|CDM", "CM|CAM", "CM|LCM", "CM|RCM", "CM|LDM", "CM|RDM",
+        "CAM|CM", "CAM|LCM", "CAM|RCM", "CAM|LAM", "CAM|RAM", "CAM|CF",
+        "LW|LM", "LW|LAM", "LW|RW", "LW|CF", "LW|ST",
+        "RW|RM", "RW|RAM", "RW|LW", "RW|CF", "RW|ST",
+        "CF|ST", "CF|CAM", "CF|LW", "CF|RW",
+        "ST|CF", "ST|LW", "ST|RW",
+      ]);
+      if (closePairs.has(`${p}|${s}`)) return 1;
+
+      const pGrp = POS_TO_GROUP[p] || "MID";
+      const sGrp = SLOT_TO_GROUP[s] || "MID";
+      if (pGrp === sGrp) return 3;
+      if ((pGrp === "MID" && sGrp === "ATT") || (pGrp === "ATT" && sGrp === "MID")) return 7;
+      if ((pGrp === "DEF" && sGrp === "MID") || (pGrp === "MID" && sGrp === "DEF")) return 8;
+      return 24;
+    }
+
+    function postTaxOvr(card, slotLabel) {
+      const tax = computePositionTax(card.pos, slotLabel);
+      return [Math.max(1, card.base_ovr + card.rank - tax), tax];
+    }
+
+    function effectiveOvr(card) {
+      return card.base_ovr + card.rank;
+    }
+
+    function sanitizePlaystyles(baseOvr, isSig, playstyles) {
+      if (baseOvr >= 120 || isSig) {
+        return (playstyles || []).map((item) => [item[0], Number(item[1] || 1)]);
+      }
+      return [];
+    }
+
+    function psLevel(playerObj, psName) {
+      for (const item of playerObj.playstyles || []) {
+        if (Array.isArray(item) && item.length >= 2 && item[0] === psName) {
+          return Number(item[1] || 0);
+        }
+      }
+      return 0;
+    }
+
+    function getDivisionProgress(rp) {
+      const pts = Math.max(0, Math.floor(Number(rp) || 0));
+      const maxIdx = DIVISION_LADDER.length - 1;
+      const divIdx = Math.min(maxIdx, Math.floor(pts / POINTS_PER_DIVISION));
+      const curDiv = DIVISION_LADDER[divIdx];
+      if (divIdx >= maxIdx) {
+        return {
+          curDiv,
+          nextDiv: "MAX DIV",
+          ratio: 1,
+          inDivPts: POINTS_PER_DIVISION,
+          spanPts: POINTS_PER_DIVISION,
+          divIdx,
+        };
+      }
+      const nextDiv = DIVISION_LADDER[divIdx + 1];
+      const inDivPts = pts - divIdx * POINTS_PER_DIVISION;
+      return {
+        curDiv,
+        nextDiv,
+        ratio: Math.max(0, Math.min(1, inDivPts / POINTS_PER_DIVISION)),
+        inDivPts,
+        spanPts: POINTS_PER_DIVISION,
+        divIdx,
+      };
+    }
+
+    function rankPointsToDivision(rp) {
+      return getDivisionProgress(rp).curDiv;
+    }
+
+    function getCardRarityColors(card) {
+      const ovr = effectiveOvr(card);
+      const hasLvl3 = (card.playstyles || []).some(([, lvl]) => lvl >= 3);
+      if (card.is_sig) {
+        return { border: hasLvl3 ? "#ba76ff" : "#f5c642", bg: "#2a121c", badge: hasLvl3 ? "#ba76ff" : "#f5c642" };
+      }
+      if (ovr >= 124) return { border: "#f5c642", bg: "#261e10", badge: "#f5c642" };
+      if (ovr === 122 || ovr === 123) return { border: "#40d6ff", bg: "#122230", badge: "#40d6ff" };
+      if (ovr === 121) return { border: "#a882ff", bg: "#1c162c", badge: "#a882ff" };
+      if (ovr === 119 || ovr === 120) return { border: "#38c96c", bg: "#12241c", badge: "#38c96c" };
+      return { border: "#c3cee0", bg: "#181c26", badge: "#c3cee0" };
+    }
+
+    function getShopPrice(ovr, playstylesWithLvl) {
+      const sellVal = SELL_SHARDS_BY_OVR[ovr] || 300;
+      const psNames = (playstylesWithLvl || []).map((p) => p[0]);
+      let baseMult = 5.0;
+      if (psNames.some((ps) => TOP_PLAYSTYLES.has(ps))) {
+        baseMult = 6.0;
+      } else if (psNames.some((ps) => MID_TO_WEAK_PLAYSTYLES.has(ps))) {
+        baseMult = 4.1;
+      }
+      const ovrBonus = Math.max(0, (ovr - 119) * 0.10);
+      const mult = Math.min(6.5, Math.max(4.0, baseMult + ovrBonus));
+      return Math.round((sellVal * mult) / 50) * 50;
+    }
+
+    function makeCard(uid, baseOvr, club, name, tier, country, pos, tpl, hair, skin, kitC, accC, playstyles, isPoolA, isSig, rank = 0) {
+      return {
+        uid,
+        base_ovr: baseOvr,
+        club,
+        name,
+        tier,
+        country,
+        pos,
+        tpl,
+        hair: [...hair],
+        skin: [...skin],
+        kit_c: [...kitC],
+        acc_c: [...accC],
+        playstyles: sanitizePlaystyles(baseOvr, isSig, playstyles),
+        is_pool_a: Boolean(isPoolA),
+        is_sig: Boolean(isSig),
+        rank: Number(rank) || 0,
+      };
+    }
+
+    function buildSignatureCard(uid, sigEntry) {
+      const [name, club, country, pos, tpl, hair, skin, kitC, accC, prePsList] = sigEntry;
+      return makeCard(uid, 124, club, name, "Signature Legend", country, pos, tpl, hair, skin, kitC, accC, prePsList, true, true, 0);
+    }
+
+    function createBoxState() {
+      return {
+        draws_done: 0,
+        won_signature: false,
+        slots: [
+          { type: "signature", label: "SIGNATURE ?", claimed: false, weight: 2.0 },
+          { type: "rank_token", amount: 2, label: "+2 Rank Tokens", claimed: false, weight: 18.0 },
+          { type: "drafts", amount: 1, label: "+1 Draft", claimed: false, weight: 22.0 },
+          { type: "drafts", amount: 2, label: "+2 Drafts", claimed: false, weight: 20.0 },
+          { type: "drafts", amount: 3, label: "+3 Drafts", claimed: false, weight: 15.0 },
+          { type: "drafts", amount: 5, label: "+5 Drafts", claimed: false, weight: 12.0 },
+          { type: "drafts", amount: 8, label: "+8 Drafts", claimed: false, weight: 7.0 },
+          { type: "drafts", amount: 10, label: "+10 Drafts", claimed: false, weight: 6.0 },
+        ],
+      };
+    }
+
+    function weightedChoice(items, weights) {
+      const total = weights.reduce((acc, w) => acc + w, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < items.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return items[i];
+      }
+      return items[items.length - 1];
+    }
+
+    // =========================================================================
+    // SAVE CODE ENCODING / DECODING (CD1: Base64 UTF-8 JSON)
+    // =========================================================================
+    function encodeSaveCode(payload) {
+      const jsonStr = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      return `${SAVE_CODE_PREFIX}${b64}`;
+    }
+
+    function decodeSaveCode(rawStr) {
+      let cleaned = String(rawStr || "").trim();
+      if (cleaned.startsWith(SAVE_CODE_PREFIX)) {
+        cleaned = cleaned.slice(SAVE_CODE_PREFIX.length).trim();
+      }
+      if (!cleaned) {
+        return { data: null, error: "[!] Paste a CD1: save code first." };
+      }
+      try {
+        let b64 = cleaned.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(jsonStr);
+        if (parsed && typeof parsed === "object" && Array.isArray(parsed.collection)) {
+          return { data: parsed, error: null };
+        }
+        return { data: null, error: "[!] Save code is missing collection data." };
+      } catch (_err) {
+        return { data: null, error: "[!] Invalid or corrupted save code." };
+      }
+    }
+
+    // =========================================================================
+    // CANVAS PIXEL PORTRAIT & CARD RENDERERS
+    // =========================================================================
+    function drawPixelPortraitOnCanvas(ctx, ox, oy, pxSize, tplKey, kitC, accC, hairC, skinC) {
+      const grid = PIXEL_TEMPLATES[tplKey] || PIXEL_TEMPLATES.forward;
+      const palette = {
+        H: rgbStr(hairC),
+        S: rgbStr(skinC),
+        E: "#14161c",
+        K: rgbStr(kitC),
+        A: rgbStr(accC),
+        B: "#181c26",
+      };
+      for (let r = 0; r < grid.length; r++) {
+        const row = grid[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          if (palette[ch]) {
+            ctx.fillStyle = palette[ch];
+            ctx.fillRect(ox + c * pxSize, oy + r * pxSize, pxSize, pxSize);
+          }
+        }
+      }
+    }
+
+    function drawAutographOnArt(ctx, artX, artY, artW, artH, playerName) {
+      let seedVal = 0;
+      for (let i = 0; i < playerName.length; i++) seedVal += playerName.charCodeAt(i);
+
+      const stripY = artY + artH - 32;
+      ctx.fillStyle = "rgba(14, 10, 18, 0.82)";
+      ctx.fillRect(artX + 4, stripY, artW - 8, 28);
+
+      ctx.beginPath();
+      const startX = artX + 10;
+      const endX = artX + artW - 10;
+      const baseY = artY + artH - 16;
+      for (let i = 0; i < 18; i++) {
+        const t = i / 17;
+        const px = startX + t * (endX - startX);
+        const py = baseY + Math.sin(t * 9.5 + seedVal) * 4.5 - Math.cos(t * 4.0) * 2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "#f5c642";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const lastNm = (playerName || "Legend").split(/\s+/).pop();
+      ctx.fillStyle = "#f5c642";
+      ctx.font = "italic bold 14px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`~ ${lastNm} ~`, artX + artW / 2, artY + artH - 16);
+    }
+
+    function renderPlayerCardCanvas(canvas, card, opts = {}) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (opts.mystery) {
+        ctx.fillStyle = "#2a121c";
+        ctx.beginPath();
+        ctx.roundRect(4, 4, w - 8, h - 8, 16);
+        ctx.fill();
+        ctx.strokeStyle = "#f5c642";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.strokeStyle = "#e8445c";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(12, 12, w - 24, h - 24);
+
+        ctx.fillStyle = "#f5c642";
+        ctx.font = "900 26px Inter, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("???", 22, 42);
+
+        ctx.font = "800 12px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("★ SIGNATURE ?", w - 22, 40);
+
+        const boxSize = 156;
+        const bx = Math.floor((w - boxSize) / 2);
+        const by = 68;
+        ctx.fillStyle = "#120a14";
+        ctx.fillRect(bx, by, boxSize, boxSize);
+        ctx.strokeStyle = "#f5c642";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, boxSize, boxSize);
+
+        ctx.fillStyle = "#f5c642";
+        ctx.font = "900 64px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("?", bx + boxSize / 2, by + boxSize / 2 + 3);
+
+        ctx.fillStyle = "#f2f5fa";
+        ctx.font = "800 18px Inter, sans-serif";
+        ctx.fillText("MYSTERY SIGNATURE", w / 2, by + boxSize + 36);
+
+        ctx.fillStyle = "#94a0b8";
+        ctx.font = "600 12px Inter, sans-serif";
+        ctx.fillText("Win from box to reveal identity & PlayStyles", w / 2, by + boxSize + 62);
+        return;
+      }
+
+      const ovr = effectiveOvr(card);
+      const rarity = getCardRarityColors(card);
+      const playstyles = sanitizePlaystyles(card.base_ovr, card.is_sig, card.playstyles);
+      const hasLvl3 = playstyles.some(([, lvl]) => lvl >= 3);
+
+      ctx.fillStyle = rarity.bg;
+      ctx.beginPath();
+      ctx.roundRect(4, 4, w - 8, h - 8, 16);
+      ctx.fill();
+      ctx.strokeStyle = rarity.border;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (card.is_sig) {
+        ctx.strokeStyle = "#e8445c";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(11, 11, w - 22, h - 22);
+      }
+
+      ctx.fillStyle = rarity.border;
+      ctx.font = "900 26px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(String(ovr), 20, 18);
+
+      ctx.fillStyle = "#f2f5fa";
+      ctx.font = "800 13px Inter, sans-serif";
+      ctx.fillText(card.pos, 22, 47);
+
+      const rankStr = card.rank > 0 ? ` RK ${card.rank}/5` : "";
+      const tierLbl = card.is_sig ? `★ SIG${rankStr}` : `${String(card.tier || "Base").toUpperCase()}${rankStr}`;
+      ctx.fillStyle = hasLvl3 ? "#ba76ff" : (card.is_sig || card.rank > 0 ? "#f5c642" : rarity.badge);
+      ctx.font = "800 11px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(tierLbl, w - 20, 22);
+
+      const pxSize = opts.pxSize || 9;
+      const artW = 15 * pxSize;
+      const artX = Math.floor((w - artW) / 2);
+      const artY = 66;
+
+      ctx.fillStyle = "#0e121a";
+      ctx.fillRect(artX - 4, artY - 4, artW + 8, artW + 8);
+      ctx.strokeStyle = rarity.border;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(artX - 4, artY - 4, artW + 8, artW + 8);
+
+      drawPixelPortraitOnCanvas(ctx, artX, artY, pxSize, card.tpl, card.kit_c, card.acc_c, card.hair, card.skin);
+      if (card.is_sig) {
+        drawAutographOnArt(ctx, artX, artY, artW, artW, card.name);
+      }
+
+      const nameY = artY + artW + 22;
+      ctx.fillStyle = "#f2f5fa";
+      ctx.font = "900 17px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(card.name || "").toUpperCase(), w / 2, nameY);
+
+      ctx.fillStyle = rarity.border;
+      ctx.font = "700 12px Inter, sans-serif";
+      ctx.fillText(`${card.club} • ${card.country}`, w / 2, nameY + 22);
+
+      if (playstyles.length > 0) {
+        const shownPs = playstyles.slice(0, 2);
+        shownPs.forEach(([psName, psLvl], idx) => {
+          const pillW = w - 36;
+          const pillH = 26;
+          const pillX = 18;
+          const pillY = nameY + 44 + idx * 32;
+
+          let bgCol = "#1e2636";
+          let bdrCol = "#c3cee0";
+          let txtCol = "#f2f5fa";
+          let prefix = "◆";
+          if (psLvl >= 3) {
+            bgCol = "#2e1848";
+            bdrCol = "#ba76ff";
+            txtCol = "#e9d2ff";
+            prefix = "✦";
+          } else if (psLvl === 2) {
+            bgCol = "#34280e";
+            bdrCol = "#f5c642";
+            txtCol = "#ffe38a";
+            prefix = "★";
+          }
+
+          ctx.fillStyle = bgCol;
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 7);
+          ctx.fill();
+          ctx.strokeStyle = bdrCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = txtCol;
+          ctx.font = "800 11px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`${prefix} ${String(psName).toUpperCase()} • LVL ${psLvl}`, w / 2, pillY + pillH / 2 + 0.5);
+        });
+      }
+    }
+
+    // =========================================================================
+    // DIVISION RIVAL MATCH SIMULATION (POSITIONS, PLAYSTYLES, LAST TOUCH)
+    // =========================================================================
+    function buildAiOpponentSquad(userOvr, vsAiRp, formationName = "4-3-3 1 AM") {
+      const { curDiv, divIdx } = getDivisionProgress(vsAiRp);
+      const baseFloor = 114 + Math.min(10, divIdx);
+      const divBoost = (divIdx - 2) * 0.65;
+      const base = Math.max(
+        114,
+        Math.min(124, Math.round(Math.max(baseFloor, userOvr * 0.65 + baseFloor * 0.35 + divBoost + (Math.floor(Math.random() * 3) - 1))))
+      );
+      const fName = FORMATIONS[formationName] ? formationName : FORMATION_NAMES[0];
+      const slots = FORMATIONS[fName];
+
+      const poolsByGroup = {
+        GK: [
+          ["David Raya", "defender", [45, 34, 26], [232, 190, 158], [["Deflector", 2]]],
+          ["Alisson Becker", "defender", [60, 42, 28], [226, 184, 150], [["Cross Claimer", 2]]],
+          ["Emiliano Martínez", "defender", [45, 35, 28], [224, 182, 148], [["Rush Out", 2]]],
+          ["Gregor Kobel", "defender", [85, 62, 42], [240, 200, 172], [["Deflector", 1]]],
+        ],
+        DEF: [
+          ["William Saliba", "defender", [22, 22, 25], [112, 68, 44], [["Anticipate", 2]]],
+          ["Pau Cubarsí", "defender", [52, 38, 28], [234, 192, 160], [["Anticipate", 1]]],
+          ["Nuno Mendes", "defender", [24, 24, 28], [146, 98, 66], [["Relentless", 2]]],
+          ["Achraf Hakimi", "defender", [25, 25, 28], [195, 150, 115], [["Rapid", 2]]],
+          ["Luka Vušković", "defender", [145, 112, 72], [238, 198, 170], [["Anticipate", 1]]],
+          ["Micky van de Ven", "defender", [165, 132, 78], [242, 206, 178], [["Relentless", 1]]],
+        ],
+        MID: [
+          ["Cole Palmer", "midfielder", [130, 100, 65], [242, 206, 180], [["Trickster", 2]]],
+          ["Pedri", "midfielder", [45, 34, 26], [228, 186, 154], [["Tiki-Taka", 2]]],
+          ["Rodri", "midfielder", [45, 34, 26], [232, 190, 158], [["Tiki-Taka", 2], ["Relentless", 1]]],
+          ["Declan Rice", "midfielder", [70, 50, 35], [238, 198, 170], [["Relentless", 2]]],
+          ["Vitinha", "midfielder", [55, 40, 30], [228, 186, 152], [["Tiki-Taka", 1]]],
+        ],
+        ATT: [
+          ["Erling Haaland", "forward", [222, 192, 118], [242, 206, 178], [["Power Shot", 2]]],
+          ["Bukayo Saka", "forward", [22, 22, 25], [108, 68, 45], [["Finesse Shots", 2], ["Trickster", 1]]],
+          ["Vinícius Júnior", "forward", [22, 22, 25], [114, 70, 46], [["Trickster", 2]]],
+          ["Kylian Mbappé", "forward", [22, 22, 25], [114, 70, 46], [["Rapid", 2], ["Power Shot", 1]]],
+          ["Lamine Yamal", "forward", [25, 25, 28], [168, 120, 84], [["Trickster", 2]]],
+        ],
+      };
+
+      const usedNames = new Set();
+      const players = slots.map(([sLbl, , [xn, yn]], idx) => {
+        const grp = SLOT_TO_GROUP[sLbl] || "MID";
+        let cands = poolsByGroup[grp].filter((p) => !usedNames.has(p[0]));
+        if (!cands.length) {
+          cands = Object.values(poolsByGroup).flat().filter((p) => !usedNames.has(p[0]));
+        }
+        const [name, tpl, hair, skin, ps] = cands[Math.floor(Math.random() * cands.length)];
+        usedNames.add(name);
+        const pOvr = Math.max(114, Math.min(124, base + (grp === "ATT" ? 1 : grp === "MID" ? 0 : -1)));
+        return {
+          name,
+          pos: sLbl,
+          xn,
+          yn,
+          ovr: pOvr,
+          playstyles: pOvr >= 120 ? ps : [],
+          tpl,
+          hair: [...hair],
+          skin: [...skin],
+          kit_c: [218, 41, 28],
+          acc_c: [255, 255, 255],
+          idx,
+        };
+      });
+
+      return {
+        team_name: `${curDiv} AI`,
+        formation: fName,
+        squad_ovr: base,
+        players,
+      };
+    }
+
+    function pickBestPlaystyleTag(playerObj, actionKind = "shot") {
+      const psList = playerObj.playstyles || [];
+      const order = actionKind === "pass"
+        ? ["Tiki-Taka", "Incisive Through", "Relentless", "Trickster", "Rapid"]
+        : ["Finesse Shots", "Power Shot", "Clinical Finisher", "Trickster", "Rapid"];
+      for (const psName of order) {
+        const lvl = psLevel(playerObj, psName);
+        if (lvl > 0) return { name: psName, lvl, label: `${psName} LVL ${lvl}` };
+      }
+      if (psList.length > 0) {
+        return { name: psList[0][0], lvl: psList[0][1], label: `${psList[0][0]} LVL ${psList[0][1]}` };
+      }
+      return { name: "", lvl: 0, label: "" };
+    }
+
+    function simPlaystyleMatch(homeTeam, awayTeam) {
+      function profile(players, squadOvr) {
+        return {
+          ovr: squadOvr,
+          trickster: players.reduce((s, p) => s + psLevel(p, "Trickster"), 0),
+          rapid: players.reduce((s, p) => s + psLevel(p, "Rapid"), 0),
+          passing: players.reduce((s, p) => s + psLevel(p, "Tiki-Taka") + psLevel(p, "Incisive Through"), 0),
+          finesse: players.reduce((s, p) => s + psLevel(p, "Finesse Shots"), 0),
+          power: players.reduce((s, p) => s + psLevel(p, "Power Shot"), 0),
+          finishing: players.reduce((s, p) => s + psLevel(p, "Power Shot") + psLevel(p, "Finesse Shots") + psLevel(p, "Clinical Finisher"), 0),
+          defense: players.reduce((s, p) => s + psLevel(p, "Anticipate"), 0),
+          stamina: players.reduce((s, p) => s + psLevel(p, "Relentless"), 0),
+          gkPs: players.reduce((s, p) => s + psLevel(p, "Deflector") + psLevel(p, "Rush Out") + psLevel(p, "Cross Claimer"), 0),
+        };
+      }
+
+      const hp = profile(homeTeam.players, homeTeam.squad_ovr);
+      const ap = profile(awayTeam.players, awayTeam.squad_ovr);
+      const events = [];
+      const usedMins = new Set();
+
+      for (let step = 0; step < 12; step++) {
+        let minute = Math.min(90, Math.max(2, Math.floor((step + 0.5) * 7.5) + (Math.floor(Math.random() * 5) - 2)));
+        while (usedMins.has(minute) && minute < 90) minute += 1;
+        usedMins.add(minute);
+
+        const lateGame = minute >= 70;
+        const ovrDiff = (hp.ovr - ap.ovr) * 0.035;
+
+        const hMid = 1.0 + ovrDiff + hp.passing * 0.06 + (lateGame ? hp.stamina * 0.05 : 0);
+        const aMid = 1.0 - ovrDiff + ap.passing * 0.06 + (lateGame ? ap.stamina * 0.05 : 0);
+        const attSide = Math.random() < hMid / Math.max(0.1, hMid + aMid) ? "home" : "away";
+
+        const atkPlayers = attSide === "home" ? homeTeam.players : awayTeam.players;
+        const atkProf = attSide === "home" ? hp : ap;
+        const defProf = attSide === "home" ? ap : hp;
+
+        const passers = atkPlayers.filter((p) => p.pos !== "GK");
+        const passPool = passers.length ? passers : atkPlayers;
+        const passWeights = passPool.map((p) =>
+          Math.max(1.0, (p.ovr - 110) * 1.2 + 1.8 * (psLevel(p, "Tiki-Taka") + psLevel(p, "Incisive Through")))
+        );
+        const passer = weightedChoice(passPool, passWeights);
+
+        const attPositions = new Set(["ST", "CF", "LW", "RW", "CAM", "LAM", "RAM", "LM", "RM", "CM", "LCM", "RCM"]);
+        const shooters = atkPlayers.filter((p) => attPositions.has(p.pos));
+        const shootPool = shooters.length ? shooters : atkPlayers;
+        const shootWeights = shootPool.map((p) => {
+          let w = Math.max(1.0, (p.ovr - 110) * 1.45);
+          if (p.pos === "ST" || p.pos === "CF") w *= 2.2;
+          else if (["LW", "RW", "CAM", "LAM", "RAM", "LM", "RM"].includes(p.pos)) w *= 1.7;
+          w *= 1.0 + 0.16 * (
+            psLevel(p, "Trickster") + psLevel(p, "Rapid") +
+            psLevel(p, "Power Shot") + psLevel(p, "Finesse Shots") + psLevel(p, "Clinical Finisher")
+          );
+          return w;
+        });
+        // Last-touch attribution: final toucher who receives/finishes the move scores
+        const shooter = weightedChoice(shootPool, shootWeights);
+
+        const passTag = pickBestPlaystyleTag(passer, "pass");
+        const passBonus = 0.08 * (psLevel(passer, "Tiki-Taka") + psLevel(passer, "Incisive Through")) + 0.02 * atkProf.passing;
+        const trickBonus = 0.09 * psLevel(shooter, "Trickster") + 0.03 * atkProf.trickster;
+        const rapidBonus = 0.07 * psLevel(shooter, "Rapid") + 0.025 * atkProf.rapid;
+        const antiPenalty = 0.05 * defProf.defense + (lateGame ? 0.04 * defProf.stamina : 0);
+        const ovrEdge = (atkProf.ovr - defProf.ovr) * 0.025;
+
+        const buildProb = Math.max(0.18, Math.min(0.86, 0.48 + ovrEdge + passBonus + trickBonus + rapidBonus - antiPenalty));
+        if (Math.random() >= buildProb) continue;
+
+        const finesseLvl = psLevel(shooter, "Finesse Shots");
+        const powerLvl = psLevel(shooter, "Power Shot");
+        const finBonus = 0.08 * (powerLvl + finesseLvl + psLevel(shooter, "Clinical Finisher")) + 0.02 * atkProf.finishing;
+        const gkSaveBonus = 0.045 * defProf.gkPs;
+        const goalProb = Math.max(0.16, Math.min(0.78, 0.38 + ovrEdge * 0.7 + finBonus - gkSaveBonus));
+
+        if (Math.random() < goalProb) {
+          const shotTag = pickBestPlaystyleTag(shooter, "shot");
+          let shotStyle = "normal";
+          let targetX = 0.41 + Math.random() * 0.18;
+          if (finesseLvl > 0) {
+            shotStyle = "finesse";
+            targetX = Math.random() < 0.5 ? 0.62 : 0.38;
+          } else if (powerLvl > 0) {
+            shotStyle = "power";
+            targetX = 0.43 + Math.random() * 0.14;
+          }
+
+          const tags = [];
+          if (shotTag.label) tags.push(shotTag.label);
+          if (passer.name !== shooter.name) {
+            const passerLast = passer.name.split(/\s+/).pop();
+            tags.push(`Pass ${passerLast}${passTag.label ? ` (${passTag.label})` : ""}`);
+          }
+          if (atkProf.ovr > defProf.ovr) tags.push("OVR Edge");
+
+          const scorerCard = makeCard(
+            0,
+            shooter.ovr,
+            attSide === "home" ? homeTeam.team_name : awayTeam.team_name,
+            shooter.name,
+            "Match Scorer",
+            attSide.toUpperCase(),
+            shooter.pos,
+            shooter.tpl || "forward",
+            shooter.hair || [45, 34, 26],
+            shooter.skin || [228, 186, 154],
+            shooter.kit_c || [108, 171, 221],
+            shooter.acc_c || [255, 255, 255],
+            shooter.playstyles || [],
+            shooter.ovr >= 122,
+            false,
+            0
+          );
+
+          events.push({
+            minute,
+            side: attSide,
+            passer: passer.name,
+            scorer: shooter.name,
+            pos: shooter.pos,
+            ovr: shooter.ovr,
+            playstyle_used: shotTag.label || (shotStyle === "finesse" ? "Finesse Finish" : "Clinical Finish"),
+            shot_style: shotStyle,
+            tag: tags.length ? tags.join(" • ") : "AI Sim",
+            shot_target_x: targetX,
+            scorer_card: scorerCard,
+          });
+        }
+      }
+
+      events.sort((a, b) => a.minute - b.minute);
+      return events;
+    }
+
+    // =========================================================================
+    // APPLICATION STATE & INITIALIZATION
+    // =========================================================================
+    const state = {
+      drafts: 60,
+      fc_points: 500,
+      shards: 0,
+      rank_tokens: 2,
+      pity_counter: 0,
+      vs_ai_rp: 0,
+      h2h_rp: 0,
+      draft_mode: "club",
+      selected_club: "Man City",
+      selected_formation: FORMATION_NAMES[0],
+      lineup_map: {},
+      collection: [],
+      sig_boxes: {},
+      uid_counter: 1,
+      recent_feed: ["Football Pack Simulator ready. Use Bank Transfer (HK$30 → 300 FC) when needed."],
+      save_status_msg: "Ready in browser. Export/import CD1: codes anytime.",
+
+      // UI state
+      view_mode: "start",
+      col_session: "pool_a",
+      col_page: 0,
+      shop_page: 0,
+      selected_slot_idx: 0,
+      squad_list_page: 0,
+      squad_msg: "Position Tax active: CB→RB is -1; GK→ST is -60. Need 11 players for ranked match.",
+      selected_sig_idx: 0,
+      sig_status_msg: "Signature stays '?' until won. Includes Signature Lev Yashin (GK) with Purple Lvl 3!",
+
+      // Ranked & H2H Browser Lobby state
+      ranked_screen_mode: "slide", // "slide" | "arena"
+      ranked_mode: "vs_ai", // "vs_ai" | "h2h"
+      h2h_room: null, // { code, role: "host"|"client", peerName, peerOvr, createdAt }
+      room_status_msg: "Slide to VS AI or Head to Head, then click inside to start.",
+
+      // Match simulation state
+      match_phase: "idle", // "idle" | "h1" | "ht" | "h2" | "ft"
+      match_mode_active: "vs_ai",
+      match_elapsed: 0,
+      ht_elapsed: 0,
+      match_home: null,
+      match_away: null,
+      match_events: [],
+      announced_goals: [],
+      active_shot: null,
+      scorer_popup: null, // { ev, timer }
+      home_score: 0,
+      away_score: 0,
+      rank_delta_applied: false,
+      last_rank_delta: 0,
+
+      // Walkout / Reveal queue
+      reveal_queue: [],
+      active_reveal: null,
+      reveal_start_ms: 0,
+    };
+
+    function initSignatureBoxes() {
+      for (let i = 0; i < SIGNATURE_LEGENDS.length; i++) {
+        if (!state.sig_boxes[i]) {
+          state.sig_boxes[i] = createBoxState();
+        }
+      }
+    }
+
+    function nextUid() {
+      const val = state.uid_counter;
+      state.uid_counter += 1;
+      return val;
+    }
+
+    function getCollectionById() {
+      const map = new Map();
+      for (const c of state.collection) {
+        map.set(c.uid, c);
+      }
+      return map;
+    }
+
+    function sanitizeLineup() {
+      const byId = getCollectionById();
+      const slots = FORMATIONS[state.selected_formation] || FORMATIONS[FORMATION_NAMES[0]];
+      const validKeys = Object.keys(state.lineup_map)
+        .map((k) => Number(k))
+        .filter((k) => Number.isInteger(k) && k >= 0 && k < slots.length)
+        .sort((a, b) => a - b);
+
+      const seenNames = new Set();
+      const nextMap = {};
+      for (const sIdx of validKeys) {
+        const uid = state.lineup_map[sIdx];
+        const card = byId.get(uid);
+        if (!card || seenNames.has(card.name)) continue;
+        seenNames.add(card.name);
+        nextMap[sIdx] = uid;
+      }
+      state.lineup_map = nextMap;
+    }
+
+    function computeSquadOvr() {
+      sanitizeLineup();
+      const byId = getCollectionById();
+      const slots = FORMATIONS[state.selected_formation];
+      let gkVal = 0;
+      const outfieldVals = [];
+
+      slots.forEach(([slotLbl], idx) => {
+        const card = byId.get(state.lineup_map[idx]);
+        if (!card) return;
+        const [val] = postTaxOvr(card, slotLbl);
+        if (slotLbl === "GK" || card.pos === "GK") {
+          if (val > gkVal) gkVal = val;
+        } else {
+          outfieldVals.push(val);
+        }
+      });
+
+      outfieldVals.sort((a, b) => b - a);
+      const topOutfield = outfieldVals.slice(0, 5);
+      const top6 = [gkVal, ...topOutfield];
+      while (top6.length < 6) top6.push(0);
+      return Math.round(top6.reduce((a, b) => a + b, 0) / 6);
+    }
+
+    function getLocalXiCount() {
+      sanitizeLineup();
+      const byId = getCollectionById();
+      const slots = FORMATIONS[state.selected_formation];
+      let count = 0;
+      for (let i = 0; i < slots.length; i++) {
+        if (byId.has(state.lineup_map[i])) count += 1;
+      }
+      return count;
+    }
+
+    function buildLocalTeam(curOvr) {
+      sanitizeLineup();
+      const byId = getCollectionById();
+      const slots = FORMATIONS[state.selected_formation];
+      const players = [];
+      for (let i = 0; i < slots.length; i++) {
+        const [sLbl, , [xn, yn]] = slots[i];
+        const card = byId.get(state.lineup_map[i]);
+        if (!card) return null;
+        const [adj] = postTaxOvr(card, sLbl);
+        players.push({
+          name: card.name,
+          pos: sLbl,
+          xn,
+          yn,
+          ovr: adj,
+          playstyles: card.playstyles,
+          tpl: card.tpl,
+          hair: card.hair,
+          skin: card.skin,
+          kit_c: card.kit_c,
+          acc_c: card.acc_c,
+        });
+      }
+      if (players.length !== 11) return null;
+      return {
+        team_name: "Your XI",
+        formation: state.selected_formation,
+        squad_ovr: curOvr,
+        players,
+      };
+    }
+
+    function collectSavePayload() {
+      return {
+        drafts: state.drafts,
+        fc_points: state.fc_points,
+        shards: state.shards,
+        rank_tokens: state.rank_tokens,
+        pity_counter: state.pity_counter,
+        vs_ai_rp: state.vs_ai_rp,
+        h2h_rp: state.h2h_rp,
+        draft_mode: state.draft_mode,
+        selected_club: state.selected_club,
+        selected_formation: state.selected_formation,
+        lineup_map: state.lineup_map,
+        collection: state.collection,
+        sig_boxes: state.sig_boxes,
+      };
+    }
+
+    function persistLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectSavePayload()));
+      } catch (_err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function applySaveData(data, sourceLabel) {
+      state.drafts = Math.max(0, Number(data.drafts ?? 60));
+      state.fc_points = Math.max(0, Number(data.fc_points ?? 500));
+      state.shards = Math.max(0, Number(data.shards ?? 0));
+      state.rank_tokens = Math.max(0, Number(data.rank_tokens ?? 2));
+      state.pity_counter = Math.max(0, Number(data.pity_counter ?? 0));
+
+      const legacyRp = Number(data.rank_points ?? 0);
+      state.vs_ai_rp = Math.max(0, Number(data.vs_ai_rp ?? legacyRp));
+      state.h2h_rp = Math.max(0, Number(data.h2h_rp ?? legacyRp));
+
+      const dMode = data.draft_mode;
+      state.draft_mode = ["club", "world_cup", "comeback", "ucl_2026"].includes(dMode) ? dMode : "club";
+      state.selected_club = CLUB_DATA[data.selected_club] ? data.selected_club : Object.keys(CLUB_DATA)[0];
+
+      const sForm = data.selected_formation;
+      state.selected_formation = FORMATIONS[sForm] ? sForm : FORMATION_NAMES[0];
+
+      const rawCol = Array.isArray(data.collection) ? data.collection : [];
+      state.collection = rawCol.map((c, idx) => ({
+        uid: Number(c.uid) || idx + 1,
+        base_ovr: Number(c.base_ovr) || 114,
+        club: String(c.club || "Free Agent"),
+        name: String(c.name || "Player"),
+        tier: String(c.tier || "Base"),
+        country: String(c.country || "World"),
+        pos: String(c.pos || "CM"),
+        tpl: PIXEL_TEMPLATES[c.tpl] ? c.tpl : "forward",
+        hair: Array.isArray(c.hair) ? c.hair : [45, 34, 26],
+        skin: Array.isArray(c.skin) ? c.skin : [228, 186, 154],
+        kit_c: Array.isArray(c.kit_c) ? c.kit_c : [108, 171, 221],
+        acc_c: Array.isArray(c.acc_c) ? c.acc_c : [255, 255, 255],
+        playstyles: sanitizePlaystyles(Number(c.base_ovr) || 114, Boolean(c.is_sig), c.playstyles || []),
+        is_pool_a: Boolean(c.is_pool_a),
+        is_sig: Boolean(c.is_sig),
+        rank: Math.max(0, Math.min(5, Number(c.rank) || 0)),
+      }));
+
+      const maxUid = state.collection.reduce((m, c) => Math.max(m, c.uid), 0);
+      state.uid_counter = maxUid + 1;
+
+      const rawLineup = data.lineup_map && typeof data.lineup_map === "object" ? data.lineup_map : {};
+      const cleanedLineup = {};
+      for (const [k, v] of Object.entries(rawLineup)) {
+        cleanedLineup[Number(k)] = Number(v);
+      }
+      state.lineup_map = cleanedLineup;
+      sanitizeLineup();
+
+      state.sig_boxes = {};
+      if (data.sig_boxes && typeof data.sig_boxes === "object") {
+        for (const [k, v] of Object.entries(data.sig_boxes)) {
+          state.sig_boxes[Number(k)] = v;
+        }
+      }
+      initSignatureBoxes();
+
+      state.save_status_msg = `Restored from ${sourceLabel} (${state.collection.length} cards, ${state.fc_points} FC, ${state.shards} Shards).`;
+      state.recent_feed.unshift(`[LOAD] ${state.save_status_msg}`);
+      persistLocalStorage();
+    }
+
+    function loadInitialSave() {
+      initSignatureBoxes();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.collection)) {
+            applySaveData(parsed, "Browser Storage");
+            return;
+          }
+        }
+      } catch (_err) {
+        // Fallback to default Pro V (0 points)
+      }
+      state.vs_ai_rp = 0;
+      state.h2h_rp = 0;
+    }
+
+    // =========================================================================
+    // PACK ROLLING & MATCH LIFECYCLE
+    // =========================================================================
+    function rollOvrWithPity(pityCounter) {
+      const nextPity = pityCounter + 1;
+      if (nextPity >= POOL_A_PITY_LIMIT) {
+        const ovr = weightedChoice([122, 123, 124], [1.10, 0.65, 0.25]);
+        return { ovr, nextPity: 0 };
+      }
+      const ovr = weightedChoice(OVR_ODDS.map((x) => x[0]), OVR_ODDS.map((x) => x[1]));
+      return { ovr, nextPity: ovr >= 122 ? 0 : nextPity };
+    }
+
+    function rollSinglePack() {
+      if (Math.random() < DRAFT_SIGNATURE_CHANCE) {
+        const chosenSig = SIGNATURE_LEGENDS[Math.floor(Math.random() * SIGNATURE_LEGENDS.length)];
+        return buildSignatureCard(nextUid(), chosenSig);
+      }
+
+      const { ovr, nextPity } = rollOvrWithPity(state.pity_counter);
+      state.pity_counter = nextPity;
+
+      if (state.draft_mode === "club") {
+        const cdata = CLUB_DATA[state.selected_club];
+        const kitC = cdata.kit;
+        const accC = cdata.accent;
+        if (cdata.top_cards[ovr]) {
+          const [name, tier, country, pos, tpl, hair, skin, prePs] = cdata.top_cards[ovr];
+          return makeCard(nextUid(), ovr, state.selected_club, name, tier, country, pos, tpl, hair, skin, kitC, accC, prePs, ovr >= 122, false, 0);
+        }
+        if (cdata.tiered_cards[ovr] && cdata.tiered_cards[ovr].length) {
+          const list = cdata.tiered_cards[ovr];
+          const [name, tier, country, pos, tpl, hair, skin, prePs] = list[Math.floor(Math.random() * list.length)];
+          return makeCard(nextUid(), ovr, state.selected_club, name, tier, country, pos, tpl, hair, skin, kitC, accC, ovr >= 120 ? prePs : [], false, false, 0);
+        }
+      }
+
+      const specialPools = {
+        world_cup: [WORLD_CUP_2026_POOL, "WC 2026 Star"],
+        comeback: [COMEBACK_MOMENTS_POOL, "Comeback Hero"],
+        ucl_2026: [UCL_2026_POOL, "UCL 2026 Star"],
+      };
+      if (specialPools[state.draft_mode] && ovr >= 119) {
+        const [pool, tierLbl] = specialPools[state.draft_mode];
+        const cands = pool.filter((p) => p[0] === ovr);
+        if (cands.length) {
+          const [, name, club, country, pos, tpl, hair, skin, kitC, accC, psList] = cands[Math.floor(Math.random() * cands.length)];
+          return makeCard(nextUid(), ovr, club, name, tierLbl, country, pos, tpl, hair, skin, kitC, accC, ovr >= 120 ? psList : [], ovr >= 122, false, 0);
+        }
+      }
+
+      const [name, club, country, pos, tpl, hair, skin, kitC, accC] = COMMON_POOL[Math.floor(Math.random() * COMMON_POOL.length)];
+      return makeCard(nextUid(), ovr, club, name, "Base", country, pos, tpl, hair, skin, kitC, accC, [], false, false, 0);
+    }
+
+    function openDrafts(count) {
+      if (state.drafts < count) {
+        state.recent_feed.unshift(`[!] Not enough drafts (need ${count}). Exchange FC Points or transfer HK$30!`);
+        persistLocalStorage();
+        renderAll();
+        return;
+      }
+      state.drafts -= count;
+      for (let i = 0; i < count; i++) {
+        const card = rollSinglePack();
+        const psTag = card.playstyles.length
+          ? card.playstyles.map(([p, l]) => `${p} L${l}`).join(", ")
+          : "No PlayStyle";
+        const prefix = card.is_sig
+          ? "✍ SIGNATURE HIT!"
+          : card.is_pool_a
+            ? "★ POOL A!"
+            : card.base_ovr >= 119
+              ? "⚡ WALKOUT!"
+              : "•";
+        state.recent_feed.unshift(`${prefix} [${card.base_ovr} ${card.pos}] ${card.name} (${card.club}) [${psTag}]`);
+        state.collection.push(card);
+        state.reveal_queue.push(card);
+      }
+      state.recent_feed = state.recent_feed.slice(0, 40);
+      persistLocalStorage();
+      renderAll();
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function beginMatch(homeTeam, awayTeam, modeKind) {
+      state.match_home = homeTeam;
+      state.match_away = awayTeam;
+      state.match_mode_active = modeKind;
+      state.match_events = simPlaystyleMatch(homeTeam, awayTeam);
+      state.announced_goals = [];
+      state.active_shot = null;
+      state.scorer_popup = null;
+      state.home_score = 0;
+      state.away_score = 0;
+      state.match_elapsed = 0;
+      state.ht_elapsed = 0;
+      state.rank_delta_applied = false;
+      state.last_rank_delta = 0;
+      state.match_phase = "h1";
+      document.getElementById("matchGoalsFeed").innerHTML = `<p class="text-[#94a0b8]">Match kicked off — watching play &amp; goals...</p>`;
+    }
+
+    function clearMatchPreview(statusText = "Cleared match preview/pitch (no loss penalty).") {
+      state.match_phase = "idle";
+      state.match_elapsed = 0;
+      state.ht_elapsed = 0;
+      state.match_home = null;
+      state.match_away = null;
+      state.match_events = [];
+      state.announced_goals = [];
+      state.active_shot = null;
+      state.scorer_popup = null;
+      state.home_score = 0;
+      state.away_score = 0;
+      state.room_status_msg = statusText;
+      document.getElementById("goalScorerModal").classList.add("hidden");
+    }
+
+    function triggerStartMatch() {
+      const squadOvr = computeSquadOvr();
+      const xiCount = getLocalXiCount();
+      const localTeam = buildLocalTeam(squadOvr);
+      if (!localTeam) {
+        state.room_status_msg = `[!] Need all 11 players in Squad (${xiCount}/11) to start match.`;
+        renderAll();
+        return;
+      }
+
+      if (state.ranked_mode === "h2h") {
+        let peerName = "H2H Rival";
+        let peerOvr = squadOvr;
+        if (state.h2h_room && state.h2h_room.peerName) {
+          peerName = state.h2h_room.peerName;
+          peerOvr = state.h2h_room.peerOvr || squadOvr;
+        } else {
+          const code = generateRoomCode();
+          state.h2h_room = {
+            code,
+            role: "host",
+            peerName: "Online Challenger XI",
+            peerOvr: Math.max(114, Math.min(124, squadOvr + (Math.floor(Math.random() * 3) - 1))),
+          };
+          peerName = state.h2h_room.peerName;
+          peerOvr = state.h2h_room.peerOvr;
+        }
+        const awayTeam = buildAiOpponentSquad(peerOvr, state.h2h_rp, state.selected_formation);
+        awayTeam.team_name = peerName;
+        awayTeam.squad_ovr = peerOvr;
+        beginMatch(localTeam, awayTeam, "h2h");
+        state.room_status_msg = `Started 11v11 Head to Head [${state.h2h_room.code}] vs ${peerName} (${peerOvr} OVR).`;
+      } else {
+        const aiDiv = rankPointsToDivision(state.vs_ai_rp);
+        const awayTeam = buildAiOpponentSquad(squadOvr, state.vs_ai_rp, state.selected_formation);
+        beginMatch(localTeam, awayTeam, "vs_ai");
+        state.room_status_msg = `Started VS AI (${aiDiv}) vs ${awayTeam.squad_ovr} OVR.`;
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // UI RENDERING FUNCTIONS
+    // =========================================================================
+    function renderDivisionBar(containerEl, modeTitle, rp, accentHex) {
+      const prog = getDivisionProgress(rp);
+      const pct = Math.round(prog.ratio * 100);
+      containerEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-[11px] font-bold mb-1">
+          <span class="text-white truncate">${modeTitle}: ${prog.curDiv} (${rp} PTS)</span>
+          <span style="color:${accentHex}" class="shrink-0">Next: ${prog.nextDiv} (${prog.inDivPts}/${prog.spanPts} pts)</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#0c101a] border border-[#2c3852] overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${accentHex};"></div>
+        </div>
+      `;
+    }
+
+    function renderStartScreen() {
+      const aiDiv = rankPointsToDivision(state.vs_ai_rp);
+      const h2hDiv = rankPointsToDivision(state.h2h_rp);
+      document.getElementById("startColCount").textContent = `${state.collection.length} Cards`;
+      document.getElementById("startBankFc").textContent = `∞ HKD • ${state.fc_points} FC`;
+      document.getElementById("startShardsDrafts").textContent = `${state.shards} Sh • ${state.drafts} Dr`;
+      document.getElementById("startRankedDivs").innerHTML = `
+        <div class="truncate">AI: ${aiDiv} (${state.vs_ai_rp}p)</div>
+        <div class="truncate">H2H: ${h2hDiv} (${state.h2h_rp}p)</div>
+      `;
+      document.getElementById("startSaveStatus").textContent = state.save_status_msg;
+    }
+
+    function renderHud() {
+      const aiDiv = rankPointsToDivision(state.vs_ai_rp);
+      const h2hDiv = rankPointsToDivision(state.h2h_rp);
+      const activeDiv = state.ranked_mode === "vs_ai" ? aiDiv : h2hDiv;
+      const activeRp = state.ranked_mode === "vs_ai" ? state.vs_ai_rp : state.h2h_rp;
+      const xiCount = getLocalXiCount();
+      const sqOvr = computeSquadOvr();
+
+      document.getElementById("hudStatsBar").textContent =
+        `${activeDiv} (${activeRp}pts) | XI:${xiCount}/11 | OVR:${sqOvr} | Drafts:${state.drafts} | FC:${state.fc_points} | Shards:${state.shards}`;
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const isActive = btn.dataset.tab === state.view_mode;
+        btn.classList.toggle("ring-2", isActive);
+        btn.classList.toggle("ring-[#f5c642]", isActive);
+      });
+    }
+
+    function renderDraftTab() {
+      document.querySelectorAll(".draft-mode-btn").forEach((btn) => {
+        const active = btn.dataset.draftMode === state.draft_mode;
+        btn.className = `draft-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+          active
+            ? "bg-[#2c3c5e] border-[#f5c642] text-[#f5c642]"
+            : "bg-[#161c2c] border-[#384460] text-[#dce4f2] hover:bg-[#222c44]"
+        }`;
+      });
+
+      const panel = document.getElementById("draftModePanel");
+      if (state.draft_mode === "club") {
+        const clubs = Object.keys(CLUB_DATA);
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs sm:text-sm font-extrabold text-[#40d6ff]">Club Draft: ${state.selected_club} (3× 119/120/121 each)</span>
+            <span class="text-xs font-bold text-[#f5c642]">Pity: ${state.pity_counter}/${POOL_A_PITY_LIMIT}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            ${clubs.map((clubName) => {
+              const selected = clubName === state.selected_club;
+              const kitHex = rgbStr(CLUB_DATA[clubName].kit);
+              return `
+                <button data-club="${clubName}" class="club-select-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border text-left transition cursor-pointer ${
+                  selected
+                    ? "bg-[#2c3c5e] border-[#f5c642] text-white"
+                    : "bg-[#101624] border-[#384460] text-[#dce4f2] hover:bg-[#222c44]"
+                }">
+                  <span class="w-3.5 h-3.5 rounded-full border border-white/70 shrink-0" style="background:${kitHex}"></span>
+                  <span class="truncate">${clubName}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+        panel.querySelectorAll(".club-select-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selected_club = btn.dataset.club;
+            persistLocalStorage();
+            renderAll();
+          });
+        });
+      } else {
+        const banners = {
+          world_cup: {
+            title: "WORLD CUP 2026 DRAFT: 3× 119, 3× 120, 3× 121 + Mbappé, Messi, Rodri, Yamal & Vozinha",
+            pool: WORLD_CUP_2026_POOL,
+            accent: "#40d6ff",
+          },
+          comeback: {
+            title: "COMEBACK MOMENTS DRAFT: 3× 119, 3× 120, 3× 121 + Neymar 6-1, Lucas Moura & Origi",
+            pool: COMEBACK_MOMENTS_POOL,
+            accent: "#f5c642",
+          },
+          ucl_2026: {
+            title: "CHAMPIONS LEAGUE 2026 DRAFT: 3× 119, 3× 120, 3× 121 + Kvaratskhelia, Mbappé & Vitinha",
+            pool: UCL_2026_POOL,
+            accent: "#ba76ff",
+          },
+        };
+        const info = banners[state.draft_mode];
+        const starsText = info.pool.slice(0, 8).map((p) => `${p[1]} (${p[0]})`).join(", ");
+        panel.innerHTML = `
+          <div class="space-y-2">
+            <div class="text-xs sm:text-sm font-extrabold" style="color:${info.accent}">${info.title}</div>
+            <div class="text-xs text-white">Pool A Pity: ${state.pity_counter}/${POOL_A_PITY_LIMIT} • 114–118 Base includes wonderkids &amp; forgotten stars (incl. Evanilson).</div>
+            <div class="text-xs text-[#94a0b8]">Pool Stars: ${starsText}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById("draftPityBadge").textContent = `Pity: ${state.pity_counter}/${POOL_A_PITY_LIMIT} • Tokens: ${state.rank_tokens}`;
+      document.getElementById("btnBuyRankTokenDraft").disabled = state.fc_points < RANK_UP_FC_COST;
+
+      const logEl = document.getElementById("packLogList");
+      logEl.innerHTML = state.recent_feed.slice(0, 10).map((line) => {
+        let colorClass = "text-[#dce4f2]";
+        if (line.startsWith("✍")) colorClass = "text-[#ff758a] font-bold";
+        else if (line.startsWith("★") || line.startsWith("[BANK]")) colorClass = "text-[#f5c642] font-bold";
+        else if (line.startsWith("⚡")) colorClass = "text-[#40d6ff] font-bold";
+        else if (line.startsWith("[SAVE]") || line.startsWith("[LOAD]") || line.startsWith("[+]")) colorClass = "text-[#38c96c] font-bold";
+        else if (line.startsWith("[!]")) colorClass = "text-[#ff6b6b] font-bold";
+        return `<div class="px-2.5 py-1 rounded-lg bg-[#101624] border border-[#253048] ${colorClass}">${line}</div>`;
+      }).join("");
+    }
+
+    function renderSignatureTab() {
+      const selRow = document.getElementById("sigLegendSelector");
+      selRow.innerHTML = SIGNATURE_LEGENDS.map((sig, idx) => {
+        const active = idx === state.selected_sig_idx;
+        const lastNm = sig[0].split(/\s+/).pop();
+        return `
+          <button data-sig-idx="${idx}" class="sig-pick-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border truncate transition cursor-pointer ${
+            active
+              ? "bg-[#2c3c5e] border-[#f5c642] text-[#f5c642]"
+              : "bg-[#161c2c] border-[#384460] text-[#dce4f2] hover:bg-[#222c44]"
+          }">
+            ${lastNm} (${sig[3]})
+          </button>
+        `;
+      }).join("");
+
+      selRow.querySelectorAll(".sig-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selected_sig_idx = Number(btn.dataset.sigIdx);
+          renderAll();
+        });
+      });
+
+      const sigEntry = SIGNATURE_LEGENDS[state.selected_sig_idx];
+      const box = state.sig_boxes[state.selected_sig_idx];
+      const showcaseCanvas = document.getElementById("sigShowcaseCanvas");
+
+      if (box.won_signature) {
+        renderPlayerCardCanvas(showcaseCanvas, buildSignatureCard(0, sigEntry), { pxSize: 9 });
+      } else {
+        renderPlayerCardCanvas(showcaseCanvas, null, { mystery: true });
+      }
+
+      const unclaimed = box.slots.filter((s) => !s.claimed);
+      document.getElementById("sigBoxProgressText").textContent =
+        `Draws: ${box.draws_done}/${box.slots.length} • Remaining: ${unclaimed.length}`;
+
+      const slotsGrid = document.getElementById("sigSlotsGrid");
+      slotsGrid.innerHTML = box.slots.map((slot) => {
+        const isGrand = slot.type === "signature";
+        const claimed = slot.claimed;
+        let cardStyle = "bg-[#1e263c] border-[#40d6ff]";
+        if (claimed) cardStyle = "bg-[#12141c] border-[#303646] opacity-60";
+        else if (isGrand) cardStyle = "bg-[#3a1622] border-[#f5c642]";
+
+        return `
+          <div class="rounded-xl border-2 ${cardStyle} p-3 flex flex-col items-center justify-between text-center min-h-[112px]">
+            <span class="text-xs font-extrabold ${isGrand ? "text-[#f5c642]" : "text-white"}">
+              ${isGrand ? "★ SIGNATURE ?" : slot.label}
+            </span>
+            <span class="text-[11px] font-semibold ${isGrand ? "text-[#f5c642]" : "text-[#94a0b8]"}">
+              ${isGrand ? "HIDDEN CARD" : `${sigEntry[0].split(/\s+/).pop()} Box`}
+            </span>
+            <span class="text-[10px] font-black uppercase ${claimed ? "text-[#e14c4c]" : "text-[#38c96c]"}">
+              ${claimed ? "CLAIMED" : "AVAILABLE"}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const drawBtn = document.getElementById("btnSigDraw");
+      if (unclaimed.length > 0) {
+        const cost = SIGNATURE_BOX_COSTS[Math.min(box.draws_done, SIGNATURE_BOX_COSTS.length - 1)];
+        drawBtn.textContent = `Draw Box (${cost} FC)`;
+        drawBtn.disabled = false;
+      } else {
+        drawBtn.textContent = "Box Completed";
+        drawBtn.disabled = true;
+      }
+
+      const stEl = document.getElementById("sigStatusText");
+      stEl.textContent = state.sig_status_msg;
+      stEl.className = `text-xs sm:text-sm font-bold ${
+        state.sig_status_msg.includes("REVEALED")
+          ? "text-[#f5c642]"
+          : state.sig_status_msg.startsWith("[!]")
+            ? "text-[#ff6b6b]"
+            : "text-[#38c96c]"
+      }`;
+    }
+
+    function getFilteredCollection() {
+      let list = state.collection;
+      if (state.col_session === "pool_a") {
+        list = list.filter((c) => c.is_sig || c.base_ovr >= 122);
+      } else if (state.col_session === "119_plus") {
+        list = list.filter((c) => c.base_ovr >= 119);
+      } else {
+        list = list.filter((c) => c.base_ovr < 119);
+      }
+      return [...list].sort((a, b) => {
+        if (Boolean(b.is_sig) !== Boolean(a.is_sig)) return (b.is_sig ? 1 : 0) - (a.is_sig ? 1 : 0);
+        return effectiveOvr(b) - effectiveOvr(a);
+      });
+    }
+
+    function renderCollectionTab() {
+      document.querySelectorAll(".col-filter-btn").forEach((btn) => {
+        const active = btn.dataset.colFilter === state.col_session;
+        btn.className = `col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          active
+            ? "bg-[#2c3c5e] border-[#f5c642] text-[#f5c642]"
+            : "bg-[#161c2c] border-[#384460] text-[#dce4f2] hover:bg-[#222c44]"
+        }`;
+      });
+      document.getElementById("btnColBuyToken").disabled = state.fc_points < RANK_UP_FC_COST;
+
+      const filtered = getFilteredCollection();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / 3));
+      state.col_page = Math.min(state.col_page, totalPages - 1);
+      const visible = filtered.slice(state.col_page * 3, state.col_page * 3 + 3);
+
+      const sessionLabels = {
+        pool_a: "Pool A (122–124 + Sig)",
+        "119_plus": "119+ OVR",
+        low_base: "114–118 Base",
+      };
+      document.getElementById("colMetaBadge").textContent =
+        `${sessionLabels[state.col_session]} • ${filtered.length} Cards • Page ${state.col_page + 1}/${totalPages} • Rank Tokens: ${state.rank_tokens}`;
+
+      const grid = document.getElementById("collectionCardsGrid");
+      if (!visible.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl bg-[#161c2c] border border-[#384460] p-8 text-center text-sm text-[#94a0b8]">No cards in this collection session yet.</div>`;
+      } else {
+        grid.innerHTML = visible.map((card, i) => `
+          <div class="rounded-2xl bg-[#161c2c] border border-[#384460] p-3.5 flex flex-col items-center space-y-3">
+            <canvas id="colCardCanvas_${i}" width="290" height="390" class="max-w-full h-auto rounded-xl"></canvas>
+            <div class="w-full grid grid-cols-2 gap-2">
+              <button data-rank-uid="${card.uid}" class="col-rank-btn py-2 px-2.5 rounded-xl bg-[#38224c] hover:bg-[#4b2d66] border border-[#ba76ff] text-xs font-extrabold text-[#ebd6ff] disabled:opacity-40 transition cursor-pointer">
+                ${card.rank < 5 ? `Rank ${card.rank + 1} (${RANK_UP_TOKENS_REQ[card.rank]} Tok)` : "MAX RANK 5"}
+              </button>
+              <button data-sell-uid="${card.uid}" class="col-sell-btn py-2 px-2.5 rounded-xl bg-[#342210] hover:bg-[#4a3017] border border-[#f5c642] text-xs font-extrabold text-[#ffe38a] transition cursor-pointer">
+                Sell (+${SELL_SHARDS_BY_OVR[card.base_ovr] || 150})
+              </button>
+            </div>
+          </div>
+        `).join("");
+
+        visible.forEach((card, i) => {
+          renderPlayerCardCanvas(document.getElementById(`colCardCanvas_${i}`), card, { pxSize: 9 });
+        });
+
+        grid.querySelectorAll(".col-rank-btn").forEach((btn) => {
+          const uid = Number(btn.dataset.rankUid);
+          const card = state.collection.find((c) => c.uid === uid);
+          const reqTok = card ? RANK_UP_TOKENS_REQ[card.rank] || 999 : 999;
+          btn.disabled = !card || card.rank >= 5 || state.rank_tokens < reqTok;
+          btn.addEventListener("click", () => {
+            if (!card || card.rank >= 5 || state.rank_tokens < reqTok) return;
+            state.rank_tokens -= reqTok;
+            card.rank += 1;
+            persistLocalStorage();
+            renderAll();
+          });
+        });
+
+        grid.querySelectorAll(".col-sell-btn").forEach((btn) => {
+          const uid = Number(btn.dataset.sellUid);
+          btn.addEventListener("click", () => {
+            const idx = state.collection.findIndex((c) => c.uid === uid);
+            if (idx === -1) return;
+            const [sold] = state.collection.splice(idx, 1);
+            const gain = SELL_SHARDS_BY_OVR[sold.base_ovr] || 150;
+            state.shards += gain;
+            for (const [k, v] of Object.entries(state.lineup_map)) {
+              if (v === uid) delete state.lineup_map[k];
+            }
+            persistLocalStorage();
+            renderAll();
+          });
+        });
+      }
+
+      document.getElementById("btnColPrev").disabled = state.col_page <= 0;
+      document.getElementById("btnColNext").disabled = state.col_page >= totalPages - 1;
+    }
+
+    function renderShopTab() {
+      const totalPages = Math.max(1, Math.ceil(SHARD_SHOP_CATALOG.length / 3));
+      state.shop_page = Math.min(state.shop_page, totalPages - 1);
+      const visible = SHARD_SHOP_CATALOG.slice(state.shop_page * 3, state.shop_page * 3 + 3);
+      document.getElementById("shopPageBadge").textContent = `Page ${state.shop_page + 1}/${totalPages} • Shards: ${state.shards}`;
+
+      const grid = document.getElementById("shopCardsGrid");
+      grid.innerHTML = visible.map((item, i) => {
+        const [ovrS, nameS, clubS, ctryS, posS, tplS, hrS, skS, kitS, accS, psS] = item;
+        const effPs = sanitizePlaystyles(ovrS, false, psS);
+        const price = getShopPrice(ovrS, effPs);
+        return `
+          <div class="rounded-2xl bg-[#161c2c] border border-[#384460] p-3.5 flex flex-col items-center space-y-3">
+            <canvas id="shopCardCanvas_${i}" width="290" height="390" class="max-w-full h-auto rounded-xl"></canvas>
+            <button data-shop-idx="${state.shop_page * 3 + i}" class="shop-buy-btn w-full py-2.5 px-4 rounded-xl bg-[#16384e] hover:bg-[#1e4c6b] border-2 border-[#40d6ff] text-xs sm:text-sm font-extrabold text-[#c7f2ff] disabled:opacity-40 transition cursor-pointer">
+              Buy (${price} Shards)
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      visible.forEach((item, i) => {
+        const [ovrS, nameS, clubS, ctryS, posS, tplS, hrS, skS, kitS, accS, psS] = item;
+        const previewCard = makeCard(-1, ovrS, clubS, nameS, "Shop 119+", ctryS, posS, tplS, hrS, skS, kitS, accS, psS, ovrS >= 122, false, 0);
+        renderPlayerCardCanvas(document.getElementById(`shopCardCanvas_${i}`), previewCard, { pxSize: 9 });
+      });
+
+      grid.querySelectorAll(".shop-buy-btn").forEach((btn) => {
+        const catIdx = Number(btn.dataset.shopIdx);
+        const item = SHARD_SHOP_CATALOG[catIdx];
+        const effPs = sanitizePlaystyles(item[0], false, item[10]);
+        const price = getShopPrice(item[0], effPs);
+        btn.disabled = state.shards < price;
+        btn.addEventListener("click", () => {
+          if (state.shards < price) return;
+          state.shards -= price;
+          const [ovrS, nameS, clubS, ctryS, posS, tplS, hrS, skS, kitS, accS, psS] = item;
+          const bought = makeCard(nextUid(), ovrS, clubS, nameS, "Shop 119+", ctryS, posS, tplS, hrS, skS, kitS, accS, psS, ovrS >= 122, false, 0);
+          state.collection.push(bought);
+          state.reveal_queue.push(bought);
+          persistLocalStorage();
+          renderAll();
+        });
+      });
+
+      document.getElementById("btnShopPrev").disabled = state.shop_page <= 0;
+      document.getElementById("btnShopNext").disabled = state.shop_page >= totalPages - 1;
+    }
+
+    function renderSquadTab() {
+      const fRow = document.getElementById("formationButtonsRow");
+      fRow.innerHTML = FORMATION_NAMES.map((fname) => {
+        const active = fname === state.selected_formation;
+        return `
+          <button data-form="${fname}" class="form-select-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition cursor-pointer ${
+            active
+              ? "bg-[#2c3c5e] border-[#f5c642] text-[#f5c642]"
+              : "bg-[#161c2c] border-[#384460] text-[#dce4f2] hover:bg-[#222c44]"
+          }">
+            ${fname}
+          </button>
+        `;
+      }).join("");
+
+      fRow.querySelectorAll(".form-select-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selected_formation = btn.dataset.form;
+          state.selected_slot_idx = 0;
+          sanitizeLineup();
+          state.squad_msg = `Switched to ${state.selected_formation}. Need 11 players (${getLocalXiCount()}/11 filled).`;
+          persistLocalStorage();
+          renderAll();
+        });
+      });
+
+      const sqOvr = computeSquadOvr();
+      const xiCount = getLocalXiCount();
+      document.getElementById("squadSummaryBadge").textContent =
+        `Formation: ${state.selected_formation} • XI: ${xiCount}/11 • OVR: ${sqOvr}`;
+
+      const byId = getCollectionById();
+      const slots = FORMATIONS[state.selected_formation];
+      const slotsContainer = document.getElementById("squadPitchSlots");
+      slotsContainer.innerHTML = slots.map(([sLbl, , [xn, yn]], sIdx) => {
+        const isSel = sIdx === state.selected_slot_idx;
+        const card = byId.get(state.lineup_map[sIdx]);
+        let adjOvr = 0;
+        let tax = 0;
+        let bdrColor = isSel ? "#f5c642" : "#c6e2ce";
+        let bgColor = isSel ? "#2c3c5e" : "#14221a";
+
+        if (card) {
+          [adjOvr, tax] = postTaxOvr(card, sLbl);
+          const rarity = getCardRarityColors(card);
+          bdrColor = tax >= 20 ? "#e14c4c" : (isSel ? "#f5c642" : rarity.border);
+          bgColor = isSel ? "#2c3c5e" : rarity.bg;
+        }
+
+        const lastNm = card ? card.name.split(/\s+/).pop().slice(0, 9) : "";
+        const taxTag = card ? (tax > 0 ? `-${tax}T` : "0T") : "";
+
+        return `
+          <button data-slot-idx="${sIdx}" style="left:${xn * 100}%; top:${yn * 100}%; border-color:${bdrColor}; background:${bgColor};"
+            class="pitch-slot-btn -translate-x-1/2 -translate-y-1/2 absolute w-24 sm:w-28 rounded-xl border-2 px-2 py-1.5 text-center shadow-md transition cursor-pointer">
+            ${
+              card
+                ? `<div class="text-[11px] font-black text-[#f5c642] leading-tight">${adjOvr} ${sLbl}</div>
+                   <div class="text-[11px] font-bold text-white truncate leading-tight">${lastNm}</div>
+                   <div class="text-[10px] font-extrabold ${tax >= 20 ? "text-[#ff758a]" : tax > 0 ? "text-[#f5c642]" : "text-[#40d6ff]"} leading-tight">${taxTag}</div>`
+                : `<div class="text-xs font-extrabold text-white">+ ${sLbl}</div>`
+            }
+          </button>
+        `;
+      }).join("");
+
+      slotsContainer.querySelectorAll(".pitch-slot-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selected_slot_idx = Number(btn.dataset.slotIdx);
+          renderAll();
+        });
+      });
+
+      const activeSlotLbl = slots[state.selected_slot_idx][0];
+      document.getElementById("squadPickerHeader").textContent =
+        `PLAYERS (${state.collection.length}) → SLOT: ${activeSlotLbl}`;
+
+      const usedUids = new Set(Object.values(state.lineup_map));
+      const curSlotUid = state.lineup_map[state.selected_slot_idx];
+      const curSlotName = curSlotUid && byId.get(curSlotUid) ? byId.get(curSlotUid).name : null;
+      const usedNames = new Set();
+      for (const u of usedUids) {
+        if (byId.has(u)) usedNames.add(byId.get(u).name);
+      }
+
+      const sortedAll = [...state.collection].sort((a, b) => {
+        if (Boolean(b.is_sig) !== Boolean(a.is_sig)) return (b.is_sig ? 1 : 0) - (a.is_sig ? 1 : 0);
+        return effectiveOvr(b) - effectiveOvr(a);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(sortedAll.length / 5));
+      state.squad_list_page = Math.min(state.squad_list_page, totalPages - 1);
+      const visible = sortedAll.slice(state.squad_list_page * 5, state.squad_list_page * 5 + 5);
+      document.getElementById("squadPickerPage").textContent = `Page ${state.squad_list_page + 1}/${totalPages}`;
+
+      const candList = document.getElementById("squadCandidatesList");
+      if (!visible.length) {
+        candList.innerHTML = `<p class="text-xs text-[#94a0b8] py-4">Your collection is empty. Open drafts first!</p>`;
+      } else {
+        candList.innerHTML = visible.map((cCand) => {
+          const inSlot = curSlotUid === cCand.uid;
+          const dupBlocked = !inSlot && usedNames.has(cCand.name) && cCand.name !== curSlotName;
+          const [adjCandOvr, candTax] = postTaxOvr(cCand, activeSlotLbl);
+          const psTxt = cCand.playstyles.length ? cCand.playstyles.map(([p, l]) => `${p} L${l}`).join(", ") : "No PlayStyle";
+          const taxBadge = candTax > 0 ? `→ ${adjCandOvr} (-${candTax} Tax)` : `→ ${adjCandOvr} (No Tax)`;
+          const stTag = inSlot ? " [ACTIVE]" : dupBlocked ? " [DUP]" : "";
+
+          return `
+            <button data-cand-uid="${cCand.uid}" class="squad-cand-btn w-full rounded-xl border-2 p-2.5 text-left transition cursor-pointer ${
+              inSlot
+                ? "bg-[#2c3c5e] border-[#f5c642]"
+                : dupBlocked
+                  ? "bg-[#1c161c] border-[#e14c4c]/60 opacity-65"
+                  : "bg-[#101624] hover:bg-[#1e2840] border-[#384460]"
+            }">
+              <div class="flex items-center justify-between gap-2 text-xs font-extrabold ${dupBlocked ? "text-[#94a0b8]" : "text-white"}">
+                <span class="truncate">[${effectiveOvr(cCand)} ${cCand.pos}] ${cCand.name}</span>
+                <span class="shrink-0 ${candTax > 0 ? "text-[#f5c642]" : "text-[#40d6ff]"}">${taxBadge}</span>
+              </div>
+              <div class="text-[11px] text-[#94a0b8] truncate mt-0.5">
+                ${cCand.club} • ${psTxt}<span class="font-bold text-[#f5c642]">${stTag}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        candList.querySelectorAll(".squad-cand-btn").forEach((btn) => {
+          const uid = Number(btn.dataset.candUid);
+          btn.addEventListener("click", () => {
+            const card = byId.get(uid);
+            if (!card) return;
+            if (usedNames.has(card.name) && card.name !== curSlotName && curSlotUid !== uid) {
+              state.squad_msg = `[!] ${card.name} is already in your squad (no duplicates allowed).`;
+              renderAll();
+              return;
+            }
+            for (const [kOld, uOld] of Object.entries(state.lineup_map)) {
+              if (uOld === uid) delete state.lineup_map[kOld];
+            }
+            state.lineup_map[state.selected_slot_idx] = uid;
+            const [adjR, taxV] = postTaxOvr(card, activeSlotLbl);
+            state.squad_msg = `Assigned ${card.name} to ${activeSlotLbl} (${adjR} OVR, -${taxV} Tax) [${getLocalXiCount()}/11].`;
+            persistLocalStorage();
+            renderAll();
+          });
+        });
+      }
+
+      document.getElementById("btnSquadPrev").disabled = state.squad_list_page <= 0;
+      document.getElementById("btnSquadNext").disabled = state.squad_list_page >= totalPages - 1;
+      const msgEl = document.getElementById("squadStatusMsg");
+      msgEl.textContent = state.squad_msg;
+      msgEl.className = `text-xs font-semibold ${state.squad_msg.startsWith("[!]") ? "text-[#ff6b6b]" : "text-[#40d6ff]"}`;
+    }
+
+    function renderRankedTab() {
+      const sliderView = document.getElementById("rankedSliderView");
+      const arenaView = document.getElementById("rankedArenaView");
+
+      if (state.ranked_screen_mode === "slide") {
+        sliderView.classList.remove("hidden");
+        arenaView.classList.add("hidden");
+
+        renderDivisionBar(document.getElementById("slideProgAi"), "VS AI LADDER", state.vs_ai_rp, "#40d6ff");
+        renderDivisionBar(document.getElementById("slideProgH2h"), "H2H LADDER", state.h2h_rp, "#ba76ff");
+
+        const aiDiv = rankPointsToDivision(state.vs_ai_rp);
+        const h2hDiv = rankPointsToDivision(state.h2h_rp);
+        document.getElementById("hubAiDivBadge").textContent = `${aiDiv} (${state.vs_ai_rp} pts)`;
+        document.getElementById("hubH2hDivBadge").textContent = `${h2hDiv} (${state.h2h_rp} pts)`;
+
+        const track = document.getElementById("rankedSlideTrack");
+        if (window.innerWidth >= 768) {
+          track.style.transform = state.ranked_mode === "h2h" ? "translateX(-24px)" : "translateX(0px)";
+        } else {
+          track.style.transform = "translateX(0px)";
+        }
+
+        document.getElementById("cardModeVsAi").classList.toggle("ring-2", state.ranked_mode === "vs_ai");
+        document.getElementById("cardModeVsAi").classList.toggle("ring-[#40d6ff]", state.ranked_mode === "vs_ai");
+        document.getElementById("cardModeH2h").classList.toggle("ring-2", state.ranked_mode === "h2h");
+        document.getElementById("cardModeH2h").classList.toggle("ring-[#ba76ff]", state.ranked_mode === "h2h");
+      } else {
+        sliderView.classList.add("hidden");
+        arenaView.classList.remove("hidden");
+
+        const isH2h = state.ranked_mode === "h2h";
+        document.getElementById("btnHostH2hRoom").disabled = !isH2h;
+        document.getElementById("btnJoinRoomCode").disabled = !isH2h;
+        document.getElementById("btnLeaveH2hRoom").disabled = !state.h2h_room;
+
+        const roomPill = document.getElementById("activeRoomPill");
+        if (state.h2h_room) {
+          roomPill.textContent = `H2H [${state.h2h_room.code}] • ${state.h2h_room.role.toUpperCase()} vs ${state.h2h_room.peerName}`;
+        } else {
+          roomPill.textContent = isH2h ? "H2H Lobby ready (0 loss penalty before start)" : "VS AI Lobby active";
+        }
+
+        renderDivisionBar(document.getElementById("arenaProgAi"), "VS AI LADDER", state.vs_ai_rp, "#40d6ff");
+        renderDivisionBar(document.getElementById("arenaProgH2h"), "H2H LADDER", state.h2h_rp, "#ba76ff");
+
+        const stBanner = document.getElementById("roomStatusBanner");
+        stBanner.textContent = state.room_status_msg;
+        stBanner.className = `text-xs sm:text-sm font-bold ${state.room_status_msg.startsWith("[!]") ? "text-[#ff6b6b]" : "text-[#38c96c]"}`;
+      }
+    }
+
+    function renderMatchPitchCanvas() {
+      const canvas = document.getElementById("matchPitchCanvas");
+      if (!canvas || state.view_mode !== "ranked" || state.ranked_screen_mode !== "arena") return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Pitch stripes
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#184c2c" : "#1e5a34";
+        ctx.fillRect(4, 4 + i * ((h - 8) / 6), w - 8, (h - 8) / 6);
+      }
+      ctx.strokeStyle = "#c6e2ce";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+
+      // Halfway line & center circle
+      ctx.beginPath();
+      ctx.moveTo(4, h / 2);
+      ctx.lineTo(w - 4, h / 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 50, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Top & Bottom Goals
+      const topGoal = { x: w / 2 - 48, y: 8, w: 96, h: 14 };
+      const botGoal = { x: w / 2 - 48, y: h - 22, w: 96, h: 14 };
+      ctx.strokeStyle = "#f0f8ff";
+      ctx.strokeRect(topGoal.x, topGoal.y, topGoal.w, topGoal.h);
+      ctx.strokeRect(botGoal.x, botGoal.y, botGoal.w, botGoal.h);
+
+      const activeDiv = rankPointsToDivision(state.ranked_mode === "vs_ai" ? state.vs_ai_rp : state.h2h_rp);
+      const activeRp = state.ranked_mode === "vs_ai" ? state.vs_ai_rp : state.h2h_rp;
+      const xiCount = getLocalXiCount();
+
+      if (state.match_phase === "idle" || !state.match_home || !state.match_away) {
+        ctx.fillStyle = "#f2f5fa";
+        ctx.font = "800 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          `${state.ranked_mode === "vs_ai" ? "VS AI" : "HEAD TO HEAD"} • ${activeDiv} (${activeRp} pts) • XI: ${xiCount}/11`,
+          w / 2,
+          36
+        );
+
+        // Ball at center spot
+        ctx.fillStyle = "#f2f5fa";
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#14161c";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#c6e2ce";
+        ctx.font = "600 12px Inter, sans-serif";
+        ctx.fillText("Click Start a Match to kick off — leaving before start costs 0 pts", w / 2, h - 34);
+        return;
+      }
+
+      let clkTxt = "";
+      if (state.match_phase === "h1") {
+        clkTxt = `${Math.max(1, Math.min(45, Math.floor(state.match_elapsed * 5)))}' 1ST HALF`;
+      } else if (state.match_phase === "ht") {
+        clkTxt = `HT ${Math.max(0, 3 - state.ht_elapsed).toFixed(1)}s`;
+      } else if (state.match_phase === "h2") {
+        clkTxt = `${Math.max(46, Math.min(90, Math.floor(state.match_elapsed * 5)))}' 2ND HALF`;
+      } else {
+        const dStr = state.last_rank_delta ? ` (${state.last_rank_delta > 0 ? "+" : ""}${state.last_rank_delta} pts)` : "";
+        clkTxt = `FT 90'${dStr}`;
+      }
+
+      ctx.fillStyle = "#f2f5fa";
+      ctx.font = "800 13px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        `${state.match_home.team_name} (${state.match_home.squad_ovr}) ${state.home_score} - ${state.away_score} (${state.match_away.squad_ovr}) ${state.match_away.team_name} • ${clkTxt}`,
+        w / 2,
+        36
+      );
+
+      const passCycle = state.match_elapsed * 1.25;
+      const ballXn = 0.5 + Math.sin(passCycle * 1.4) * 0.28;
+      const ballYn = 0.5 + Math.cos(passCycle * 1.1) * 0.24;
+      const moveAmp = state.match_phase === "ht" || state.match_phase === "ft" || state.scorer_popup ? 0 : 1;
+      const activeScorer = state.active_shot ? state.active_shot.ev.scorer : "";
+
+      const drawPlayerSprite = (pObj, sx, sy, isHome) => {
+        const isHighlighted = pObj.name === activeScorer;
+        if (isHighlighted) {
+          ctx.strokeStyle = isHome ? "#f5c642" : "#40d6ff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sx, sy + 10, 18, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const pxSize = 3;
+        const artW = 15 * pxSize;
+        drawPixelPortraitOnCanvas(
+          ctx,
+          Math.floor(sx - artW / 2),
+          Math.floor(sy - artW / 2),
+          pxSize,
+          pObj.tpl || "forward",
+          pObj.kit_c || (isHome ? [108, 171, 221] : [218, 41, 28]),
+          pObj.acc_c || [255, 255, 255],
+          pObj.hair || [45, 34, 26],
+          pObj.skin || [228, 186, 154]
+        );
+        const lastNm = String(pObj.name || "").split(/\s+/).pop().slice(0, 8);
+        const hasTrick = psLevel(pObj, "Trickster") > 0;
+        ctx.fillStyle = hasTrick ? "#ba76ff" : (isHome ? "#f5c642" : "#40d6ff");
+        ctx.font = "800 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${pObj.pos} ${lastNm}`, sx, sy + artW / 2 + 12);
+      };
+
+      // Home XI (bottom half attacking upward)
+      for (const pObj of state.match_home.players.slice(0, 11)) {
+        const pPos = pObj.pos || "CM";
+        const hxBase = pObj.xn ?? 0.5;
+        let hyBase = 0.52 + (pObj.yn ?? 0.5) * 0.38;
+        if (["ST", "CF", "LW", "RW"].includes(pPos)) hyBase -= 0.14;
+        else if (["CAM", "LAM", "RAM"].includes(pPos)) hyBase -= 0.07;
+        else if (["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(pPos)) hyBase += 0.05;
+
+        let lanePullX = (ballXn - hxBase) * 0.18 * moveAmp;
+        let atkShiftY = (0.45 - ballYn) * 0.16 * moveAmp;
+        if (pPos === "GK") {
+          lanePullX *= 0.2;
+          atkShiftY *= 0.1;
+        }
+        const sx = Math.max(0.09, Math.min(0.91, hxBase + lanePullX)) * w;
+        const sy = Math.max(0.20, Math.min(0.92, hyBase - atkShiftY)) * h;
+        drawPlayerSprite(pObj, sx, sy, true);
+      }
+
+      // Away XI (top half attacking downward)
+      for (const pObj of state.match_away.players.slice(0, 11)) {
+        const pPos = pObj.pos || "CM";
+        const axBase = 1.0 - (pObj.xn ?? 0.5);
+        let ayBase = 0.48 - (pObj.yn ?? 0.5) * 0.38;
+        if (["ST", "CF", "LW", "RW"].includes(pPos)) ayBase += 0.14;
+        else if (["CAM", "LAM", "RAM"].includes(pPos)) ayBase += 0.07;
+        else if (["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(pPos)) ayBase -= 0.05;
+
+        let lanePullX = (ballXn - axBase) * 0.18 * moveAmp;
+        let pressShiftY = (ballYn - 0.55) * 0.16 * moveAmp;
+        if (pPos === "GK") {
+          lanePullX *= 0.2;
+          pressShiftY *= 0.1;
+        }
+        const sx = Math.max(0.09, Math.min(0.91, axBase + lanePullX)) * w;
+        const sy = Math.max(0.12, Math.min(0.80, ayBase + pressShiftY)) * h;
+        drawPlayerSprite(pObj, sx, sy, false);
+      }
+
+      // Ball position (shot animation, goal in net, or live midfield build-up)
+      let ballX;
+      let ballY;
+      if (state.active_shot) {
+        const t = state.active_shot.progress;
+        const gx = state.active_shot.target_x * w;
+        const gy = state.active_shot.ev.side === "home" ? topGoal.y + topGoal.h / 2 : botGoal.y + botGoal.h / 2;
+        const sxB = state.active_shot.start_x * w;
+        const syB = state.active_shot.start_y * h;
+        const curve = state.active_shot.ev.shot_style === "finesse" ? Math.sin(t * Math.PI) * 24 : 0;
+        ballX = sxB + (gx - sxB) * t + curve;
+        ballY = syB + (gy - syB) * t;
+      } else if (state.scorer_popup) {
+        const popEv = state.scorer_popup.ev;
+        ballX = (popEv.shot_target_x ?? 0.5) * w;
+        ballY = popEv.side === "home" ? topGoal.y + topGoal.h / 2 : botGoal.y + botGoal.h / 2;
+      } else {
+        ballX = Math.max(0.12, Math.min(0.88, ballXn)) * w;
+        ballY = Math.max(0.18, Math.min(0.84, ballYn)) * h;
+      }
+
+      ctx.fillStyle = "rgba(15, 38, 22, 0.55)";
+      ctx.beginPath();
+      ctx.arc(ballX + 2, ballY + 3, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#f2f5fa";
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#14161c";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function appendGoalFeedItem(ev) {
+      const feed = document.getElementById("matchGoalsFeed");
+      if (feed.querySelector("p")) feed.innerHTML = "";
+      const teamLabel = ev.side === "home"
+        ? (state.match_home ? state.match_home.team_name : "Home")
+        : (state.match_away ? state.match_away.team_name : "Away");
+      const colorCls = ev.side === "home" ? "text-[#38c96c] border-[#38c96c]/40" : "text-[#40d6ff] border-[#40d6ff]/40";
+      const row = document.createElement("div");
+      row.className = `rounded-xl bg-[#101624] border ${colorCls} px-3 py-2 font-bold`;
+      row.textContent = `⚽ ${ev.minute}' ${ev.scorer} (${ev.ovr}) [${ev.tag}] — ${teamLabel}`;
+      feed.prepend(row);
+    }
+
+    function renderRevealModal(nowMs) {
+      const modal = document.getElementById("revealModal");
+      const stage = document.getElementById("revealStageContainer");
+      const qLbl = document.getElementById("revealQueueLabel");
+      const skipBtn = document.getElementById("btnSkipRevealQueue");
+
+      if (!state.active_reveal) {
+        modal.classList.add("hidden");
+        return;
+      }
+
+      modal.classList.remove("hidden");
+      const card = state.active_reveal;
+      const elapsedSec = (nowMs - state.reveal_start_ms) / 1000;
+      const isWalkout = card.base_ovr >= 119 || card.is_sig;
+
+      if (state.reveal_queue.length > 0) {
+        qLbl.textContent = `Remaining in queue: ${state.reveal_queue.length}`;
+        skipBtn.classList.remove("hidden");
+      } else {
+        qLbl.textContent = "Click anywhere or press SPACE to continue";
+        skipBtn.classList.add("hidden");
+      }
+
+      if (!isWalkout || elapsedSec >= 3.9) {
+        stage.innerHTML = `
+          <canvas id="revealFinalCanvas" width="300" height="400" class="rounded-2xl shadow-2xl"></canvas>
+          <p class="text-xs sm:text-sm font-bold text-[#38c96c]">Click anywhere or press SPACE to continue</p>
+        `;
+        renderPlayerCardCanvas(document.getElementById("revealFinalCanvas"), card, { pxSize: 9 });
+      } else if (elapsedSec < 2.2) {
+        const ringColor = card.is_sig ? "#f5c642" : "#40d6ff";
+        stage.innerHTML = `
+          <div class="relative flex flex-col items-center justify-center py-10 px-6">
+            <div class="walkout-ring w-40 h-40 rounded-full border-4 flex items-center justify-center" style="border-color:${ringColor}">
+              <div class="w-24 h-24 rounded-full border-2" style="border-color:${ringColor}"></div>
+            </div>
+            <div class="mt-5 text-2xl sm:text-4xl font-black text-[#f5c642] text-center">
+              ${card.is_sig ? "★ SIGNATURE WALKOUT! ★" : `⚡ ${card.base_ovr} OVR WALKOUT! ⚡`}
+            </div>
+            <div class="mt-2 text-base sm:text-lg font-bold text-white">${String(card.club).toUpperCase()} • ${card.pos}</div>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center space-y-3">
+            <canvas id="walkoutZoomCanvas" width="225" height="225" class="rounded-2xl border-2 border-[#f5c642] bg-[#121620]"></canvas>
+            <div class="text-2xl sm:text-4xl font-black text-[#f5c642]">${String(card.name).toUpperCase()}</div>
+          </div>
+        `;
+        const zCanvas = document.getElementById("walkoutZoomCanvas");
+        const zCtx = zCanvas.getContext("2d");
+        drawPixelPortraitOnCanvas(zCtx, 0, 0, 15, card.tpl, card.kit_c, card.acc_c, card.hair, card.skin);
+        if (card.is_sig) {
+          drawAutographOnArt(zCtx, 0, 0, 225, 225, card.name);
+        }
+      }
+    }
+
+    function openSaveModal() {
+      persistLocalStorage();
+      const code = encodeSaveCode(collectSavePayload());
+      document.getElementById("saveCodeTextarea").value = code;
+      document.getElementById("saveModalSummary").textContent =
+        `Current: ${state.collection.length} Cards | ${state.fc_points} FC | ${state.shards} Shards | ${state.drafts} Drafts | AI:${rankPointsToDivision(state.vs_ai_rp)} | H2H:${rankPointsToDivision(state.h2h_rp)}`;
+      document.getElementById("saveModalStatus").textContent = state.save_status_msg;
+      document.getElementById("saveCodeModal").classList.remove("hidden");
+    }
+
+    function showToast(msg, isError = false) {
+      const banner = document.getElementById("toastBanner");
+      const inner = document.getElementById("toastInner");
+      const text = document.getElementById("toastText");
+      text.textContent = msg;
+      inner.className = `rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold border flex items-center justify-between gap-3 ${
+        isError
+          ? "bg-[#3a161c] border-[#e14c4c] text-[#ffb8be]"
+          : "bg-[#142c20] border-[#38c96c] text-[#c7f9d9]"
+      }`;
+      banner.classList.remove("hidden");
+    }
+
+    function renderAll() {
+      const isStart = state.view_mode === "start";
+      document.getElementById("topHud").classList.toggle("hidden", isStart);
+
+      const views = ["start", "draft", "signature", "collection", "shop", "squad", "ranked"];
+      for (const v of views) {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", state.view_mode !== v);
+      }
+
+      if (isStart) {
+        renderStartScreen();
+      } else {
+        renderHud();
+        if (state.view_mode === "draft") renderDraftTab();
+        else if (state.view_mode === "signature") renderSignatureTab();
+        else if (state.view_mode === "collection") renderCollectionTab();
+        else if (state.view_mode === "shop") renderShopTab();
+        else if (state.view_mode === "squad") renderSquadTab();
+        else if (state.view_mode === "ranked") renderRankedTab();
+      }
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS & MAIN LOOP
+    // =========================================================================
+    document.getElementById("btnDismissToast").addEventListener("click", () => {
+      document.getElementById("toastBanner").classList.add("hidden");
+    });
+
+    document.getElementById("btnEnterSim").addEventListener("click", () => {
+      state.view_mode = "draft";
+      renderAll();
+    });
+
+    document.querySelectorAll(".jump-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.view_mode = btn.dataset.jump;
+        if (state.view_mode === "ranked") state.ranked_screen_mode = "slide";
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.view_mode = btn.dataset.tab;
+        if (state.view_mode === "ranked") state.ranked_screen_mode = "slide";
+        renderAll();
+      });
+    });
+
+    document.getElementById("btnOpenSaveModal").addEventListener("click", openSaveModal);
+    document.getElementById("btnCloseSaveModalX").addEventListener("click", () => {
+      document.getElementById("saveCodeModal").classList.add("hidden");
+    });
+    document.getElementById("btnModalClose").addEventListener("click", () => {
+      document.getElementById("saveCodeModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnModalCopyCode").addEventListener("click", async () => {
+      persistLocalStorage();
+      const code = encodeSaveCode(collectSavePayload());
+      const ta = document.getElementById("saveCodeTextarea");
+      ta.value = code;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(code);
+          document.getElementById("saveModalStatus").textContent = "Save code copied to clipboard!";
+          return;
+        }
+      } catch (_err) {
+        // Fallback below
+      }
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      document.getElementById("saveModalStatus").textContent = "Save code selected & copied!";
+    });
+
+    document.getElementById("btnModalPasteCode").addEventListener("click", async () => {
+      const ta = document.getElementById("saveCodeTextarea");
+      ta.focus();
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            ta.value = clipText.trim();
+            document.getElementById("saveModalStatus").textContent = "Pasted clipboard contents into Save Code box.";
+            return;
+          }
+        }
+      } catch (_err) {
+        // Fallback to manual paste
+      }
+      document.getElementById("saveModalStatus").textContent = "[!] Press Ctrl+V / Cmd+V inside the box to paste your CD1: code.";
+    });
+
+    document.getElementById("btnModalLoadCode").addEventListener("click", () => {
+      const raw = document.getElementById("saveCodeTextarea").value;
+      const { data, error } = decodeSaveCode(raw);
+      if (error || !data) {
+        document.getElementById("saveModalStatus").textContent = error;
+        return;
+      }
+      applySaveData(data, "CD1 Save Code");
+      document.getElementById("saveCodeModal").classList.add("hidden");
+      showToast(state.save_status_msg, false);
+      renderAll();
+    });
+
+    // Draft actions
+    document.querySelectorAll(".draft-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.draft_mode = btn.dataset.draftMode;
+        persistLocalStorage();
+        renderAll();
+      });
+    });
+    document.getElementById("btnOpen1Draft").addEventListener("click", () => openDrafts(1));
+    document.getElementById("btnOpen10Drafts").addEventListener("click", () => openDrafts(10));
+    document.getElementById("btnBankTransferDraft").addEventListener("click", () => {
+      state.fc_points += BANK_TRANSFER_FC;
+      state.recent_feed.unshift(`[BANK] Transferred HK$${BANK_TRANSFER_HKD} (Bank: ∞ HKD) → +${BANK_TRANSFER_FC} FC Points!`);
+      persistLocalStorage();
+      renderAll();
+    });
+    document.getElementById("btnBuyDrafts").addEventListener("click", () => {
+      if (state.fc_points >= 300) {
+        state.fc_points -= 300;
+        state.drafts += 10;
+        state.recent_feed.unshift("[+] Exchanged 300 FC Points for +10 Drafts!");
+      } else {
+        state.recent_feed.unshift("[!] Need 300 FC Points. Click Bank Transfer (HK$30 → +300 FC).");
+      }
+      persistLocalStorage();
+      renderAll();
+    });
+    document.getElementById("btnBuyRankTokenDraft").addEventListener("click", () => {
+      if (state.fc_points >= RANK_UP_FC_COST) {
+        state.fc_points -= RANK_UP_FC_COST;
+        state.rank_tokens += 1;
+        state.recent_feed.unshift(`[+] Bought +1 Rank-Up Token for ${RANK_UP_FC_COST} FC!`);
+        persistLocalStorage();
+        renderAll();
+      }
+    });
+
+    // Signature Box actions
+    document.getElementById("btnSigBank").addEventListener("click", () => {
+      state.fc_points += BANK_TRANSFER_FC;
+      state.sig_status_msg = `[BANK] Transferred HK$${BANK_TRANSFER_HKD} → +${BANK_TRANSFER_FC} FC Points!`;
+      persistLocalStorage();
+      renderAll();
+    });
+    document.getElementById("btnSigReset").addEventListener("click", () => {
+      state.sig_boxes[state.selected_sig_idx] = createBoxState();
+      state.sig_status_msg = "Reset Signature Box! Identity hidden ('?') until won.";
+      persistLocalStorage();
+      renderAll();
+    });
+    document.getElementById("btnSigDraw").addEventListener("click", () => {
+      const box = state.sig_boxes[state.selected_sig_idx];
+      const available = box.slots.filter((s) => !s.claimed);
+      if (!available.length) {
+        state.sig_status_msg = "Box complete! Reset Box to draw again.";
+        renderAll();
+        return;
+      }
+      const cost = SIGNATURE_BOX_COSTS[Math.min(box.draws_done, SIGNATURE_BOX_COSTS.length - 1)];
+      if (state.fc_points < cost) {
+        state.sig_status_msg = `[!] Need ${cost} FC Points. Click HK$30 → 300 FC!`;
+        renderAll();
+        return;
+      }
+      state.fc_points -= cost;
+      box.draws_done += 1;
+      const chosen = weightedChoice(available, available.map((s) => s.weight));
+      chosen.claimed = true;
+
+      if (chosen.type === "signature") {
+        box.won_signature = true;
+        const sigEntry = SIGNATURE_LEGENDS[state.selected_sig_idx];
+        const sigCard = buildSignatureCard(nextUid(), sigEntry);
+        state.collection.push(sigCard);
+        state.reveal_queue.push(sigCard);
+        state.sig_status_msg = `★ SIGNATURE REVEALED! You won ${sigCard.name} (${sigCard.club})!`;
+        state.recent_feed.unshift(`✍ SIGNATURE BOX HIT: ${sigCard.name} (${sigCard.club})!`);
+      } else if (chosen.type === "rank_token") {
+        state.rank_tokens += chosen.amount;
+        state.sig_status_msg = `Won ${chosen.label} from Signature Box!`;
+        state.recent_feed.unshift(`★ Signature Box: ${chosen.label}`);
+      } else {
+        state.drafts += chosen.amount;
+        state.sig_status_msg = `Won ${chosen.label} from Signature Box!`;
+        state.recent_feed.unshift(`★ Signature Box: ${chosen.label}`);
+      }
+      persistLocalStorage();
+      renderAll();
+    });
+
+    // Collection pagination & tokens
+    document.querySelectorAll(".col-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.col_session = btn.dataset.colFilter;
+        state.col_page = 0;
+        renderAll();
+      });
+    });
+    document.getElementById("btnColBuyToken").addEventListener("click", () => {
+      if (state.fc_points >= RANK_UP_FC_COST) {
+        state.fc_points -= RANK_UP_FC_COST;
+        state.rank_tokens += 1;
+        persistLocalStorage();
+        renderAll();
+      }
+    });
+    document.getElementById("btnColPrev").addEventListener("click", () => {
+      state.col_page = Math.max(0, state.col_page - 1);
+      renderAll();
+    });
+    document.getElementById("btnColNext").addEventListener("click", () => {
+      state.col_page += 1;
+      renderAll();
+    });
+
+    // Shard Shop pagination
+    document.getElementById("btnShopPrev").addEventListener("click", () => {
+      state.shop_page = Math.max(0, state.shop_page - 1);
+      renderAll();
+    });
+    document.getElementById("btnShopNext").addEventListener("click", () => {
+      state.shop_page += 1;
+      renderAll();
+    });
+
+    // Squad actions
+    document.getElementById("btnSquadPrev").addEventListener("click", () => {
+      state.squad_list_page = Math.max(0, state.squad_list_page - 1);
+      renderAll();
+    });
+    document.getElementById("btnSquadNext").addEventListener("click", () => {
+      state.squad_list_page += 1;
+      renderAll();
+    });
+    document.getElementById("btnSquadClearSlot").addEventListener("click", () => {
+      if (state.lineup_map[state.selected_slot_idx] !== undefined) {
+        delete state.lineup_map[state.selected_slot_idx];
+        state.squad_msg = `Cleared slot ${state.selected_slot_idx + 1} (${getLocalXiCount()}/11).`;
+        persistLocalStorage();
+        renderAll();
+      }
+    });
+    document.getElementById("btnSquadAutoFill").addEventListener("click", () => {
+      const slots = FORMATIONS[state.selected_formation];
+      const byId = getCollectionById();
+      const sorted = [...state.collection].sort((a, b) => {
+        if (Boolean(b.is_sig) !== Boolean(a.is_sig)) return (b.is_sig ? 1 : 0) - (a.is_sig ? 1 : 0);
+        return effectiveOvr(b) - effectiveOvr(a);
+      });
+      const usedUids = new Set();
+      const usedNames = new Set();
+      const nextLineup = {};
+
+      slots.forEach(([sLbl, prefs], sIdx) => {
+        let bestCard = null;
+        let bestScore = -1e9;
+        for (const c of sorted) {
+          if (usedUids.has(c.uid) || usedNames.has(c.name)) continue;
+          const [adj, tax] = postTaxOvr(c, sLbl);
+          const prefBonus = prefs.includes(c.pos) ? 20 : 0;
+          const score = adj * 10 - tax * 12 + prefBonus;
+          if (score > bestScore) {
+            bestScore = score;
+            bestCard = c;
+          }
+        }
+        if (bestCard) {
+          nextLineup[sIdx] = bestCard.uid;
+          usedUids.add(bestCard.uid);
+          usedNames.add(bestCard.name);
+        }
+      });
+
+      state.lineup_map = nextLineup;
+      state.squad_msg = `Auto-filled ${Object.keys(nextLineup).length}/11 unique players (${state.selected_formation}) • OVR ${computeSquadOvr()}.`;
+      persistLocalStorage();
+      renderAll();
+    });
+
+    // Ranked Sliding & Arena controls
+    document.getElementById("btnSlideVsAi").addEventListener("click", () => {
+      state.ranked_mode = "vs_ai";
+      renderAll();
+    });
+    document.getElementById("btnSlideH2h").addEventListener("click", () => {
+      state.ranked_mode = "h2h";
+      renderAll();
+    });
+    document.getElementById("cardModeVsAi").addEventListener("click", () => {
+      state.ranked_mode = "vs_ai";
+      state.ranked_screen_mode = "arena";
+      state.room_status_msg = `Entered VS AI (${rankPointsToDivision(state.vs_ai_rp)}). Click Start a Match.`;
+      renderAll();
+    });
+    document.getElementById("btnEnterVsAi").addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.ranked_mode = "vs_ai";
+      state.ranked_screen_mode = "arena";
+      state.room_status_msg = `Entered VS AI (${rankPointsToDivision(state.vs_ai_rp)}). Click Start a Match.`;
+      renderAll();
+    });
+    document.getElementById("cardModeH2h").addEventListener("click", () => {
+      state.ranked_mode = "h2h";
+      state.ranked_screen_mode = "arena";
+      state.room_status_msg = `Entered Head to Head (${rankPointsToDivision(state.h2h_rp)}). 0 penalty before match start.`;
+      renderAll();
+    });
+    document.getElementById("btnEnterH2h").addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.ranked_mode = "h2h";
+      state.ranked_screen_mode = "arena";
+      state.room_status_msg = `Entered Head to Head (${rankPointsToDivision(state.h2h_rp)}). 0 penalty before match start.`;
+      renderAll();
+    });
+
+    document.getElementById("btnBackToModes").addEventListener("click", () => {
+      clearMatchPreview("Returned to mode selector (0 loss penalty).");
+      state.ranked_screen_mode = "slide";
+      renderAll();
+    });
+
+    document.getElementById("btnStartMatch").addEventListener("click", triggerStartMatch);
+
+    document.getElementById("btnHostH2hRoom").addEventListener("click", () => {
+      if (state.ranked_mode !== "h2h") return;
+      const code = generateRoomCode();
+      const customLabel = document.getElementById("inputRoomHostLabel").value.trim();
+      state.h2h_room = {
+        code,
+        role: "host",
+        peerName: customLabel || "Challenger XI",
+        peerOvr: Math.max(114, Math.min(124, computeSquadOvr() + (Math.floor(Math.random() * 3) - 1))),
+      };
+      state.room_status_msg = `Created H2H Room [${code}]. Share code or click Start a Match / 配對 Match.`;
+      renderAll();
+    });
+
+    document.getElementById("btnJoinRoomCode").addEventListener("click", () => {
+      if (state.ranked_mode !== "h2h") return;
+      const code = document.getElementById("inputRoomCode").value.trim().toUpperCase();
+      if (code.length < 4) {
+        state.room_status_msg = "[!] Enter a 4–6 character room code first.";
+        renderAll();
+        return;
+      }
+      const label = document.getElementById("inputRoomHostLabel").value.trim();
+      state.h2h_room = {
+        code,
+        role: "client",
+        peerName: label || `Room ${code} Host`,
+        peerOvr: Math.max(114, Math.min(124, computeSquadOvr() + (Math.floor(Math.random() * 3) - 1))),
+      };
+      state.room_status_msg = `Joined H2H Room [${code}] vs ${state.h2h_room.peerName}. Click Start a Match!`;
+      renderAll();
+    });
+
+    document.getElementById("btnLeaveH2hRoom").addEventListener("click", () => {
+      clearMatchPreview("Left H2H room (0 loss penalty before match start).");
+      state.h2h_room = null;
+      renderAll();
+    });
+
+    document.getElementById("btnPairMatch").addEventListener("click", () => {
+      const sqOvr = computeSquadOvr();
+      if (!buildLocalTeam(sqOvr)) {
+        state.room_status_msg = `[!] Need all 11 players in Squad (${getLocalXiCount()}/11) to pair a match.`;
+        renderAll();
+        return;
+      }
+      if (state.ranked_mode === "h2h") {
+        const code = generateRoomCode();
+        const peerOvr = Math.max(114, Math.min(124, sqOvr + (Math.floor(Math.random() * 3) - 1)));
+        state.h2h_room = { code, role: "host", peerName: "Matched Rival XI", peerOvr };
+        const awayTeam = buildAiOpponentSquad(peerOvr, state.h2h_rp, state.selected_formation);
+        awayTeam.team_name = "Matched Rival XI";
+        awayTeam.squad_ovr = peerOvr;
+        beginMatch(buildLocalTeam(sqOvr), awayTeam, "h2h");
+        state.room_status_msg = `配對 Matched H2H [${code}] vs Matched Rival XI (${peerOvr} OVR)!`;
+      } else {
+        const awayTeam = buildAiOpponentSquad(sqOvr, state.vs_ai_rp, state.selected_formation);
+        beginMatch(buildLocalTeam(sqOvr), awayTeam, "vs_ai");
+        state.room_status_msg = `配對 Matched VS AI (${awayTeam.squad_ovr} OVR)!`;
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnClearMatch").addEventListener("click", () => {
+      clearMatchPreview("Cleared pitch & match preview (0 loss penalty).");
+      renderAll();
+    });
+
+    document.getElementById("btnPlay18s").addEventListener("click", () => {
+      const sqOvr = computeSquadOvr();
+      if (!buildLocalTeam(sqOvr)) {
+        state.room_status_msg = `[!] Need all 11 players in Squad (${getLocalXiCount()}/11) to run Play 18s.`;
+        renderAll();
+        return;
+      }
+      if (state.match_phase === "idle" || !state.match_home || !state.match_away) {
+        triggerStartMatch();
+        return;
+      }
+      if (state.match_phase === "h1") {
+        state.match_elapsed = Math.min(9.0, state.match_elapsed + 4.5);
+      } else if (state.match_phase === "h2") {
+        state.match_elapsed = Math.min(18.0, state.match_elapsed + 4.5);
+      }
+      state.room_status_msg = "Fast-forwarded match action (+4.5s).";
+      renderAll();
+    });
+
+    // Reveal modal click/space advance
+    document.getElementById("revealModal").addEventListener("click", () => {
+      if (!state.active_reveal) return;
+      const card = state.active_reveal;
+      const elapsedSec = (performance.now() - state.reveal_start_ms) / 1000;
+      if ((card.base_ovr >= 119 || card.is_sig) && elapsedSec < 3.9) {
+        state.reveal_start_ms = performance.now() - 4000;
+        renderRevealModal(performance.now());
+        return;
+      }
+      state.active_reveal = state.reveal_queue.shift() || null;
+      state.reveal_start_ms = performance.now();
+      renderRevealModal(performance.now());
+    });
+
+    document.getElementById("btnSkipRevealQueue").addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.reveal_queue = [];
+      state.active_reveal = null;
+      renderRevealModal(performance.now());
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && state.active_reveal) {
+        e.preventDefault();
+        document.getElementById("revealModal").click();
+      }
+    });
+
+    // =========================================================================
+    // SIMULATION TICK LOOP (18s Total Match: 9s H1 + 3s HT + 9s H2 + 1.5s Goal Pause)
+    // =========================================================================
+    let lastFrameTime = performance.now();
+    let lastHudSyncTime = 0;
+
+    function applyMatchRankDeltaIfNeeded() {
+      if (state.rank_delta_applied) return;
+      state.rank_delta_applied = true;
+      let delta = 0;
+      if (state.home_score > state.away_score) delta = 3;
+      else if (state.home_score === state.away_score) delta = 1;
+      else delta = -2;
+
+      state.last_rank_delta = delta;
+      if (state.match_mode_active === "h2h") {
+        state.h2h_rp = Math.max(0, state.h2h_rp + delta);
+        const divNow = rankPointsToDivision(state.h2h_rp);
+        state.room_status_msg = `FT ${state.home_score}-${state.away_score} • H2H ${delta > 0 ? `+${delta}` : delta} pts → ${divNow} (${state.h2h_rp} pts)`;
+      } else {
+        state.vs_ai_rp = Math.max(0, state.vs_ai_rp + delta);
+        const divNow = rankPointsToDivision(state.vs_ai_rp);
+        state.room_status_msg = `FT ${state.home_score}-${state.away_score} • VS AI ${delta > 0 ? `+${delta}` : delta} pts → ${divNow} (${state.vs_ai_rp} pts)`;
+      }
+      persistLocalStorage();
+      renderHud();
+      renderRankedTab();
+    }
+
+    function openGoalPopup(ev) {
+      state.scorer_popup = { ev, timer: 1.5 };
+      const modal = document.getElementById("goalScorerModal");
+      const teamName = ev.side === "home"
+        ? (state.match_home ? state.match_home.team_name : "Home")
+        : (state.match_away ? state.match_away.team_name : "Away");
+      document.getElementById("goalModalMinute").textContent = `⚽ ${ev.minute}' GOAL! (${teamName})`;
+      document.getElementById("goalModalScorer").textContent = `${ev.scorer} (${ev.pos} • ${ev.ovr} OVR)`;
+      document.getElementById("goalModalPlaystyle").textContent = `PlayStyle / Move: ${ev.tag}`;
+      document.getElementById("goalModalCountdown").textContent = "Match Paused: 1.5s";
+      renderPlayerCardCanvas(document.getElementById("goalScorerCardCanvas"), ev.scorer_card, { pxSize: 9 });
+      modal.classList.remove("hidden");
+    }
+
+    function updateMatchSimulation(dt) {
+      if (state.match_phase === "idle" || !state.match_home || !state.match_away) return;
+
+      // 1.5s Scorer Card Pop-out Pause
+      if (state.scorer_popup) {
+        state.scorer_popup.timer -= dt;
+        const rem = Math.max(0, state.scorer_popup.timer);
+        document.getElementById("goalModalCountdown").textContent = `Match Paused: ${rem.toFixed(1)}s`;
+        if (state.scorer_popup.timer <= 0) {
+          state.scorer_popup = null;
+          document.getElementById("goalScorerModal").classList.add("hidden");
+        }
+        return;
+      }
+
+      // Active Shot Flight
+      if (state.active_shot) {
+        state.active_shot.progress += dt * 2.4;
+        if (state.active_shot.progress >= 1.0) {
+          const ev = state.active_shot.ev;
+          state.active_shot = null;
+          if (ev.side === "home") state.home_score += 1;
+          else state.away_score += 1;
+          appendGoalFeedItem(ev);
+          openGoalPopup(ev);
+        }
+        return;
+      }
+
+      if (state.match_phase === "h1" || state.match_phase === "h2") {
+        state.match_elapsed += dt;
+        const simMin = state.match_phase === "h1"
+          ? Math.max(1, Math.min(45, Math.floor(state.match_elapsed * 5)))
+          : Math.max(46, Math.min(90, Math.floor(state.match_elapsed * 5)));
+
+        for (const ev of state.match_events) {
+          if (state.announced_goals.includes(ev)) continue;
+          const inHalf = (state.match_phase === "h1" && ev.minute <= 45) || (state.match_phase === "h2" && ev.minute > 45);
+          if (inHalf && simMin >= ev.minute) {
+            state.announced_goals.push(ev);
+            const startX = 0.34 + Math.random() * 0.32;
+            const startY = ev.side === "home" ? 0.28 : 0.72;
+            state.active_shot = {
+              ev,
+              progress: 0,
+              start_x: startX,
+              start_y: startY,
+              target_x: ev.shot_target_x ?? 0.5,
+            };
+            break;
+          }
+        }
+
+        if (!state.active_shot && !state.scorer_popup) {
+          if (state.match_phase === "h1" && state.match_elapsed >= 9.0) {
+            state.match_phase = "ht";
+            state.ht_elapsed = 0;
+          } else if (state.match_phase === "h2" && state.match_elapsed >= 18.0) {
+            state.match_phase = "ft";
+            applyMatchRankDeltaIfNeeded();
+          }
+        }
+      } else if (state.match_phase === "ht") {
+        state.ht_elapsed += dt;
+        if (state.ht_elapsed >= 3.0) {
+          state.match_phase = "h2";
+          state.match_elapsed = 9.0;
+        }
+      }
+    }
+
+    function animationLoop(nowMs) {
+      const dt = Math.min(0.1, Math.max(0, (nowMs - lastFrameTime) / 1000));
+      lastFrameTime = nowMs;
+
+      if (!state.active_reveal && state.reveal_queue.length > 0) {
+        state.active_reveal = state.reveal_queue.shift();
+        state.reveal_start_ms = nowMs;
+      }
+
+      if (state.active_reveal) {
+        renderRevealModal(nowMs);
+      }
+
+      updateMatchSimulation(dt);
+
+      if (state.view_mode === "ranked" && state.ranked_screen_mode === "arena") {
+        renderMatchPitchCanvas();
+        if (nowMs - lastHudSyncTime > 250) {
+          lastHudSyncTime = nowMs;
+          renderHud();
+        }
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    // Boot
+    loadInitialSave();
+    renderAll();
+    requestAnimationFrame(animationLoop);
+  </script>
+</body>
+</html>
