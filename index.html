@@ -359,12 +359,21 @@
           </div>
 
           <div id="h2hRoomControls" class="hidden flex-wrap items-center gap-2">
-            <input id="inputRoomCode" type="text" maxlength="6" placeholder="Room Code" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs font-mono uppercase text-white w-36" />
+            <input id="inputRoomCode" type="text" maxlength="6" placeholder="Room Code" aria-label="Room code" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs font-mono uppercase text-white w-36" />
             <button id="btnJoinRoomCode" class="px-3.5 py-1.5 rounded-lg bg-[#1a3a56] hover:bg-[#224c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] cursor-pointer">Join Room Code</button>
             <div id="activeRoomPill" class="text-xs font-bold text-[#ba76ff] px-2.5 py-1 rounded-lg bg-[#101624] border border-[#2c3852]">
               No active H2H room
             </div>
           </div>
+
+          <section id="publicRoomsPanel" class="hidden rounded-xl bg-[#101624] border border-[#2c3852] p-3" aria-labelledby="publicRoomsHeading">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 id="publicRoomsHeading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#ba76ff]">Public Head-to-Head Rooms</h3>
+              <span class="text-xs font-bold text-[#94a0b8]">10 open lobbies</span>
+            </div>
+            <div id="publicRoomsList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2"></div>
+            <p class="mt-2 text-[11px] text-[#94a0b8]">Demo lobbies use simulated opponents in this browser; cross-player online matchmaking is not connected.</p>
+          </section>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div id="arenaProgAi" class="rounded-xl bg-[#101624] border border-[#2c3852] p-2"></div>
@@ -1881,7 +1890,8 @@
       const isLongFinesseAttempt = shotStyle === "finesse" && distToGoal <= 0.54;
       const miracleChance = Math.min(0.45, 0.04 + ovrNorm * 0.14 + (shotPs ? 0.05 : 0));
       const miracleTriggered = Math.random() < miracleChance;
-      const forceGoal = isLongFinesseAttempt ? (Math.random() < 0.40) : (miracleTriggered && Math.random() < 0.65);
+      const closeRangeFinishChance = Math.min(0.64, 0.24 + proximityFactor * 0.27 + ovrNorm * 0.07 + (isStriker ? 0.13 : 0) + (finisherLvl > 0 ? 0.08 : 0));
+      const forceGoal = isLongFinesseAttempt ? (Math.random() < 0.40) : (Math.random() < closeRangeFinishChance || (miracleTriggered && Math.random() < 0.65));
 
       if (miracleTriggered) {
         setActorBadge(carrier, shotPs ? `✦ MIRACLE ${shotPs.name.toUpperCase()}` : "✦ MIRACLE SHOT", "#f5c642", 1.35);
@@ -2103,11 +2113,11 @@
               targetY = isHome ? Math.max(0.16, act.homeY - 0.24 - ovrNorm * 0.04) : Math.min(0.84, act.homeY + 0.24 + ovrNorm * 0.04);
             } else {
               const isFullback = act.pos.includes("LB") || act.pos.includes("RB") || act.pos.includes("WB");
-              const defX = isLeftSide ? 0.08 + Math.random() * 0.16 : isRightSide ? 0.76 + Math.random() * 0.16 : 0.20 + Math.random() * 0.60;
-              targetX = defX;
-              targetY = isFullback
-                ? (isHome ? Math.max(0.24, act.homeY - 0.20) : Math.min(0.76, act.homeY + 0.20))
-                : (isHome ? 0.22 + Math.random() * 0.20 : 0.58 + Math.random() * 0.20);
+              const ballSideShift = Math.max(-0.08, Math.min(0.08, (ball.x - act.homeX) * 0.12));
+              targetX = Math.max(0.06, Math.min(0.94, act.homeX + ballSideShift + (isFullback ? (isLeftSide ? -0.025 : 0.025) : 0)));
+              targetY = isHome
+                ? Math.max(0.12, act.homeY - (isFullback ? 0.12 : 0.035))
+                : Math.min(0.88, act.homeY + (isFullback ? 0.12 : 0.035));
             }
 
             act.committedTargetX = Math.max(0.06, Math.min(0.94, targetX));
@@ -2129,15 +2139,27 @@
               .filter((f) => f.pos !== "GK")
               .sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y));
             const isLooseBall = !owner && !ball.gkHoldActorId;
-            const presserCount = isLooseBall ? 4 : 2;
+            const presserCount = isLooseBall ? 2 : 1;
             const isAssignedPresser = sortedPressers.slice(0, presserCount).some((p) => p.id === act.id);
+            const isBackLine = ["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(act.pos);
 
-            if (isAssignedPresser && (isLooseBall || distToBall < 0.42 + ovrNorm * 0.08)) {
+            if (act.pos === "GK") {
+              targetX = Math.max(0.42, Math.min(0.58, act.homeX + (ball.x - act.homeX) * 0.08));
+              targetY = act.homeY;
+            } else if (isAssignedPresser && (!isBackLine || distToBall < 0.22) && (isLooseBall || distToBall < 0.31 + ovrNorm * 0.05)) {
               targetX = ball.x;
               targetY = ball.y;
               if (isLooseBall && distToBall < 0.20 && Math.random() < dt * (3.0 + ovrNorm * 1.2)) {
                 maybeTriggerActorPlaystyle(act, "trap", "#f5c642", 1.15);
               }
+            } else if (isBackLine) {
+              const lateralShift = Math.max(-0.055, Math.min(0.055, (ball.x - act.homeX) * 0.18));
+              const lineShift = Math.max(-0.035, Math.min(0.035, (ball.y - 0.5) * 0.07));
+              act.committedTargetX = Math.max(0.06, Math.min(0.94, act.homeX + lateralShift));
+              act.committedTargetY = Math.max(0.08, Math.min(0.92, act.homeY + lineShift));
+              act.runCommitTimer = 0.55;
+              targetX = act.committedTargetX;
+              targetY = act.committedTargetY;
             } else if (["CAM", "LAM", "RAM"].includes(act.pos)) {
               act.committedTargetX = Math.max(0.14, Math.min(0.86, 0.5 + (ball.x - 0.5) * 0.55 + (Math.random() - 0.5) * 0.22));
               act.committedTargetY = isHome ? 0.32 + Math.random() * 0.14 : 0.54 + Math.random() * 0.14;
@@ -2145,10 +2167,10 @@
               targetX = act.committedTargetX;
               targetY = act.committedTargetY;
             } else {
-              const zoneY = isHome ? -0.04 : 0.04;
-              const wideSpread = act.homeX < 0.35 ? -0.10 : act.homeX > 0.65 ? 0.10 : 0;
-              const driftX = (Math.random() - 0.5) * 0.16 + wideSpread;
-              act.committedTargetX = Math.max(0.06, Math.min(0.94, act.homeX + (ball.x - act.homeX) * 0.26 + driftX));
+              const zoneY = isHome ? -0.025 : 0.025;
+              const wideSpread = act.homeX < 0.35 ? -0.04 : act.homeX > 0.65 ? 0.04 : 0;
+              const driftX = (Math.random() - 0.5) * 0.08 + wideSpread;
+              act.committedTargetX = Math.max(0.06, Math.min(0.94, act.homeX + (ball.x - act.homeX) * 0.20 + driftX));
               act.committedTargetY = Math.max(0.10, Math.min(0.90, act.homeY + zoneY + (ball.y - 0.5) * 0.12));
               act.runCommitTimer = 0.90 + Math.random() * 0.25;
               targetX = act.committedTargetX;
@@ -2162,6 +2184,7 @@
         const chasingLoose = !owner && !ball.gkHoldActorId && Math.hypot(ball.x - act.x, ball.y - act.y) < 0.30;
         // Higher OVR runs noticeably faster with crisp scaling
         let speed = 0.20 + ovrNorm * 0.11 + rapidLvl * 0.025 + relLvl * 0.016;
+        if (["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(act.pos)) speed *= 0.92;
         if (chasingLoose) speed *= 1.14;
         if (act.throughBoostTimer > 0) speed *= 1.26;
         if (act.badgeText && act.badgeText.includes("MIRACLE")) speed *= 1.15;
@@ -2281,12 +2304,13 @@
             }
           }
 
-          const defOvrBoost = Math.max(0, (primaryDef.ovr - 114) * 0.85);
-          const ownOvrBoost = Math.max(0, (owner.ovr - 114) * 0.90);
+      const defOvrBoost = Math.max(0, (primaryDef.ovr - 114) * 0.55);
+      const ownOvrBoost = Math.max(0, (owner.ovr - 114) * 0.90);
+
           const defMiracle = Math.random() < Math.max(0.02, (primaryDef.ovr - 114) * 0.018) ? 7.5 : 0;
           const ownMiracle = Math.random() < Math.max(0.02, (owner.ovr - 114) * 0.020) ? 8.0 : 0;
 
-          const defPhys = antLvl * 2.5 + psLevel(primaryDef, "Relentless") * 1.7 + (pressers.length - 1) * 2.2;
+          const defPhys = antLvl * 1.7 + psLevel(primaryDef, "Relentless") * 1.1 + (pressers.length - 1) * 1.3;
           const carrierEsc = psLevel(owner, "Rapid") * 1.8 + psLevel(owner, "Tiki-Taka") * 1.2;
           const carrierScore = owner.ovr + ownOvrBoost + carrierEsc + ownMiracle + (Math.random() * 6 - 3);
           const defScore = primaryDef.ovr + defOvrBoost + defPhys + defMiracle + (Math.random() * 6 - 3);
@@ -2782,6 +2806,33 @@
       let out = "";
       for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
       return out;
+    }
+
+    const PUBLIC_H2H_ROOMS = [
+      { code: "KICK11", name: "North London XI", ovr: 119 },
+      { code: "GOAL24", name: "Blue Bridge FC", ovr: 117 },
+      { code: "PITCH9", name: "Madrid Legends", ovr: 121 },
+      { code: "STRK10", name: "Milan Rossoneri", ovr: 118 },
+      { code: "PASS88", name: "Munich Masters", ovr: 120 },
+      { code: "CUP405", name: "Paris Stars", ovr: 116 },
+      { code: "WING7X", name: "Ajax Academy XI", ovr: 115 },
+      { code: "NET123", name: "Turin United", ovr: 122 },
+      { code: "CLUB90", name: "Lisbon Lions", ovr: 118 },
+      { code: "PLAY33", name: "Dortmund Yellow", ovr: 117 },
+    ];
+
+    function renderPublicRooms() {
+      const list = document.getElementById("publicRoomsList");
+      if (!list) return;
+      list.innerHTML = PUBLIC_H2H_ROOMS.map((room) => `
+        <article class="flex items-center justify-between gap-2 rounded-lg border border-[#2c3852] bg-[#161c2c] px-2.5 py-2">
+          <div class="min-w-0">
+            <p class="truncate text-xs font-bold text-[#dce4f2]">${room.name}</p>
+            <p class="text-[11px] font-mono text-[#94a0b8]">${room.code} · ${room.ovr} OVR</p>
+          </div>
+          <button type="button" data-join-public-room="${room.code}" aria-label="Join ${room.name}, room ${room.code}" class="shrink-0 rounded-md border border-[#ba76ff] px-2 py-1 text-[11px] font-extrabold text-[#ba76ff] hover:bg-[#231836]">Join</button>
+        </article>
+      `).join("");
     }
 
     function clearMatchPreview(statusText = "Cleared match pitch.") {
@@ -3375,6 +3426,8 @@
         document.getElementById("btnHostH2hRoom").classList.toggle("hidden", !isH2h);
         document.getElementById("h2hRoomControls").classList.toggle("hidden", !isH2h);
         document.getElementById("h2hRoomControls").classList.toggle("flex", isH2h);
+        document.getElementById("publicRoomsPanel").classList.toggle("hidden", !isH2h);
+        if (isH2h) renderPublicRooms();
 
         if (isH2h) {
           const roomPill = document.getElementById("activeRoomPill");
@@ -3909,6 +3962,21 @@
           peerOvr: Math.max(114, Math.min(124, computeSquadOvr())),
         };
         state.room_status_msg = `Hosted H2H Room [${code}]! Click Start a Match when ready.`;
+        renderAll();
+      });
+
+      document.getElementById("publicRoomsList").addEventListener("click", (event) => {
+        const joinButton = event.target.closest("[data-join-public-room]");
+        if (!joinButton) return;
+        const room = PUBLIC_H2H_ROOMS.find((entry) => entry.code === joinButton.dataset.joinPublicRoom);
+        if (!room) return;
+        state.h2h_room = {
+          code: room.code,
+          role: "guest",
+          peerName: room.name,
+          peerOvr: room.ovr,
+        };
+        state.room_status_msg = `Joined public demo room [${room.code}] vs ${room.name}.`;
         renderAll();
       });
 
