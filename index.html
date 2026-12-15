@@ -369,10 +369,21 @@
           <section id="publicRoomsPanel" class="hidden rounded-xl bg-[#101624] border border-[#2c3852] p-3" aria-labelledby="publicRoomsHeading">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <h3 id="publicRoomsHeading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#ba76ff]">Public Head-to-Head Rooms</h3>
-              <span class="text-xs font-bold text-[#94a0b8]">10 open lobbies</span>
+              <span class="text-xs font-bold text-[#94a0b8]">Up to 10 open rooms</span>
+            </div>
+            <div id="onlineAuthPanel" class="mb-3 rounded-lg border border-[#384460] bg-[#161c2c] p-3">
+              <p id="onlineAuthStatus" class="mb-2 text-xs text-[#94a0b8]">Sign in to host or join a real online room.</p>
+              <div id="onlineAuthForm" class="flex flex-wrap items-end gap-2">
+                <label class="grid gap-1 text-[11px] font-semibold text-[#94a0b8]">Display name<input id="onlinePlayerName" maxlength="24" autocomplete="nickname" class="rounded-md border border-[#384460] bg-[#0c101a] px-2 py-1.5 text-xs text-white" /></label>
+                <label class="grid gap-1 text-[11px] font-semibold text-[#94a0b8]">Email<input id="onlineEmail" type="email" autocomplete="email" class="rounded-md border border-[#384460] bg-[#0c101a] px-2 py-1.5 text-xs text-white" /></label>
+                <label class="grid gap-1 text-[11px] font-semibold text-[#94a0b8]">Password<input id="onlinePassword" type="password" autocomplete="current-password" class="rounded-md border border-[#384460] bg-[#0c101a] px-2 py-1.5 text-xs text-white" /></label>
+                <button id="onlineSignIn" class="rounded-md border border-[#40d6ff] px-3 py-1.5 text-xs font-bold text-[#c7f2ff]">Sign in</button>
+                <button id="onlineSignUp" class="rounded-md border border-[#ba76ff] px-3 py-1.5 text-xs font-bold text-[#e7ceff]">Create account</button>
+              </div>
+              <button id="onlineSignOut" class="hidden rounded-md border border-[#384460] px-3 py-1.5 text-xs font-bold text-[#dce4f2]">Sign out</button>
             </div>
             <div id="publicRoomsList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2"></div>
-            <p class="mt-2 text-[11px] text-[#94a0b8]">Demo lobbies use simulated opponents in this browser; cross-player online matchmaking is not connected.</p>
+            <p class="mt-2 text-[11px] text-[#94a0b8]">Live public rooms hosted by signed-in players. Share the six-character code with friends anywhere.</p>
           </section>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -2808,31 +2819,8 @@
       return out;
     }
 
-    const PUBLIC_H2H_ROOMS = [
-      { code: "KICK11", name: "North London XI", ovr: 119 },
-      { code: "GOAL24", name: "Blue Bridge FC", ovr: 117 },
-      { code: "PITCH9", name: "Madrid Legends", ovr: 121 },
-      { code: "STRK10", name: "Milan Rossoneri", ovr: 118 },
-      { code: "PASS88", name: "Munich Masters", ovr: 120 },
-      { code: "CUP405", name: "Paris Stars", ovr: 116 },
-      { code: "WING7X", name: "Ajax Academy XI", ovr: 115 },
-      { code: "NET123", name: "Turin United", ovr: 122 },
-      { code: "CLUB90", name: "Lisbon Lions", ovr: 118 },
-      { code: "PLAY33", name: "Dortmund Yellow", ovr: 117 },
-    ];
-
     function renderPublicRooms() {
-      const list = document.getElementById("publicRoomsList");
-      if (!list) return;
-      list.innerHTML = PUBLIC_H2H_ROOMS.map((room) => `
-        <article class="flex items-center justify-between gap-2 rounded-lg border border-[#2c3852] bg-[#161c2c] px-2.5 py-2">
-          <div class="min-w-0">
-            <p class="truncate text-xs font-bold text-[#dce4f2]">${room.name}</p>
-            <p class="text-[11px] font-mono text-[#94a0b8]">${room.code} · ${room.ovr} OVR</p>
-          </div>
-          <button type="button" data-join-public-room="${room.code}" aria-label="Join ${room.name}, room ${room.code}" class="shrink-0 rounded-md border border-[#ba76ff] px-2 py-1 text-[11px] font-extrabold text-[#ba76ff] hover:bg-[#231836]">Join</button>
-        </article>
-      `).join("");
+      if (window.refreshOnlineRooms) window.refreshOnlineRooms();
     }
 
     function clearMatchPreview(statusText = "Cleared match pitch.") {
@@ -2851,19 +2839,15 @@
         return;
       }
 
+      if (state.ranked_mode === "h2h" && (!state.h2h_room || state.h2h_room.role !== "host" || !state.h2h_room.peerTeam)) {
+        state.room_status_msg = "[!] Host a room and wait for a real player to join before starting.";
+        renderAll();
+        return;
+      }
       document.getElementById("matchGoalsFeed").innerHTML = `<p class="text-[#94a0b8]">Live 11v11 match underway — passes, through balls, traps &amp; goals...</p>`;
 
       if (state.ranked_mode === "h2h") {
-        if (!state.h2h_room) {
-          const code = generateRoomCode();
-          state.h2h_room = {
-            code,
-            role: "host",
-            peerName: "Online Rival XI",
-            peerOvr: Math.max(114, Math.min(124, squadOvr + (Math.floor(Math.random() * 3) - 1))),
-          };
-        }
-        const awayTeam = buildAiOpponentSquad(state.h2h_room.peerOvr, state.h2h_rp, state.selected_formation);
+        const awayTeam = state.h2h_room.peerTeam;
         awayTeam.team_name = state.h2h_room.peerName;
         awayTeam.squad_ovr = state.h2h_room.peerOvr;
         state.live_match = createLiveMatchEngine(localTeam, awayTeam, "h2h");
@@ -4040,7 +4024,7 @@
       }
 
       if (state.live_match) {
-        stepLiveMatchEngine(state.live_match, dt);
+        if (!window.onlineIsSpectator?.()) stepLiveMatchEngine(state.live_match, dt);
         if (state.view_mode === "ranked" && state.ranked_screen_mode === "arena") {
           renderMatchPitchCanvas();
         }
@@ -4049,12 +4033,268 @@
       requestAnimationFrame(mainLoop);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      loadInitialSave();
+      window.onlineGetTeam = () => buildLocalTeam(computeSquadOvr());
+      window.onlineGetOvr = () => computeSquadOvr();
+      window.onlineSetRoom = (room) => {
+        state.ranked_mode = "h2h";
+        state.ranked_screen_mode = "arena";
+        state.h2h_room = room;
+        state.live_match = null;
+        state.room_status_msg = room.role === "host"
+          ? `Room ${room.code} is open. Share the code and wait for a rival.`
+          : `Joined ${room.hostName}'s room ${room.code}. Waiting for the host to start.`;
+        renderAll();
+      };
+      window.onlineClearRoom = () => {
+        state.h2h_room = null;
+        state.live_match = null;
+        state.room_status_msg = "Signed out of the online room.";
+        renderAll();
+      };
+      window.onlineApplyMatchState = (engine) => {
+        if (!engine || !Array.isArray(engine.actors) || !engine.ball) return;
+        state.live_match = engine;
+        renderMatchPitchCanvas();
+        if (engine.phase === "ft") {
+          state.room_status_msg = `Full time: ${engine.homeTeam.team_name} ${engine.homeScore}–${engine.awayScore} ${engine.awayTeam.team_name}`;
+          renderAll();
+        }
+      };
+      window.onlineGetMatchState = () => state.live_match;
+      window.onlineIsSpectator = () => Boolean(state.h2h_room?.role === "guest");
+
+      window.addEventListener("DOMContentLoaded", () => {
+        loadInitialSave();
       bindEvents();
       renderAll();
       requestAnimationFrame(mainLoop);
     });
+  </script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const statusEl = document.getElementById("onlineAuthStatus");
+    const authForm = document.getElementById("onlineAuthForm");
+    const signOutButton = document.getElementById("onlineSignOut");
+    const roomsList = document.getElementById("publicRoomsList");
+    let supabase;
+    let currentUser = null;
+    let activeRoom = null;
+    let roomChannel = null;
+    let lastPublishedAt = 0;
+    let finishPublished = false;
+
+    const setStatus = (message, isError = false) => {
+      statusEl.textContent = message;
+      statusEl.className = `mb-2 text-xs ${isError ? "text-[#ff9aa6]" : "text-[#94a0b8]"}`;
+    };
+
+    const playerName = () => document.getElementById("onlinePlayerName").value.trim().slice(0, 24);
+    const roomCode = () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+    const getSquadPayload = () => window.onlineGetTeam?.();
+
+    function renderRooms(rooms) {
+      roomsList.replaceChildren();
+      if (!rooms.length) {
+        const empty = document.createElement("p");
+        empty.className = "col-span-full rounded-lg border border-dashed border-[#384460] px-3 py-4 text-center text-xs text-[#94a0b8]";
+        empty.textContent = currentUser ? "No open rooms yet. Host one and share its code with a friend." : "Sign in to browse rooms hosted by players around the world.";
+        roomsList.append(empty);
+        return;
+      }
+      for (const room of rooms.slice(0, 10)) {
+        const article = document.createElement("article");
+        article.className = "flex items-center justify-between gap-2 rounded-lg border border-[#2c3852] bg-[#161c2c] px-2.5 py-2";
+        const details = document.createElement("div");
+        details.className = "min-w-0";
+        const name = document.createElement("p");
+        name.className = "truncate text-xs font-bold text-[#dce4f2]";
+        name.textContent = room.host_name;
+        const code = document.createElement("p");
+        code.className = "text-[11px] font-mono text-[#94a0b8]";
+        code.textContent = `${room.code} · ${room.host_ovr} OVR`;
+        details.append(name, code);
+        const join = document.createElement("button");
+        join.type = "button";
+        join.dataset.joinPublicRoom = room.code;
+        join.setAttribute("aria-label", `Join ${room.host_name}, room ${room.code}`);
+        join.className = "shrink-0 rounded-md border border-[#ba76ff] px-2 py-1 text-[11px] font-extrabold text-[#ba76ff] hover:bg-[#231836]";
+        join.textContent = "Join";
+        article.append(details, join);
+        roomsList.append(article);
+      }
+    }
+
+    async function refreshOnlineRooms() {
+      if (!supabase) return;
+      if (!currentUser) {
+        renderRooms([]);
+        return;
+      }
+      const { data, error } = await supabase.rpc("list_public_ranked_rooms");
+      if (error) {
+        setStatus("Could not load online rooms. Please try again.", true);
+        return;
+      }
+      renderRooms(data || []);
+    }
+    window.refreshOnlineRooms = refreshOnlineRooms;
+
+    function updateAuthUI() {
+      authForm.classList.toggle("hidden", Boolean(currentUser));
+      signOutButton.classList.toggle("hidden", !currentUser);
+      if (currentUser) {
+        setStatus(`Signed in as ${currentUser.email}. Your room is available to friends worldwide.`);
+      } else {
+        setStatus("Sign in to host or join a real online room.");
+      }
+      refreshOnlineRooms();
+    }
+
+    async function watchRoom(room) {
+      activeRoom = room;
+      finishPublished = false;
+      lastPublishedAt = 0;
+      if (roomChannel) await supabase.removeChannel(roomChannel);
+      window.onlineSetRoom(room);
+      roomChannel = supabase.channel(`ranked-room-${room.id}`).on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "ranked_match_rooms", filter: `id=eq.${room.id}`,
+      }, ({ new: updated }) => {
+        if (room.role === "host" && updated.guest_id && updated.guest_squad) {
+          const guestTeam = updated.guest_squad;
+          activeRoom = { ...activeRoom, peerTeam: guestTeam, peerName: updated.guest_name, peerOvr: updated.guest_ovr };
+          window.onlineSetRoom(activeRoom);
+          setStatus(`${updated.guest_name} joined your room. Start the match when ready.`);
+        }
+        if (updated.game_state) {
+          window.onlineApplyMatchState(updated.game_state);
+        }
+      }).subscribe();
+
+      const { data } = await supabase.from("ranked_match_rooms").select("id,code,host_name,host_ovr,host_squad,guest_id,guest_name,guest_ovr,guest_squad,game_state,status").eq("id", room.id).maybeSingle();
+      if (data) {
+        if (room.role === "host" && data.guest_squad) {
+          activeRoom = { ...activeRoom, peerTeam: data.guest_squad, peerName: data.guest_name, peerOvr: data.guest_ovr };
+          window.onlineSetRoom(activeRoom);
+        }
+        if (data.game_state) window.onlineApplyMatchState(data.game_state);
+      }
+    }
+
+    async function hostRoom() {
+      if (!currentUser) return setStatus("Sign in first to host a room.", true);
+      const squad = getSquadPayload();
+      if (!squad || squad.players?.length !== 11) return setStatus("Fill all 11 squad positions before hosting.", true);
+      const hostName = playerName() || currentUser.user_metadata?.display_name || currentUser.email.split("@")[0].slice(0, 24);
+      let result;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        result = await supabase.from("ranked_match_rooms").insert({
+          code: roomCode(), host_id: currentUser.id, host_name: hostName,
+          host_ovr: window.onlineGetOvr(), host_squad: squad, status: "waiting",
+        }).select("id,code,host_name,host_ovr").single();
+        if (!result.error || !String(result.error.code).includes("23505")) break;
+      }
+      if (result.error) return setStatus("Could not create a room. Check your sign-in and try again.", true);
+      const room = { id: result.data.id, code: result.data.code, role: "host", hostName, peerName: "Waiting for rival", peerOvr: 0 };
+      await watchRoom(room);
+      setStatus(`Room ${room.code} is live. Share the code with your friend.`);
+      await refreshOnlineRooms();
+    }
+
+    async function joinRoom(code) {
+      if (!currentUser) return setStatus("Sign in first to join a room.", true);
+      if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return setStatus("Enter a valid six-character room code.", true);
+      const squad = getSquadPayload();
+      if (!squad || squad.players?.length !== 11) return setStatus("Fill all 11 squad positions before joining.", true);
+      const guestName = playerName() || currentUser.user_metadata?.display_name || currentUser.email.split("@")[0].slice(0, 24);
+      const { data: room, error } = await supabase.rpc("join_ranked_room", {
+        p_code: code, p_player_name: guestName, p_player_ovr: window.onlineGetOvr(), p_player_squad: squad,
+      });
+      if (error || !room) return setStatus("Room unavailable, full, or expired. Refresh and try another.", true);
+      await watchRoom({
+        id: room.id, code: room.code, role: "guest", hostName: room.host_name,
+        peerName: room.host_name, peerOvr: room.host_ovr, peerTeam: room.host_squad,
+      });
+      setStatus(`Joined ${room.host_name}. Waiting for the host to kick off.`);
+    }
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("#onlineSignIn")) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        const email = document.getElementById("onlineEmail").value.trim();
+        const password = document.getElementById("onlinePassword").value;
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) return setStatus("Sign in failed. Check your details or confirm your email.", true);
+        currentUser = data.user; updateAuthUI(); return;
+      }
+      if (target.closest("#onlineSignUp")) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        const email = document.getElementById("onlineEmail").value.trim();
+        const password = document.getElementById("onlinePassword").value;
+        const name = playerName();
+        if (!name) return setStatus("Add a display name before creating your account.", true);
+        if (password.length < 8) return setStatus("Use a password with at least 8 characters.", true);
+        const { data, error } = await supabase.auth.signUp({ email, password, options: {
+          emailRedirectTo: config.redirectUrl || `${window.location.origin}/auth/callback`,
+          data: { display_name: name },
+        } });
+        if (error) return setStatus("Account creation failed. Check the email and password requirements.", true);
+        if (!data.session) return setStatus("Check your email to confirm your account, then sign in.");
+        currentUser = data.user; updateAuthUI(); return;
+      }
+      if (target.closest("#onlineSignOut")) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        await supabase.auth.signOut();
+        if (roomChannel) await supabase.removeChannel(roomChannel);
+        roomChannel = null; currentUser = null; activeRoom = null;
+        window.onlineClearRoom?.(); updateAuthUI(); return;
+      }
+      if (target.closest("#btnHostH2hRoom")) {
+        event.preventDefault(); event.stopImmediatePropagation(); await hostRoom(); return;
+      }
+      if (target.closest("#btnJoinRoomCode")) {
+        event.preventDefault(); event.stopImmediatePropagation(); await joinRoom(document.getElementById("inputRoomCode").value.trim().toUpperCase()); return;
+      }
+      const publicJoin = target.closest("[data-join-public-room]");
+      if (publicJoin) {
+        event.preventDefault(); event.stopImmediatePropagation(); await joinRoom(publicJoin.dataset.joinPublicRoom);
+      }
+    }, true);
+
+    setInterval(async () => {
+      if (!supabase || !activeRoom || activeRoom.role !== "host") return;
+      const now = Date.now();
+      const engine = window.onlineGetMatchState?.();
+      if (!engine || engine.modeKind !== "h2h" || (engine.phase === "ft" && finishPublished) || now - lastPublishedAt < 1200) return;
+      lastPublishedAt = now;
+      const { error } = await supabase.rpc("publish_ranked_match_state", {
+        p_room_id: activeRoom.id,
+        p_game_state: engine,
+        p_finished: engine.phase === "ft",
+      });
+      if (error) setStatus("Match is running locally, but live sync was interrupted.", true);
+      else if (engine.phase === "ft") finishPublished = true;
+    }, 1200);
+
+    try {
+      const configResponse = await fetch("/api/runtime-config", { cache: "no-store" });
+      const config = await configResponse.json();
+      if (!configResponse.ok) throw new Error("configuration unavailable");
+      supabase = createClient(config.url, config.key, { auth: { flowType: "pkce", autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
+      const { data } = await supabase.auth.getUser();
+      currentUser = data.user;
+      supabase.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        updateAuthUI();
+      });
+      updateAuthUI();
+      setInterval(refreshOnlineRooms, 15000);
+    } catch {
+      setStatus("Online play is unavailable right now. Try refreshing the page.", true);
+      renderRooms([]);
+    }
   </script>
 </body>
 </html>
