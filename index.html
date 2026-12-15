@@ -34,7 +34,7 @@
       100% { transform: scale(0.88); opacity: 0.9; }
     }
     .walkout-ring {
-      animation: pulseRing 1.4s infinite ease-in-out;
+      animation: pulseRing 1.3s infinite ease-in-out;
     }
     ::-webkit-scrollbar {
       width: 8px;
@@ -50,32 +50,22 @@
   </style>
 </head>
 <body class="bg-[#0c101a] text-[#f2f5fa] min-h-screen flex flex-col">
-  <!-- Top Navigation & Resource HUD (Shown outside Start Screen) -->
+  <!-- Top Navigation & Resource HUD -->
   <header id="topHud" class="hidden sticky top-0 z-30 bg-[#121828]/95 backdrop-blur border-b border-[#384460] px-3 py-2.5">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <nav class="flex flex-wrap items-center gap-1.5" aria-label="Primary Tabs">
-        <button data-tab="draft" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#384460] bg-[#161c2c] hover:bg-[#222c44] transition">Draft</button>
-        <button data-tab="signature" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#e8445c] bg-[#381622] hover:bg-[#4d1e2e] text-[#ffd4dc] transition">Signature ★</button>
-        <button data-tab="collection" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#384460] bg-[#161c2c] hover:bg-[#222c44] transition">Collection</button>
-        <button data-tab="shop" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#40d6ff] bg-[#18344a] hover:bg-[#204562] text-[#bceeff] transition">Shard Shop</button>
-        <button data-tab="squad" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#38c96c] bg-[#1a3e2a] hover:bg-[#225238] text-[#c8f7d9] transition">Squad</button>
-        <button data-tab="ranked" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#ba76ff] bg-[#36224c] hover:bg-[#472d64] text-[#e7ceff] transition">Ranked Room</button>
-        <button id="btnOpenSaveModal" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#38c96c] bg-[#1c4434] hover:bg-[#255944] text-[#d3fae2] transition">Save / Code</button>
+        <button data-tab="draft" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#384460] bg-[#161c2c] hover:bg-[#222c44] transition cursor-pointer">Draft</button>
+        <button data-tab="signature" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#e8445c] bg-[#381622] hover:bg-[#4d1e2e] text-[#ffd4dc] transition cursor-pointer">Signature ★</button>
+        <button data-tab="collection" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#384460] bg-[#161c2c] hover:bg-[#222c44] transition cursor-pointer">Collection</button>
+        <button data-tab="shop" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#40d6ff] bg-[#18344a] hover:bg-[#204562] text-[#bceeff] transition cursor-pointer">Shard Shop</button>
+        <button data-tab="squad" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#38c96c] bg-[#1a3e2a] hover:bg-[#225238] text-[#c8f7d9] transition cursor-pointer">Squad</button>
+        <button data-tab="ranked" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-[#ba76ff] bg-[#36224c] hover:bg-[#472d64] text-[#e7ceff] transition cursor-pointer">Ranked Room</button>
       </nav>
 
       <div id="hudStatsBar" class="flex flex-wrap items-center gap-2 text-xs font-bold text-[#f5c642] bg-[#0c101a] border border-[#2c3852] rounded-xl px-3 py-1.5">
-        <!-- Populated dynamically -->
       </div>
     </div>
   </header>
-
-  <!-- Inline Toast / Status Banner -->
-  <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-3 pt-2.5">
-    <div id="toastInner" class="rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold border flex items-center justify-between gap-3">
-      <span id="toastText"></span>
-      <button id="btnDismissToast" class="text-xs opacity-75 hover:opacity-100 px-2 py-0.5 rounded bg-black/30">✕</button>
-    </div>
-  </div>
 
   <!-- Main View Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
@@ -84,17 +74,16 @@
       <div class="max-w-5xl mx-auto rounded-3xl bg-[#161c2c] border-2 border-[#f5c642] p-5 sm:p-8 shadow-2xl">
         <div class="text-center space-y-2 mb-6">
           <p class="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-[#40d6ff]">
-            SEASON 2026 • CLUBS • WORLD CUP 26 • COMEBACKS • UCL 26 • VERCEL WEB EDITION
+            SEASON 2026 • CLUBS • WORLD CUP 26 • COMEBACKS • UCL 26 • MANAGER FOOTBALL
           </p>
           <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
             FOOTBALL PACK SIMULATOR
           </h1>
           <p class="text-xs sm:text-base text-[#94a0b8] max-w-2xl mx-auto">
-            Open drafts, transfer HK$30 → 300 FC from your ∞ HKD bank, build an 11-man XI with position tax &amp; playstyles, and climb Division Rivals from Pro V.
+            Open drafts, transfer HK$30 → 300 FC from your ∞ HKD bank, build an 11-man XI with portraits &amp; playstyles, and play live 11v11 Division Rivals.
           </p>
         </div>
 
-        <!-- 4 Start Stat Cards (Compact sizing so long division names never overflow) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-7">
           <div class="rounded-2xl bg-[#101624] border-2 border-[#f5c642] p-4 flex flex-col items-center justify-center text-center min-h-[108px]">
             <span class="text-[11px] font-bold uppercase tracking-wider text-[#94a0b8]">COLLECTION</span>
@@ -120,7 +109,6 @@
           </div>
         </div>
 
-        <!-- Primary & Quick Navigation Buttons -->
         <div class="flex flex-col items-center gap-3">
           <button id="btnEnterSim" class="w-full sm:w-auto min-w-[280px] px-7 py-4 rounded-2xl bg-[#1e5638] hover:bg-[#266b47] border-2 border-[#38c96c] text-white font-extrabold text-base sm:text-lg shadow-lg transition cursor-pointer">
             Enter Football Pack Simulator
@@ -151,9 +139,7 @@
         <button data-draft-mode="ucl_2026" class="draft-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Champions League 26</button>
       </div>
 
-      <div id="draftModePanel" class="rounded-2xl bg-[#161c2c] border border-[#384460] p-4 space-y-3">
-        <!-- Club grid or Special pool banner rendered here -->
-      </div>
+      <div id="draftModePanel" class="rounded-2xl bg-[#161c2c] border border-[#384460] p-4 space-y-3"></div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         <button id="btnOpen1Draft" class="py-3.5 px-4 rounded-xl bg-[#1e5236] hover:bg-[#266744] border-2 border-[#38c96c] font-extrabold text-sm text-white transition cursor-pointer">
@@ -180,17 +166,13 @@
           </h2>
           <span id="draftPityBadge" class="text-xs font-bold text-[#40d6ff]">Pity: 0/70</span>
         </div>
-        <div id="packLogList" class="space-y-1.5 max-h-56 overflow-y-auto text-xs font-medium">
-          <!-- Pack log entries -->
-        </div>
+        <div id="packLogList" class="space-y-1.5 max-h-56 overflow-y-auto text-xs font-medium"></div>
       </div>
     </section>
 
     <!-- 3. SIGNATURE ★ TAB -->
     <section id="view-signature" class="hidden space-y-4">
-      <div id="sigLegendSelector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-        <!-- 8 Signature Legend buttons -->
-      </div>
+      <div id="sigLegendSelector" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-4 flex flex-col items-center justify-center rounded-2xl bg-[#161c2c] border border-[#384460] p-4">
@@ -202,15 +184,13 @@
             <div>
               <h2 class="text-base sm:text-lg font-black text-[#f5c642]">SIGNATURE BOX (CARD HIDDEN UNTIL WON)</h2>
               <p class="text-xs text-[#94a0b8]">
-                No repeat slots. Includes Yashin (GK), Ronaldinho, Henry, Messi &amp; Neymar with Purple Lvl 3!
+                No repeat slots. Includes Yashin, Ronaldinho, Henry, Messi, Neymar, Sergio Busquets &amp; Richard Dai!
               </p>
             </div>
             <span id="sigBoxProgressText" class="text-xs font-bold px-3 py-1 rounded-full bg-[#101624] border border-[#384460] text-[#40d6ff]"></span>
           </div>
 
-          <div id="sigSlotsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <!-- 8 Box Slots -->
-          </div>
+          <div id="sigSlotsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <button id="btnSigDraw" class="px-6 py-3.5 rounded-xl bg-[#481826] hover:bg-[#5f2033] border-2 border-[#f5c642] font-extrabold text-sm text-[#ffe38a] disabled:opacity-40 transition cursor-pointer">
@@ -233,7 +213,7 @@
     <section id="view-collection" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <button data-col-filter="pool_a" class="col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">1: Pool A</button>
+          <button data-col-filter="pool_a" class="col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">1: Pool A (122-124)</button>
           <button data-col-filter="119_plus" class="col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">2: 119+ OVR</button>
           <button data-col-filter="low_base" class="col-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">3: 114-118 Base</button>
           <button id="btnColBuyToken" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-[#ba76ff] bg-[#382046] hover:bg-[#4b2a5e] text-[#ebd6ff] disabled:opacity-40 transition cursor-pointer">
@@ -243,9 +223,7 @@
         <div id="colMetaBadge" class="text-xs font-bold text-[#f5c642]"></div>
       </div>
 
-      <div id="collectionCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- Up to 3 full cards per page -->
-      </div>
+      <div id="collectionCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
 
       <div class="flex items-center justify-end gap-3 pt-1">
         <button id="btnColPrev" class="px-4 py-2 rounded-xl bg-[#161c2c] hover:bg-[#222c44] border border-[#384460] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer">← Prev</button>
@@ -262,9 +240,7 @@
         <span id="shopPageBadge" class="text-xs font-bold text-[#f5c642]">Page 1/1</span>
       </div>
 
-      <div id="shopCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- 3 shop cards per page -->
-      </div>
+      <div id="shopCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
 
       <div class="flex items-center justify-end gap-3 pt-1">
         <button id="btnShopPrev" class="px-4 py-2 rounded-xl bg-[#161c2c] hover:bg-[#222c44] border border-[#384460] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer">← Prev</button>
@@ -275,32 +251,24 @@
     <!-- 6. SQUAD TAB -->
     <section id="view-squad" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div id="formationButtonsRow" class="flex flex-wrap items-center gap-1.5">
-          <!-- Formation buttons -->
-        </div>
+        <div id="formationButtonsRow" class="flex flex-wrap items-center gap-1.5"></div>
         <div id="squadSummaryBadge" class="text-xs sm:text-sm font-extrabold text-[#f5c642]"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Pitch Slots -->
         <div class="lg:col-span-7 pitch-surface rounded-2xl relative h-[520px] sm:h-[550px] overflow-hidden shadow-inner">
           <div class="absolute inset-x-0 top-1/2 h-[2px] bg-[#c6e2ce]/70 -translate-y-1/2 pointer-events-none"></div>
           <div class="absolute left-1/2 top-1/2 w-24 h-24 rounded-full border-2 border-[#c6e2ce]/70 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
-          <div id="squadPitchSlots" class="relative w-full h-full">
-            <!-- 11 Formation Slot Buttons -->
-          </div>
+          <div id="squadPitchSlots" class="relative w-full h-full"></div>
         </div>
 
-        <!-- Bench / Collection Picker -->
         <div class="lg:col-span-5 rounded-2xl bg-[#161c2c] border border-[#384460] p-4 flex flex-col justify-between min-h-[520px] sm:min-h-[550px]">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
               <h2 id="squadPickerHeader" class="text-xs sm:text-sm font-extrabold text-[#f5c642] uppercase"></h2>
               <span id="squadPickerPage" class="text-xs text-[#94a0b8]"></span>
             </div>
-            <div id="squadCandidatesList" class="space-y-2">
-              <!-- 5 candidate rows per page -->
-            </div>
+            <div id="squadCandidatesList" class="space-y-2"></div>
           </div>
 
           <div class="pt-3 space-y-2.5 border-t border-[#2c3852] mt-3">
@@ -318,7 +286,6 @@
 
     <!-- 7. RANKED ROOM TAB -->
     <section id="view-ranked" class="hidden space-y-4">
-      <!-- Sliding Mode Selector Hub -->
       <div id="rankedSliderView" class="space-y-4">
         <div class="rounded-2xl bg-[#161c2c] border border-[#384460] p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -340,10 +307,8 @@
           </div>
         </div>
 
-        <!-- Sliding Track Container -->
         <div class="overflow-hidden rounded-2xl">
           <div id="rankedSlideTrack" class="flex flex-col md:flex-row gap-4 transition-transform duration-300 ease-out">
-            <!-- VS AI Card -->
             <div id="cardModeVsAi" class="w-full md:w-1/2 shrink-0 rounded-2xl bg-[#161c2c] hover:bg-[#1b2337] border-2 border-[#40d6ff] p-5 flex flex-col justify-between space-y-4 transition cursor-pointer">
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
@@ -351,9 +316,9 @@
                   <span id="hubAiDivBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#101624] border border-[#f5c642] text-[#f5c642]">Pro V (0 pts)</span>
                 </div>
                 <ul class="text-xs sm:text-sm text-[#dce4f2] space-y-2 pt-1">
-                  <li>• Higher division = stronger AI squads &amp; PlayStyles</li>
-                  <li>• Strikers push high; last touch on ball is scorer</li>
-                  <li>• Finesse, Power, Trickster &amp; Tiki-Taka shape play</li>
+                  <li>• Live 11v11 manager football with passing &amp; through balls</li>
+                  <li>• Build-up runs, close-range ball chase, traps &amp; GK 0.5s hold</li>
+                  <li>• PlayStyles trigger overhead on passes, runs, saves &amp; shots</li>
                   <li>• Goal pauses match 1.5s with scorer card pop-out</li>
                 </ul>
               </div>
@@ -362,7 +327,6 @@
               </button>
             </div>
 
-            <!-- Head to Head Card -->
             <div id="cardModeH2h" class="w-full md:w-1/2 shrink-0 rounded-2xl bg-[#161c2c] hover:bg-[#1b2337] border-2 border-[#ba76ff] p-5 flex flex-col justify-between space-y-4 transition cursor-pointer">
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
@@ -370,8 +334,8 @@
                   <span id="hubH2hDivBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#101624] border border-[#f5c642] text-[#f5c642]">Pro V (0 pts)</span>
                 </div>
                 <ul class="text-xs sm:text-sm text-[#dce4f2] space-y-2 pt-1">
-                  <li>• Host room, join with 6-char code, or 配對 Match</li>
-                  <li>• Leave before match start with 0 loss penalty</li>
+                  <li>• Host room or join with room code</li>
+                  <li>• Full 11v11 manager-mode physics &amp; PlayStyle badges</li>
                   <li>• Ball into net only • last toucher gets goal</li>
                   <li>• Scorer card pops out for 1.5s on every goal</li>
                 </ul>
@@ -390,17 +354,13 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="btnBackToModes" class="px-3 py-2 rounded-lg bg-[#101624] hover:bg-[#222c44] border border-[#f5c642] text-xs font-bold text-[#f5c642] cursor-pointer">← Modes</button>
             <button id="btnStartMatch" class="px-3.5 py-2 rounded-lg bg-[#1e5236] hover:bg-[#276845] border border-[#38c96c] text-xs font-extrabold text-white cursor-pointer">Start a Match</button>
-            <button id="btnHostH2hRoom" class="px-3 py-2 rounded-lg bg-[#183a56] hover:bg-[#204c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] disabled:opacity-40 cursor-pointer">Host H2H Room</button>
-            <button id="btnLeaveH2hRoom" class="px-3 py-2 rounded-lg bg-[#3c1a1e] hover:bg-[#522328] border border-[#e14c4c] text-xs font-bold text-[#ffaaaa] disabled:opacity-40 cursor-pointer">Leave Room</button>
-            <button id="btnPairMatch" class="px-3.5 py-2 rounded-lg bg-[#482a12] hover:bg-[#5e3718] border border-[#f5c642] text-xs font-extrabold text-[#ffe38a] cursor-pointer">配對 Match</button>
             <button id="btnClearMatch" class="px-3 py-2 rounded-lg bg-[#101624] hover:bg-[#222c44] border border-[#384460] text-xs font-bold text-[#dce4f2] cursor-pointer">Clear Pitch</button>
-            <button id="btnPlay18s" class="px-3.5 py-2 rounded-lg bg-[#1e5236] hover:bg-[#276845] border border-[#38c96c] text-xs font-extrabold text-white cursor-pointer">Play 18s</button>
+            <button id="btnHostH2hRoom" class="hidden px-3 py-2 rounded-lg bg-[#183a56] hover:bg-[#204c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] cursor-pointer">Host Room</button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="inputRoomCode" type="text" maxlength="6" placeholder="Room Code (6 chars)" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs font-mono uppercase text-white w-44" />
-            <input id="inputRoomHostLabel" type="text" maxlength="24" placeholder="Peer / Lobby Label (optional)" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs text-white w-52" />
-            <button id="btnJoinRoomCode" class="px-3.5 py-1.5 rounded-lg bg-[#1a3a56] hover:bg-[#224c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] disabled:opacity-40 cursor-pointer">Join Code</button>
+          <div id="h2hRoomControls" class="hidden flex-wrap items-center gap-2">
+            <input id="inputRoomCode" type="text" maxlength="6" placeholder="Room Code" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs font-mono uppercase text-white w-36" />
+            <button id="btnJoinRoomCode" class="px-3.5 py-1.5 rounded-lg bg-[#1a3a56] hover:bg-[#224c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] cursor-pointer">Join Room Code</button>
             <div id="activeRoomPill" class="text-xs font-bold text-[#ba76ff] px-2.5 py-1 rounded-lg bg-[#101624] border border-[#2c3852]">
               No active H2H room
             </div>
@@ -413,19 +373,17 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Match Pitch Canvas -->
           <div class="lg:col-span-7 rounded-2xl bg-[#161c2c] border border-[#384460] p-3">
             <canvas id="matchPitchCanvas" width="620" height="490" class="w-full h-auto rounded-xl block"></canvas>
           </div>
 
-          <!-- Goals & PlayStyle Feed -->
           <div class="lg:col-span-5 rounded-2xl bg-[#161c2c] border border-[#384460] p-4 space-y-2.5 min-h-[420px]">
             <div class="border-b border-[#2c3852] pb-2">
-              <h3 class="text-sm font-black text-[#f5c642]">LAST TOUCH &amp; PLAYSTYLE GOALS</h3>
-              <p class="text-xs text-[#94a0b8]">Pass → final toucher scores • 1.5s card pop-out</p>
+              <h3 class="text-sm font-black text-[#f5c642]">GOALS &amp; MATCH ACTION FEED</h3>
+              <p class="text-xs text-[#94a0b8]">Commentary, passes, through balls, traps, saves &amp; 1.5s goal pop-outs</p>
             </div>
             <div id="matchGoalsFeed" class="space-y-2 max-h-[410px] overflow-y-auto text-xs">
-              <p class="text-[#94a0b8]">No goals yet — start a match!</p>
+              <p class="text-[#94a0b8]">No match action yet — click Start a Match!</p>
             </div>
           </div>
         </div>
@@ -436,7 +394,7 @@
   </main>
 
   <!-- 8. GOAL SCORER POP-OUT OVERLAY (1.5s Pause) -->
-  <div id="goalScorerModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="goalScorerModal" class="hidden fixed inset-0 z-40 bg-black/90 flex items-center justify-center p-4">
     <div class="max-w-2xl w-full rounded-3xl bg-[#121828] border-2 border-[#f5c642] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-center gap-6 shadow-2xl">
       <canvas id="goalScorerCardCanvas" width="296" height="400" class="rounded-2xl shrink-0"></canvas>
       <div class="space-y-3 text-center sm:text-left flex-1">
@@ -451,11 +409,9 @@
     </div>
   </div>
 
-  <!-- 9. WALKOUT / CARD REVEAL MODAL -->
-  <div id="revealModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4">
-    <div id="revealStageContainer" class="flex flex-col items-center justify-center space-y-4">
-      <!-- Walkout animation or revealed card -->
-    </div>
+  <!-- 9. TIMED 5-STAGE WALKOUT / CARD REVEAL MODAL (Opaque Backdrop) -->
+  <div id="revealModal" class="hidden fixed inset-0 z-50 bg-[#080b12] flex flex-col items-center justify-center p-4">
+    <div id="revealStageContainer" class="flex flex-col items-center justify-center space-y-4 w-full max-w-lg"></div>
     <div class="mt-5 flex items-center gap-4">
       <span id="revealQueueLabel" class="text-xs sm:text-sm font-bold text-[#f5c642]"></span>
       <button id="btnSkipRevealQueue" class="hidden px-4 py-2 rounded-xl bg-[#3c1a1e] hover:bg-[#522328] border border-[#e14c4c] text-xs font-extrabold text-white cursor-pointer">
@@ -464,42 +420,8 @@
     </div>
   </div>
 
-  <!-- 10. SAVE / CODE MODAL -->
-  <div id="saveCodeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="max-w-2xl w-full rounded-2xl bg-[#161c2c] border-2 border-[#f5c642] p-5 sm:p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg sm:text-xl font-black text-[#f5c642]">SAVE CODE &amp; RESTORE</h2>
-        <button id="btnCloseSaveModalX" class="text-[#94a0b8] hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
-      </div>
-      <p class="text-xs text-[#94a0b8]">
-        Auto-saved to browser storage and generated as a compressed <code class="text-[#40d6ff]">CD1:</code> code. Copy or paste any <code class="text-[#40d6ff]">CD1:</code> code to restore across devices or sessions.
-      </p>
-      <div id="saveModalSummary" class="rounded-xl bg-[#101624] border border-[#2c3852] px-3.5 py-2.5 text-xs font-bold text-[#40d6ff]"></div>
-
-      <div>
-        <label for="saveCodeTextarea" class="block text-xs font-bold text-white mb-1.5">
-          Save Code (edit/paste code below and click Load Save Code):
-        </label>
-        <textarea id="saveCodeTextarea" rows="3" class="w-full rounded-xl bg-[#101624] border-2 border-[#384460] focus:border-[#f5c642] outline-none p-3 text-xs font-mono text-white break-all"></textarea>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button id="btnModalCopyCode" class="px-4 py-2.5 rounded-xl bg-[#1c4434] hover:bg-[#255944] border border-[#38c96c] text-xs font-extrabold text-white cursor-pointer">Copy Save Code</button>
-        <button id="btnModalPasteCode" class="px-4 py-2.5 rounded-xl bg-[#1a3a56] hover:bg-[#224c70] border border-[#40d6ff] text-xs font-extrabold text-white cursor-pointer">Paste Clipboard</button>
-        <button id="btnModalLoadCode" class="px-4 py-2.5 rounded-xl bg-[#482a12] hover:bg-[#5e3718] border border-[#f5c642] text-xs font-extrabold text-[#ffe38a] cursor-pointer">Load Save Code</button>
-        <button id="btnModalClose" class="px-4 py-2.5 rounded-xl bg-[#3c1a1e] hover:bg-[#522328] border border-[#e14c4c] text-xs font-extrabold text-white ml-auto cursor-pointer">Close</button>
-      </div>
-
-      <p id="saveModalStatus" class="text-xs sm:text-sm font-bold text-[#38c96c]"></p>
-    </div>
-  </div>
-
   <script>
-    // =========================================================================
-    // CONSTANTS & GAME DATA (Adapted from club_draft_pygame.py for Web/Vercel)
-    // =========================================================================
-    const STORAGE_KEY = "club_draft_web_save_v1";
-    const SAVE_CODE_PREFIX = "CD1:";
+    const STORAGE_KEY = "club_draft_web_save_v2";
 
     const SELL_SHARDS_BY_OVR = {
       114: 150, 115: 150, 116: 150, 117: 150, 118: 150,
@@ -948,9 +870,11 @@
       ["Lionel Messi", "Barcelona", "Argentina", "RW", "forward", [65, 45, 32], [232, 190, 158], [165, 0, 68], [0, 77, 152], [["Finesse Shots", 3], ["Tiki-Taka", 1]]],
       ["Neymar Jr", "PSG", "Brazil", "LW", "forward", [28, 26, 24], [186, 138, 100], [0, 65, 112], [218, 41, 28], [["Trickster", 3], ["Power Shot", 1]]],
       ["Sun Jihai", "Man City", "China", "RB", "defender", [22, 22, 26], [226, 186, 150], [108, 171, 221], [255, 255, 255], [["Relentless", 2], ["Anticipate", 2]]],
+      ["Sergio Busquets", "Barcelona", "Spain", "CDM", "midfielder", [52, 38, 28], [232, 190, 158], [165, 0, 68], [0, 77, 152], [["Anticipate", 3], ["Tiki-Taka", 1]]],
+      ["Richard Dai", "Hong Kong XI", "Hong Kong", "RW", "forward", [22, 22, 26], [214, 174, 140], [22, 26, 36], [245, 198, 66], [["Rapid", 3], ["Trickster", 1]]],
     ];
 
-    const SIGNATURE_BOX_COSTS = [100, 200, 400, 600, 900, 1200, 1600, 2000];
+    const SIGNATURE_BOX_COSTS = [100, 200, 400, 600, 900, 1200, 1600, 2000, 2400, 2800];
 
     const COMMON_POOL = [
       ["Luka Vušković", "Hamburg", "Croatia", "CB", "defender", [145, 112, 72], [238, 198, 170], [242, 245, 250], [0, 90, 170]],
@@ -1107,53 +1031,74 @@
       [124, "Vozinha", "Cape Verde", "Cape Verde", "GK", "defender", [26, 24, 24], [132, 86, 58], [214, 40, 57], [0, 56, 168], [["Deflector", 2], ["Rush Out", 1]]],
     ];
 
+    // Reduced 120–124 odds so high OVRs feel rewarding
     const OVR_ODDS = [
-      [114, 28.0], [115, 21.0], [116, 15.0], [117, 11.0], [118, 8.0],
-      [119, 6.8], [120, 5.0], [121, 3.2], [122, 1.10], [123, 0.65], [124, 0.25],
+      [114, 30.0], [115, 22.5], [116, 16.0], [117, 12.0], [118, 9.0],
+      [119, 6.8], [120, 1.85], [121, 1.05], [122, 0.50], [123, 0.20], [124, 0.10],
     ];
 
     const POOL_A_PITY_LIMIT = 70;
     const DRAFT_SIGNATURE_CHANCE = 0.0003;
 
     // =========================================================================
-    // PURE GAME LOGIC HELPERS
+    // PURE HELPERS
     // =========================================================================
     function rgbStr(arr, alpha = 1) {
       const [r = 120, g = 120, b = 120] = arr || [];
       return alpha < 1 ? `rgba(${r},${g},${b},${alpha})` : `rgb(${r},${g},${b})`;
     }
 
-    function computePositionTax(playerPos, slotLabel) {
+    function computePositionTax(playerPos, slotLabel, baseOvr = 124) {
       const p = String(playerPos || "").toUpperCase();
       const s = String(slotLabel || "").toUpperCase();
       if (p === s) return 0;
       if (p === "GK" || s === "GK") return 60;
 
+      // Central midfielders (CM, LCM, RCM) share midfield roles with 0 tax between them
+      const cmFamily = new Set(["CM", "LCM", "RCM"]);
+      if (cmFamily.has(p) && cmFamily.has(s)) return 0;
+
+      // Fullbacks (LB/RB) and Center-Backs (CB/LCB/RCB) carry distinct positional tax
+      const fbToCbPairs = new Set(["LB|CB", "LB|LCB", "LB|RCB", "RB|CB", "RB|LCB", "RB|RCB"]);
+      const cbToFbPairs = new Set(["CB|LB", "CB|RB", "LCB|LB", "LCB|RB", "RCB|LB", "RCB|RB"]);
+      if (fbToCbPairs.has(`${p}|${s}`)) return 6;
+      if (cbToFbPairs.has(`${p}|${s}`)) return 5;
+
+      // Under-121 cards have reduced tax outside GK and FB<->CB, while 121+ cards take full positional tax
       const closePairs = new Set([
-        "CB|RB", "CB|LB", "CB|LCB", "CB|RCB", "CB|LWB", "CB|RWB",
-        "RB|CB", "RB|RWB", "RB|LB",
-        "LB|CB", "LB|LWB", "LB|RB",
+        "CB|LCB", "CB|RCB", "CB|LWB", "CB|RWB",
+        "RB|RWB", "RB|LB",
+        "LB|LWB", "LB|RB",
         "CDM|CM", "CDM|LDM", "CDM|RDM", "CDM|LCM", "CDM|RCM",
-        "CM|CDM", "CM|CAM", "CM|LCM", "CM|RCM", "CM|LDM", "CM|RDM",
+        "CM|CDM", "CM|CAM", "CM|LDM", "CM|RDM",
         "CAM|CM", "CAM|LCM", "CAM|RCM", "CAM|LAM", "CAM|RAM", "CAM|CF",
         "LW|LM", "LW|LAM", "LW|RW", "LW|CF", "LW|ST",
         "RW|RM", "RW|RAM", "RW|LW", "RW|CF", "RW|ST",
         "CF|ST", "CF|CAM", "CF|LW", "CF|RW",
         "ST|CF", "ST|LW", "ST|RW",
       ]);
-      if (closePairs.has(`${p}|${s}`)) return 1;
+      if (closePairs.has(`${p}|${s}`)) {
+        return Number(baseOvr) < 121 ? 0 : 2;
+      }
 
       const pGrp = POS_TO_GROUP[p] || "MID";
       const sGrp = SLOT_TO_GROUP[s] || "MID";
-      if (pGrp === sGrp) return 3;
-      if ((pGrp === "MID" && sGrp === "ATT") || (pGrp === "ATT" && sGrp === "MID")) return 7;
-      if ((pGrp === "DEF" && sGrp === "MID") || (pGrp === "MID" && sGrp === "DEF")) return 8;
-      return 24;
+      if (pGrp === sGrp) {
+        return Number(baseOvr) < 121 ? 1 : 4;
+      }
+      if ((pGrp === "MID" && sGrp === "ATT") || (pGrp === "ATT" && sGrp === "MID")) {
+        return Number(baseOvr) < 121 ? 3 : 8;
+      }
+      if ((pGrp === "DEF" && sGrp === "MID") || (pGrp === "MID" && sGrp === "DEF")) {
+        return Number(baseOvr) < 121 ? 4 : 9;
+      }
+      return Number(baseOvr) < 121 ? 12 : 24;
     }
 
     function postTaxOvr(card, slotLabel) {
-      const tax = computePositionTax(card.pos, slotLabel);
-      return [Math.max(1, card.base_ovr + card.rank - tax), tax];
+      const ovrVal = effectiveOvr(card);
+      const tax = computePositionTax(card.pos, slotLabel, card.base_ovr);
+      return [Math.max(1, ovrVal - tax), tax];
     }
 
     function effectiveOvr(card) {
@@ -1182,14 +1127,7 @@
       const divIdx = Math.min(maxIdx, Math.floor(pts / POINTS_PER_DIVISION));
       const curDiv = DIVISION_LADDER[divIdx];
       if (divIdx >= maxIdx) {
-        return {
-          curDiv,
-          nextDiv: "MAX DIV",
-          ratio: 1,
-          inDivPts: POINTS_PER_DIVISION,
-          spanPts: POINTS_PER_DIVISION,
-          divIdx,
-        };
+        return { curDiv, nextDiv: "MAX DIV", ratio: 1, inDivPts: POINTS_PER_DIVISION, spanPts: POINTS_PER_DIVISION, divIdx };
       }
       const nextDiv = DIVISION_LADDER[divIdx + 1];
       const inDivPts = pts - divIdx * POINTS_PER_DIVISION;
@@ -1266,13 +1204,15 @@
         won_signature: false,
         slots: [
           { type: "signature", label: "SIGNATURE ?", claimed: false, weight: 2.0 },
-          { type: "rank_token", amount: 2, label: "+2 Rank Tokens", claimed: false, weight: 18.0 },
-          { type: "drafts", amount: 1, label: "+1 Draft", claimed: false, weight: 22.0 },
-          { type: "drafts", amount: 2, label: "+2 Drafts", claimed: false, weight: 20.0 },
-          { type: "drafts", amount: 3, label: "+3 Drafts", claimed: false, weight: 15.0 },
-          { type: "drafts", amount: 5, label: "+5 Drafts", claimed: false, weight: 12.0 },
-          { type: "drafts", amount: 8, label: "+8 Drafts", claimed: false, weight: 7.0 },
+          { type: "rank_token", amount: 2, label: "+2 Rank Tokens", claimed: false, weight: 16.0 },
+          { type: "drafts", amount: 1, label: "+1 Draft", claimed: false, weight: 18.0 },
+          { type: "drafts", amount: 2, label: "+2 Drafts", claimed: false, weight: 16.0 },
+          { type: "drafts", amount: 3, label: "+3 Drafts", claimed: false, weight: 14.0 },
+          { type: "drafts", amount: 5, label: "+5 Drafts", claimed: false, weight: 11.0 },
+          { type: "drafts", amount: 8, label: "+8 Drafts", claimed: false, weight: 8.0 },
           { type: "drafts", amount: 10, label: "+10 Drafts", claimed: false, weight: 6.0 },
+          { type: "rank_token", amount: 3, label: "+3 Rank Tokens", claimed: false, weight: 5.0 },
+          { type: "drafts", amount: 12, label: "+12 Drafts", claimed: false, weight: 4.0 },
         ],
       };
     }
@@ -1285,47 +1225,6 @@
         if (r <= 0) return items[i];
       }
       return items[items.length - 1];
-    }
-
-    // =========================================================================
-    // SAVE CODE ENCODING / DECODING (CD1: Base64 UTF-8 JSON)
-    // =========================================================================
-    function encodeSaveCode(payload) {
-      const jsonStr = JSON.stringify(payload);
-      const bytes = new TextEncoder().encode(jsonStr);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
-      const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      return `${SAVE_CODE_PREFIX}${b64}`;
-    }
-
-    function decodeSaveCode(rawStr) {
-      let cleaned = String(rawStr || "").trim();
-      if (cleaned.startsWith(SAVE_CODE_PREFIX)) {
-        cleaned = cleaned.slice(SAVE_CODE_PREFIX.length).trim();
-      }
-      if (!cleaned) {
-        return { data: null, error: "[!] Paste a CD1: save code first." };
-      }
-      try {
-        let b64 = cleaned.replace(/-/g, "+").replace(/_/g, "/");
-        while (b64.length % 4) b64 += "=";
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          bytes[i] = bin.charCodeAt(i);
-        }
-        const jsonStr = new TextDecoder().decode(bytes);
-        const parsed = JSON.parse(jsonStr);
-        if (parsed && typeof parsed === "object" && Array.isArray(parsed.collection)) {
-          return { data: parsed, error: null };
-        }
-        return { data: null, error: "[!] Save code is missing collection data." };
-      } catch (_err) {
-        return { data: null, error: "[!] Invalid or corrupted save code." };
-      }
     }
 
     // =========================================================================
@@ -1351,6 +1250,14 @@
           }
         }
       }
+    }
+
+    function portraitDataUrl(card, pxSize = 3) {
+      const c = document.createElement("canvas");
+      c.width = 15 * pxSize;
+      c.height = 15 * pxSize;
+      drawPixelPortraitOnCanvas(c.getContext("2d"), 0, 0, pxSize, card.tpl, card.kit_c, card.acc_c, card.hair, card.skin);
+      return c.toDataURL();
     }
 
     function drawAutographOnArt(ctx, artX, artY, artW, artH, playerName) {
@@ -1541,7 +1448,7 @@
     }
 
     // =========================================================================
-    // DIVISION RIVAL MATCH SIMULATION (POSITIONS, PLAYSTYLES, LAST TOUCH)
+    // LIVE 11v11 MANAGER FOOTBALL ENGINE (PASSING, THROUGH BALLS, TRAPS, GK 0.5s)
     // =========================================================================
     function buildAiOpponentSquad(userOvr, vsAiRp, formationName = "4-3-3 1 AM") {
       const { curDiv, divIdx } = getDivisionProgress(vsAiRp);
@@ -1589,9 +1496,7 @@
       const players = slots.map(([sLbl, , [xn, yn]], idx) => {
         const grp = SLOT_TO_GROUP[sLbl] || "MID";
         let cands = poolsByGroup[grp].filter((p) => !usedNames.has(p[0]));
-        if (!cands.length) {
-          cands = Object.values(poolsByGroup).flat().filter((p) => !usedNames.has(p[0]));
-        }
+        if (!cands.length) cands = Object.values(poolsByGroup).flat().filter((p) => !usedNames.has(p[0]));
         const [name, tpl, hair, skin, ps] = cands[Math.floor(Math.random() * cands.length)];
         usedNames.add(name);
         const pOvr = Math.max(114, Math.min(124, base + (grp === "ATT" ? 1 : grp === "MID" ? 0 : -1)));
@@ -1611,166 +1516,956 @@
         };
       });
 
+      return { team_name: `${curDiv} AI`, formation: fName, squad_ovr: base, players };
+    }
+
+    function createPitchActor(pObj, side, index) {
+      const pPos = pObj.pos || "CM";
+      let hx = pObj.xn ?? 0.5;
+      let hy = side === "home" ? 0.54 + (pObj.yn ?? 0.5) * 0.36 : 0.46 - (pObj.yn ?? 0.5) * 0.36;
+      if (side === "away") hx = 1.0 - hx;
+
       return {
-        team_name: `${curDiv} AI`,
-        formation: fName,
-        squad_ovr: base,
-        players,
+        id: `${side}_${index}`,
+        side,
+        index,
+        name: pObj.name,
+        pos: pPos,
+        ovr: Number(pObj.ovr) || 118,
+        playstyles: pObj.playstyles || [],
+        tpl: pObj.tpl || "forward",
+        hair: pObj.hair || [45, 34, 26],
+        skin: pObj.skin || [228, 186, 154],
+        kit_c: pObj.kit_c || (side === "home" ? [108, 171, 221] : [218, 41, 28]),
+        acc_c: pObj.acc_c || [255, 255, 255],
+        homeX: hx,
+        homeY: hy,
+        x: hx,
+        y: hy,
+        vx: 0,
+        vy: 0,
+        decisionTimer: 0.25 + Math.random() * 0.25,
+        cooldownTimer: 0,
+        throughBoostTimer: 0,
+        runCommitTimer: 0,
+        committedTargetX: hx,
+        committedTargetY: hy,
+        ballHoldTimer: 0,
+        badgeText: "",
+        badgeColor: "#f5c642",
+        badgeTimer: 0,
+        lastActionKind: "dribble",
+        lastPasserName: "",
       };
     }
 
-    function pickBestPlaystyleTag(playerObj, actionKind = "shot") {
-      const psList = playerObj.playstyles || [];
-      const order = actionKind === "pass"
-        ? ["Tiki-Taka", "Incisive Through", "Relentless", "Trickster", "Rapid"]
-        : ["Finesse Shots", "Power Shot", "Clinical Finisher", "Trickster", "Rapid"];
-      for (const psName of order) {
-        const lvl = psLevel(playerObj, psName);
-        if (lvl > 0) return { name: psName, lvl, label: `${psName} LVL ${lvl}` };
-      }
-      if (psList.length > 0) {
-        return { name: psList[0][0], lvl: psList[0][1], label: `${psList[0][0]} LVL ${psList[0][1]}` };
-      }
-      return { name: "", lvl: 0, label: "" };
+    function setActorBadge(actor, text, color = "#f5c642", duration = 1.15) {
+      if (!actor || !text) return;
+      actor.badgeText = text;
+      actor.badgeColor = color;
+      actor.badgeTimer = duration;
     }
 
-    function simPlaystyleMatch(homeTeam, awayTeam) {
-      function profile(players, squadOvr) {
-        return {
-          ovr: squadOvr,
-          trickster: players.reduce((s, p) => s + psLevel(p, "Trickster"), 0),
-          rapid: players.reduce((s, p) => s + psLevel(p, "Rapid"), 0),
-          passing: players.reduce((s, p) => s + psLevel(p, "Tiki-Taka") + psLevel(p, "Incisive Through"), 0),
-          finesse: players.reduce((s, p) => s + psLevel(p, "Finesse Shots"), 0),
-          power: players.reduce((s, p) => s + psLevel(p, "Power Shot"), 0),
-          finishing: players.reduce((s, p) => s + psLevel(p, "Power Shot") + psLevel(p, "Finesse Shots") + psLevel(p, "Clinical Finisher"), 0),
-          defense: players.reduce((s, p) => s + psLevel(p, "Anticipate"), 0),
-          stamina: players.reduce((s, p) => s + psLevel(p, "Relentless"), 0),
-          gkPs: players.reduce((s, p) => s + psLevel(p, "Deflector") + psLevel(p, "Rush Out") + psLevel(p, "Cross Claimer"), 0),
-        };
+    function pickPlaystyleForMove(actor, moveType) {
+      const ps = actor.playstyles || [];
+      const orderByType = {
+        through: ["Incisive Through", "Tiki-Taka", "Trickster"],
+        pass: ["Tiki-Taka", "Incisive Through", "Relentless", "Trickster", "Rapid"],
+        shot: ["Finesse Shots", "Power Shot", "Clinical Finisher", "Trickster", "Rapid"],
+        trap: ["Anticipate", "Relentless", "Trickster", "Rapid"],
+        save: ["Deflector", "Rush Out", "Cross Claimer"],
+      };
+      const prefs = orderByType[moveType] || [];
+      for (const name of prefs) {
+        const lvl = psLevel(actor, name);
+        if (lvl > 0) return { name, lvl, label: `✦ ${name.toUpperCase()} LVL ${lvl}` };
+      }
+      if (ps.length > 0) {
+        return { name: ps[0][0], lvl: ps[0][1], label: `★ ${String(ps[0][0]).toUpperCase()} LVL ${ps[0][1]}` };
+      }
+      return null;
+    }
+
+    function maybeTriggerActorPlaystyle(actor, moveType, color = "#40d6ff", duration = 1.25) {
+      if (!actor) return null;
+      const psInfo = pickPlaystyleForMove(actor, moveType);
+      if (!psInfo) return null;
+      const triggerChance = Math.min(0.98, 0.72 + psInfo.lvl * 0.12);
+      if (Math.random() < triggerChance || !actor.badgeText) {
+        setActorBadge(actor, psInfo.label, color, duration);
+      }
+      return psInfo;
+    }
+
+    function createLiveMatchEngine(homeTeam, awayTeam, modeKind) {
+      const homeActors = homeTeam.players.slice(0, 11).map((p, i) => createPitchActor(p, "home", i));
+      const awayActors = awayTeam.players.slice(0, 11).map((p, i) => createPitchActor(p, "away", i));
+      const allActors = [...homeActors, ...awayActors];
+      const starter = homeActors[7] || homeActors[5] || homeActors[0];
+
+      return {
+        modeKind,
+        homeTeam,
+        awayTeam,
+        phase: "h1", // "h1" | "ht" | "h2" | "ft"
+        elapsed: 0,
+        htElapsed: 0,
+        homeScore: 0,
+        awayScore: 0,
+        rankDeltaApplied: false,
+        lastRankDelta: 0,
+        scorerPopup: null,
+        actors: allActors,
+        homeActors,
+        awayActors,
+        ball: {
+          x: starter.x,
+          y: starter.y,
+          vx: 0,
+          vy: 0,
+          ownerId: starter.id,
+          lastTouchActorId: starter.id,
+          lastPasserActorId: null,
+          shotActive: false,
+          shotSide: null,
+          shotShooterId: null,
+          shotPasserId: null,
+          shotStyle: "normal",
+          shotPlaystyleLabel: "",
+          gkHoldActorId: null,
+          gkHoldTimer: 0,
+        },
+      };
+    }
+
+    function appendMatchFeedLine(text, colorCls = "text-[#dce4f2] border-[#2c3852]") {
+      const feed = document.getElementById("matchGoalsFeed");
+      if (!feed) return;
+      if (feed.querySelector("p")) feed.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = `rounded-xl bg-[#101624] border ${colorCls} px-3 py-1.5 font-semibold leading-snug`;
+      row.textContent = text;
+      feed.prepend(row);
+      while (feed.children.length > 28) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function getMatchMinuteLabel(eng) {
+      if (eng.phase === "h1") return `${Math.max(1, Math.min(45, Math.floor(eng.elapsed * 5))) }'`;
+      if (eng.phase === "h2") return `${Math.max(46, Math.min(90, Math.floor(eng.elapsed * 5))) }'`;
+      return "90'";
+    }
+
+    function triggerMatchGoal(eng, scoringSide, shooter, passer, playstyleLabel, shotStyle) {
+      if (eng.scorerPopup) return;
+      if (scoringSide === "home") eng.homeScore += 1;
+      else eng.awayScore += 1;
+
+      const minLbl = getMatchMinuteLabel(eng);
+      const teamName = scoringSide === "home" ? eng.homeTeam.team_name : eng.awayTeam.team_name;
+      const tagParts = [];
+      if (playstyleLabel) tagParts.push(playstyleLabel);
+      if (passer && passer.id !== shooter.id) {
+        tagParts.push(`Pass ${passer.name.split(/\s+/).pop()}`);
+      }
+      const tagStr = tagParts.length ? tagParts.join(" • ") : `${shotStyle.toUpperCase()} Finish`;
+
+      appendMatchFeedLine(
+        `⚽ ${minLbl} GOAL! ${shooter.name} (${shooter.pos}, ${shooter.ovr}) — ${tagStr} (${teamName})`,
+        scoringSide === "home"
+          ? "text-[#38c96c] border-[#38c96c]/60 font-extrabold"
+          : "text-[#40d6ff] border-[#40d6ff]/60 font-extrabold"
+      );
+
+      const scorerCard = makeCard(
+        0,
+        shooter.ovr,
+        teamName,
+        shooter.name,
+        "Match Scorer",
+        scoringSide.toUpperCase(),
+        shooter.pos,
+        shooter.tpl,
+        shooter.hair,
+        shooter.skin,
+        shooter.kit_c,
+        shooter.acc_c,
+        shooter.playstyles || [],
+        shooter.ovr >= 122,
+        false,
+        0
+      );
+
+      eng.scorerPopup = {
+        timer: 1.5,
+        side: scoringSide,
+        scorer: shooter.name,
+        pos: shooter.pos,
+        ovr: shooter.ovr,
+        tag: tagStr,
+        teamName,
+        scorerCard,
+      };
+
+      const modal = document.getElementById("goalScorerModal");
+      document.getElementById("goalModalMinute").textContent = `⚽ ${minLbl} GOAL! (${teamName})`;
+      document.getElementById("goalModalScorer").textContent = `${shooter.name} (${shooter.pos} • ${shooter.ovr} OVR)`;
+      document.getElementById("goalModalPlaystyle").textContent = `PlayStyle / Move: ${tagStr}`;
+      document.getElementById("goalModalCountdown").textContent = "Match Paused: 1.5s";
+      renderPlayerCardCanvas(document.getElementById("goalScorerCardCanvas"), scorerCard, { pxSize: 9 });
+      modal.classList.remove("hidden");
+    }
+
+    function executeCarrierAction(eng, carrier) {
+      const ball = eng.ball;
+      const isHome = carrier.side === "home";
+      const mates = (isHome ? eng.homeActors : eng.awayActors).filter((a) => a.id !== carrier.id && a.pos !== "GK");
+      const foes = isHome ? eng.awayActors : eng.homeActors;
+      const isLeftCenterBack = carrier.pos === "LCB";
+      const isRightCenterBack = carrier.pos === "RCB";
+      const isCenterBack = ["CB", "LCB", "RCB"].includes(carrier.pos);
+      const isDefender = ["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(carrier.pos);
+
+      // OVR scaling factor across [0..1] for 114..124+ OVR players
+      const ovrNorm = Math.max(0, Math.min(1.25, (Number(carrier.ovr || 114) - 114) / 10));
+
+      // Goal direction: home shoots up (y -> 0.04), away shoots down (y -> 0.96)
+      const goalY = isHome ? 0.04 : 0.96;
+      const distToGoal = Math.max(0.03, Math.abs(carrier.y - goalY));
+      const proximityFactor = Math.max(0, Math.min(1, 1 - distToGoal / 0.56));
+
+      const isStriker = ["ST", "CF"].includes(carrier.pos);
+      const isWinger = ["LW", "RW"].includes(carrier.pos);
+      const isCam = ["CAM", "LAM", "RAM"].includes(carrier.pos);
+      const isCm = ["CM", "LCM", "RCM"].includes(carrier.pos);
+      const isFrontAttacker = isStriker || isWinger;
+      const canShootRole = isStriker || isWinger || isCam || isCm;
+
+      // Count opponent outfield defenders between the carrier and the opponent goal
+      const blockingDefenders = foes.filter((f) => {
+        if (f.pos === "GK") return false;
+        const betweenY = isHome ? (f.y < carrier.y - 0.01 && f.y > goalY) : (f.y > carrier.y + 0.01 && f.y < goalY);
+        if (!betweenY) return false;
+        const laneX = carrier.x + (0.5 - carrier.x) * 0.35;
+        return Math.abs(f.x - laneX) < 0.16 || Math.hypot(f.x - carrier.x, f.y - carrier.y) < 0.18;
+      }).length;
+      const hasClearShootingChance = isFrontAttacker && blockingDefenders <= 2;
+
+      let roleBaseTendency = 0.04;
+      if (isStriker) roleBaseTendency = hasClearShootingChance ? 0.68 : 0.24;
+      else if (isWinger) roleBaseTendency = hasClearShootingChance ? 0.56 : 0.16;
+      else if (isCam) roleBaseTendency = blockingDefenders <= 1 ? 0.24 : 0.08;
+      else if (isCm) roleBaseTendency = blockingDefenders <= 1 && distToGoal < 0.34 ? 0.14 : 0.04;
+
+      const finesseLvl = psLevel(carrier, "Finesse Shots");
+      const powerLvl = psLevel(carrier, "Power Shot");
+      const finisherLvl = psLevel(carrier, "Clinical Finisher");
+      const hasShotPs = finesseLvl + powerLvl + finisherLvl > 0;
+
+      // Finesse Shots can launch from half-court (~0.54 pitch length) with a strong 40% goal conversion
+      const canLongFinesse = finesseLvl > 0 && canShootRole && distToGoal <= 0.54 && blockingDefenders <= 2;
+      const longFinesseShotChance = canLongFinesse ? (0.34 + finesseLvl * 0.08 + ovrNorm * 0.10) : 0;
+
+      // Closer distance to goal, clear lane (<= 2 blockers), and higher OVR boost shot tendency; build-up players pass upfield first
+      const baseShootChance = canShootRole
+        ? Math.min(
+            0.95,
+            roleBaseTendency * (0.45 + proximityFactor * 1.15) +
+              (hasClearShootingChance ? 0.22 : -0.18) +
+              proximityFactor * (isStriker ? 0.32 : 0.20) +
+              ovrNorm * 0.10 +
+              (hasShotPs ? 0.08 : 0)
+          )
+        : (isDefender ? 0.008 : 0.04);
+      const shootChance = Math.max(baseShootChance, longFinesseShotChance);
+
+      if (mates.length > 0 && (isLeftCenterBack || isRightCenterBack || Math.random() >= shootChance)) {
+        // Choose between incisive through ball, LCB/RCB outlet to LB/RB/LCM/RCM, or upfield pass toward front 3
+        const throughLvl = psLevel(carrier, "Incisive Through");
+        const tikiLvl = psLevel(carrier, "Tiki-Taka");
+
+        const lcbTargets = mates.filter((m) => ["LB", "LWB", "LCM", "CM"].includes(m.pos));
+        const rcbTargets = mates.filter((m) => ["RB", "RWB", "RCM", "CM"].includes(m.pos));
+        const cbOutletMates = mates.filter((m) =>
+          ["CM", "LCM", "RCM", "CDM", "LDM", "RDM", "LB", "RB", "LWB", "RWB", "LW", "RW", "ST", "CF"].includes(m.pos)
+        );
+        const frontThreeMates = mates.filter((m) => ["LW", "RW", "ST", "CF"].includes(m.pos));
+        const aheadMates = mates.filter((m) => (isHome ? m.y < carrier.y - 0.015 : m.y > carrier.y + 0.015));
+        const upfieldMates = mates.filter((m) => (isHome ? m.y < carrier.y - 0.04 : m.y > carrier.y + 0.04));
+        const wideMates = mates.filter((m) => Math.abs(m.x - 0.5) >= 0.24);
+        const longSwitchMates = mates.filter((m) => Math.hypot(m.x - carrier.x, m.y - carrier.y) >= (isDefender ? 0.26 : 0.25));
+        const wantThrough = !isCenterBack && throughLvl > 0 && aheadMates.length > 0 && Math.random() < 0.66 + throughLvl * 0.1;
+
+        let passPool = mates;
+        if (isLeftCenterBack && lcbTargets.length > 0) {
+          passPool = lcbTargets;
+        } else if (isRightCenterBack && rcbTargets.length > 0) {
+          passPool = rcbTargets;
+        } else if (isStriker && aheadMates.length > 0 && (blockingDefenders >= 1 || Math.random() < 0.58)) {
+          // Striker with someone in front can pass or through-pass directly to teammates ahead
+          passPool = aheadMates;
+        } else if (!isFrontAttacker && frontThreeMates.length > 0 && Math.random() < 0.68) {
+          // Pass up front toward LW / RW / ST / CF whenever a front attacker is available
+          passPool = frontThreeMates;
+        } else if (isCenterBack && cbOutletMates.length > 0 && Math.random() < 0.94) {
+          passPool = cbOutletMates;
+        } else if (wantThrough) {
+          passPool = aheadMates;
+        } else if (isDefender && longSwitchMates.length > 0 && Math.random() < 0.78) {
+          passPool = longSwitchMates;
+        } else if (isDefender && upfieldMates.length > 0 && Math.random() < 0.85) {
+          passPool = upfieldMates;
+        } else if (longSwitchMates.length > 0 && Math.random() < 0.55) {
+          passPool = longSwitchMates;
+        } else if (upfieldMates.length > 0 && Math.random() < 0.72) {
+          passPool = upfieldMates;
+        } else if (wideMates.length > 0 && Math.random() < 0.55) {
+          passPool = wideMates;
+        }
+
+        const targetMate = passPool[Math.floor(Math.random() * passPool.length)];
+        const isDirectStrikerPass = isStriker && aheadMates.some((m) => m.id === targetMate.id);
+        const isFrontThreePass = frontThreeMates.some((m) => m.id === targetMate.id);
+        const isThrough = wantThrough || isDirectStrikerPass || (isFrontThreePass && Math.random() < 0.55);
+
+        // Higher OVR reduces pass error and adds crisp ball velocity
+        const passErr = Math.max(0.008, (0.042 - ovrNorm * 0.022) * (tikiLvl > 0 ? 0.52 : 1.0));
+        const aimX = targetMate.x + (Math.random() * 2 - 1) * passErr;
+        const aimY = targetMate.y + (Math.random() * 2 - 1) * passErr;
+        const dx = aimX - carrier.x;
+        const dy = aimY - carrier.y;
+        const dist = Math.max(0.05, Math.hypot(dx, dy));
+        const passSpeed = (isThrough ? 1.16 : isDefender ? 1.08 : 0.98) + ovrNorm * 0.14 + tikiLvl * 0.06;
+
+        ball.ownerId = null;
+        ball.lastTouchActorId = carrier.id;
+        ball.lastPasserActorId = carrier.id;
+        ball.shotActive = false;
+        ball.shotForceGoal = false;
+        ball.vx = (dx / dist) * passSpeed;
+        ball.vy = (dy / dist) * passSpeed;
+        carrier.cooldownTimer = isCenterBack ? 0.24 : 0.20;
+        targetMate.throughBoostTimer = isThrough ? 1.15 : 0.65;
+
+        const psUsed = maybeTriggerActorPlaystyle(carrier, isThrough ? "through" : "pass", "#40d6ff", 1.2);
+        if (psUsed || isThrough || isDirectStrikerPass || isFrontThreePass) {
+          const actionIcon = isThrough ? "⚡ Through" : isDirectStrikerPass ? "🎯 Forward Pass" : "👟 Pass";
+          appendMatchFeedLine(
+            `${getMatchMinuteLabel(eng)} ${actionIcon} by ${carrier.name} (${carrier.pos} ${carrier.ovr}) → ${targetMate.name} (${targetMate.pos})${psUsed ? ` [${psUsed.name} L${psUsed.lvl}]` : ""}`,
+            isThrough ? "text-[#a8f0ff] border-[#40d6ff]/40" : "text-[#dce4f2] border-[#2c3852]"
+          );
+        }
+        return;
       }
 
-      const hp = profile(homeTeam.players, homeTeam.squad_ovr);
-      const ap = profile(awayTeam.players, awayTeam.squad_ovr);
-      const events = [];
-      const usedMins = new Set();
+      // Shot attempt toward opponent goal (with Finesse Shots capable of scoring 40% from ~half-pitch)
+      const aimX = 0.5 + (Math.random() * 2 - 1) * 0.12;
+      const aimY = isHome ? 0.025 : 0.975;
+      const dx = aimX - carrier.x;
+      const dy = aimY - carrier.y;
+      const dist = Math.max(0.05, Math.hypot(dx, dy));
+      const shotSpeed = 1.30 + ovrNorm * 0.16 + powerLvl * 0.10 + finisherLvl * 0.06;
 
-      for (let step = 0; step < 12; step++) {
-        let minute = Math.min(90, Math.max(2, Math.floor((step + 0.5) * 7.5) + (Math.floor(Math.random() * 5) - 2)));
-        while (usedMins.has(minute) && minute < 90) minute += 1;
-        usedMins.add(minute);
+      let shotStyle = "normal";
+      if (powerLvl > 0 && (finesseLvl === 0 || Math.random() < 0.55)) {
+        shotStyle = "power";
+      } else if (finesseLvl > 0) {
+        shotStyle = "finesse";
+      }
 
-        const lateGame = minute >= 70;
-        const ovrDiff = (hp.ovr - ap.ovr) * 0.035;
+      const passer = ball.lastPasserActorId ? eng.actors.find((a) => a.id === ball.lastPasserActorId && a.side === carrier.side) : null;
+      const shotPs = maybeTriggerActorPlaystyle(carrier, "shot", "#f5c642", 1.35);
 
-        const hMid = 1.0 + ovrDiff + hp.passing * 0.06 + (lateGame ? hp.stamina * 0.05 : 0);
-        const aMid = 1.0 - ovrDiff + ap.passing * 0.06 + (lateGame ? ap.stamina * 0.05 : 0);
-        const attSide = Math.random() < hMid / Math.max(0.1, hMid + aMid) ? "home" : "away";
+      // Finesse Shots from up to half-pitch (~0.54) convert at a 40% goal rate; high OVR increases miracle & clinical odds
+      const isLongFinesseAttempt = shotStyle === "finesse" && distToGoal <= 0.54;
+      const miracleChance = Math.min(0.45, 0.04 + ovrNorm * 0.14 + (shotPs ? 0.05 : 0));
+      const miracleTriggered = Math.random() < miracleChance;
+      const forceGoal = isLongFinesseAttempt ? (Math.random() < 0.40) : (miracleTriggered && Math.random() < 0.65);
 
-        const atkPlayers = attSide === "home" ? homeTeam.players : awayTeam.players;
-        const atkProf = attSide === "home" ? hp : ap;
-        const defProf = attSide === "home" ? ap : hp;
+      if (miracleTriggered) {
+        setActorBadge(carrier, shotPs ? `✦ MIRACLE ${shotPs.name.toUpperCase()}` : "✦ MIRACLE SHOT", "#f5c642", 1.35);
+      }
 
-        const passers = atkPlayers.filter((p) => p.pos !== "GK");
-        const passPool = passers.length ? passers : atkPlayers;
-        const passWeights = passPool.map((p) =>
-          Math.max(1.0, (p.ovr - 110) * 1.2 + 1.8 * (psLevel(p, "Tiki-Taka") + psLevel(p, "Incisive Through")))
+      ball.ownerId = null;
+      ball.lastTouchActorId = carrier.id;
+      ball.lastPasserActorId = passer ? passer.id : null;
+      ball.shotActive = true;
+      ball.shotSide = carrier.side;
+      ball.shotShooterId = carrier.id;
+      ball.shotPasserId = passer ? passer.id : null;
+      ball.shotStyle = shotStyle;
+      ball.shotPlaystyleLabel = shotPs ? `${shotPs.label}${miracleTriggered ? " • MIRACLE" : ""}` : (miracleTriggered ? "✦ MIRACLE FINISH" : "");
+      ball.shotForceGoal = forceGoal;
+      ball.vx = (dx / dist) * shotSpeed;
+      ball.vy = (dy / dist) * shotSpeed;
+      carrier.cooldownTimer = 0.24;
+
+      appendMatchFeedLine(
+        `${getMatchMinuteLabel(eng)} ${miracleTriggered ? "✨" : "🎯"} ${shotStyle.toUpperCase()} shot by ${carrier.name} (${carrier.pos} ${carrier.ovr})${isLongFinesseAttempt ? " [Half-Court Finesse 40%]" : ""}${shotPs ? ` [${shotPs.name} L${shotPs.lvl}]` : ""}`,
+        "text-[#ffe38a] border-[#f5c642]/40"
+      );
+    }
+
+    function stepLiveMatchEngine(eng, dt) {
+      if (!eng) return;
+
+      // Handle 1.5s goal scorer pop-out pause
+      if (eng.scorerPopup) {
+        eng.scorerPopup.timer -= dt;
+        const rem = Math.max(0, eng.scorerPopup.timer);
+        const cdEl = document.getElementById("goalModalCountdown");
+        if (cdEl) cdEl.textContent = `Match Paused: ${rem.toFixed(1)}s`;
+        if (rem <= 0) {
+          eng.scorerPopup = null;
+          document.getElementById("goalScorerModal").classList.add("hidden");
+          const restartOwner = eng.homeActors[7] || eng.homeActors[0];
+          eng.ball.ownerId = restartOwner.id;
+          eng.ball.lastTouchActorId = restartOwner.id;
+          eng.ball.lastPasserActorId = null;
+          eng.ball.shotActive = false;
+          eng.ball.shotForceGoal = false;
+          eng.ball.gkHoldActorId = null;
+          eng.ball.x = restartOwner.x;
+          eng.ball.y = restartOwner.y;
+          eng.ball.vx = 0;
+          eng.ball.vy = 0;
+        }
+        return;
+      }
+
+      if (eng.phase === "ft") return;
+
+      if (eng.phase === "ht") {
+        eng.htElapsed += dt;
+        for (const act of eng.actors) {
+          act.badgeText = "💤 ZZZ";
+          act.badgeColor = "#a8c7fa";
+          act.badgeTimer = 0.3;
+        }
+        if (eng.htElapsed >= 3.0) {
+          eng.phase = "h2";
+          for (const act of eng.actors) {
+            act.badgeText = "";
+            act.badgeTimer = 0;
+          }
+          appendMatchFeedLine("🔔 46' SECOND HALF KICKOFF — players awake!", "text-[#38c96c] border-[#38c96c]/40");
+        }
+        return;
+      }
+
+      eng.elapsed += dt;
+      if (eng.phase === "h1" && eng.elapsed >= 9.0) {
+        eng.phase = "ht";
+        eng.htElapsed = 0;
+        appendMatchFeedLine("💤 45' HALF TIME — all 22 players take a quick nap (3.0s)!", "text-[#a8c7fa] border-[#40d6ff]/40");
+        return;
+      }
+
+      if (eng.phase === "h2" && eng.elapsed >= 18.0) {
+        eng.phase = "ft";
+        let delta = 0;
+        let outcome = "DRAW";
+        if (eng.homeScore > eng.awayScore) {
+          delta = 3;
+          outcome = "WIN";
+        } else if (eng.homeScore === eng.awayScore) {
+          delta = 1;
+          outcome = "DRAW";
+        } else {
+          delta = -2;
+          outcome = "LOSS";
+        }
+
+        if (!eng.rankDeltaApplied) {
+          eng.rankDeltaApplied = true;
+          eng.lastRankDelta = delta;
+          if (eng.modeKind === "h2h") {
+            state.h2h_rp = Math.max(0, state.h2h_rp + delta);
+          } else {
+            state.vs_ai_rp = Math.max(0, state.vs_ai_rp + delta);
+          }
+          persistLocalStorage();
+          renderRankedTab();
+          renderHud();
+        }
+
+        const signStr = delta > 0 ? `+${delta}` : String(delta);
+        appendMatchFeedLine(
+          `🏁 FULL TIME ${eng.homeScore}-${eng.awayScore} (${outcome} • ${signStr} Div Pts)`,
+          delta > 0 ? "text-[#38c96c] border-[#38c96c]" : delta === 0 ? "text-[#f5c642] border-[#f5c642]" : "text-[#ff758a] border-[#e14c4c]"
         );
-        const passer = weightedChoice(passPool, passWeights);
+        state.room_status_msg = `Full Time ${eng.homeScore}-${eng.awayScore} (${outcome}: ${signStr} pts). Click Start a Match to play again.`;
+        return;
+      }
 
-        const attPositions = new Set(["ST", "CF", "LW", "RW", "CAM", "LAM", "RAM", "LM", "RM", "CM", "LCM", "RCM"]);
-        const shooters = atkPlayers.filter((p) => attPositions.has(p.pos));
-        const shootPool = shooters.length ? shooters : atkPlayers;
-        const shootWeights = shootPool.map((p) => {
-          let w = Math.max(1.0, (p.ovr - 110) * 1.45);
-          if (p.pos === "ST" || p.pos === "CF") w *= 2.2;
-          else if (["LW", "RW", "CAM", "LAM", "RAM", "LM", "RM"].includes(p.pos)) w *= 1.7;
-          w *= 1.0 + 0.16 * (
-            psLevel(p, "Trickster") + psLevel(p, "Rapid") +
-            psLevel(p, "Power Shot") + psLevel(p, "Finesse Shots") + psLevel(p, "Clinical Finisher")
-          );
-          return w;
-        });
-        // Last-touch attribution: final toucher who receives/finishes the move scores
-        const shooter = weightedChoice(shootPool, shootWeights);
+      const ball = eng.ball;
+      const owner = ball.ownerId ? eng.actors.find((a) => a.id === ball.ownerId) : null;
 
-        const passTag = pickBestPlaystyleTag(passer, "pass");
-        const passBonus = 0.08 * (psLevel(passer, "Tiki-Taka") + psLevel(passer, "Incisive Through")) + 0.02 * atkProf.passing;
-        const trickBonus = 0.09 * psLevel(shooter, "Trickster") + 0.03 * atkProf.trickster;
-        const rapidBonus = 0.07 * psLevel(shooter, "Rapid") + 0.025 * atkProf.rapid;
-        const antiPenalty = 0.05 * defProf.defense + (lateGame ? 0.04 * defProf.stamina : 0);
-        const ovrEdge = (atkProf.ovr - defProf.ovr) * 0.025;
-
-        const buildProb = Math.max(0.18, Math.min(0.86, 0.48 + ovrEdge + passBonus + trickBonus + rapidBonus - antiPenalty));
-        if (Math.random() >= buildProb) continue;
-
-        const finesseLvl = psLevel(shooter, "Finesse Shots");
-        const powerLvl = psLevel(shooter, "Power Shot");
-        const finBonus = 0.08 * (powerLvl + finesseLvl + psLevel(shooter, "Clinical Finisher")) + 0.02 * atkProf.finishing;
-        const gkSaveBonus = 0.045 * defProf.gkPs;
-        const goalProb = Math.max(0.16, Math.min(0.78, 0.38 + ovrEdge * 0.7 + finBonus - gkSaveBonus));
-
-        if (Math.random() < goalProb) {
-          const shotTag = pickBestPlaystyleTag(shooter, "shot");
-          let shotStyle = "normal";
-          let targetX = 0.41 + Math.random() * 0.18;
-          if (finesseLvl > 0) {
-            shotStyle = "finesse";
-            targetX = Math.random() < 0.5 ? 0.62 : 0.38;
-          } else if (powerLvl > 0) {
-            shotStyle = "power";
-            targetX = 0.43 + Math.random() * 0.14;
+      // Update actor timers, ~1.0s committed runs, and movement
+      for (const act of eng.actors) {
+        if (act.cooldownTimer > 0) act.cooldownTimer = Math.max(0, act.cooldownTimer - dt);
+        if (act.throughBoostTimer > 0) act.throughBoostTimer = Math.max(0, act.throughBoostTimer - dt);
+        if (act.runCommitTimer > 0) act.runCommitTimer = Math.max(0, act.runCommitTimer - dt);
+        if (act.badgeTimer > 0) {
+          act.badgeTimer -= dt;
+          if (act.badgeTimer <= 0) {
+            act.badgeText = "";
+            act.badgeTimer = 0;
           }
+        }
 
-          const tags = [];
-          if (shotTag.label) tags.push(shotTag.label);
-          if (passer.name !== shooter.name) {
-            const passerLast = passer.name.split(/\s+/).pop();
-            tags.push(`Pass ${passerLast}${passTag.label ? ` (${passTag.label})` : ""}`);
+        const isHome = act.side === "home";
+        const foes = isHome ? eng.awayActors : eng.homeActors;
+        const distToBall = Math.hypot(ball.x - act.x, ball.y - act.y);
+        const ovrNorm = Math.max(0, Math.min(1.25, (Number(act.ovr || 114) - 114) / 10));
+
+        let targetX = act.homeX;
+        let targetY = act.homeY;
+
+        if (owner && owner.id === act.id) {
+          if (act.pos === "LCB" || act.pos === "RCB") {
+            targetX = act.x;
+            targetY = act.y;
+            act.decisionTimer -= dt;
+            if (act.decisionTimer <= 0) {
+              executeCarrierAction(eng, act);
+              act.decisionTimer = 0.25;
+            }
+          } else {
+            const goalY = isHome ? 0.06 : 0.94;
+            const isWinger = ["LW", "RW", "LM", "RM"].includes(act.pos);
+            const isStrikerCarrier = ["ST", "CF"].includes(act.pos);
+            const flankOffset = act.pos.includes("L") || act.pos === "LW" || act.pos === "LM" ? -0.24 : (act.pos.includes("R") || act.pos === "RW" || act.pos === "RM" ? 0.24 : 0);
+
+            // Count blocking defenders ahead of carrier; if < 2 blockers, striker repositions into an open shooting lane
+            const aheadBlockers = foes.filter((f) => {
+              if (f.pos === "GK") return false;
+              const inFront = isHome ? (f.y < act.y && f.y > goalY) : (f.y > act.y && f.y < goalY);
+              return inFront && Math.abs(f.x - act.x) < 0.14;
+            }).length;
+
+            if (isStrikerCarrier && aheadBlockers < 2) {
+              const openLaneX = act.x < 0.44 ? Math.min(0.68, act.x + 0.16) : (act.x > 0.56 ? Math.max(0.32, act.x - 0.16) : (Math.random() < 0.5 ? 0.36 : 0.64));
+              targetX = Math.max(0.24, Math.min(0.76, openLaneX));
+              targetY = Math.max(0.09, Math.min(0.91, act.y + (goalY - act.y) * 0.42));
+            } else {
+              targetX = Math.max(0.06, Math.min(0.94, act.x + (isWinger ? flankOffset * 0.45 : (0.5 - act.x) * 0.18)));
+              targetY = Math.max(0.10, Math.min(0.90, act.y + (goalY - act.y) * (0.34 + ovrNorm * 0.10)));
+            }
+
+            // Enforce 0.5s max ball-hold unless actively running forward toward opponent goal
+            const movingForwardTowardGoal = isHome ? (targetY < act.y - 0.006) : (targetY > act.y + 0.006);
+            if (movingForwardTowardGoal) {
+              act.ballHoldTimer = Math.max(0, act.ballHoldTimer - dt * 0.5);
+            } else {
+              act.ballHoldTimer += dt;
+            }
+
+            act.decisionTimer -= dt;
+            if (act.ballHoldTimer >= 0.5 || act.decisionTimer <= 0) {
+              executeCarrierAction(eng, act);
+              act.ballHoldTimer = 0;
+              act.decisionTimer = Math.max(0.16, 0.22 - ovrNorm * 0.04) + Math.random() * 0.10;
+            }
           }
-          if (atkProf.ovr > defProf.ovr) tags.push("OVR Edge");
+        } else {
+          act.ballHoldTimer = 0;
+          const teamHasBall = owner && owner.side === act.side;
+          const isWinger = ["LW", "RW", "LM", "RM"].includes(act.pos);
+          const isStriker = ["ST", "CF"].includes(act.pos);
+          const isCam = ["CAM", "LAM", "RAM"].includes(act.pos);
+          const isMid = ["CM", "CDM", "LDM", "RDM", "LCM", "RCM"].includes(act.pos);
 
-          const scorerCard = makeCard(
-            0,
-            shooter.ovr,
-            attSide === "home" ? homeTeam.team_name : awayTeam.team_name,
-            shooter.name,
-            "Match Scorer",
-            attSide.toUpperCase(),
-            shooter.pos,
-            shooter.tpl || "forward",
-            shooter.hair || [45, 34, 26],
-            shooter.skin || [228, 186, 154],
-            shooter.kit_c || [108, 171, 221],
-            shooter.acc_c || [255, 255, 255],
-            shooter.playstyles || [],
-            shooter.ovr >= 122,
-            false,
-            0
-          );
+          if (act.runCommitTimer > 0) {
+            // Hold committed ~1.0s positional run without jittering back and forth
+            targetX = act.committedTargetX;
+            targetY = act.committedTargetY;
+          } else if (teamHasBall) {
+            // Higher OVR finds sharper open pockets and forward lanes
+            const isLeftSide = act.pos.includes("L") || act.pos === "LW" || act.pos === "LM";
+            const isRightSide = act.pos.includes("R") || act.pos === "RW" || act.pos === "RM";
+            const pocketShift = (0.04 + ovrNorm * 0.05) * (Math.random() < 0.5 ? -1 : 1);
 
-          events.push({
-            minute,
-            side: attSide,
-            passer: passer.name,
-            scorer: shooter.name,
-            pos: shooter.pos,
-            ovr: shooter.ovr,
-            playstyle_used: shotTag.label || (shotStyle === "finesse" ? "Finesse Finish" : "Clinical Finish"),
-            shot_style: shotStyle,
-            tag: tags.length ? tags.join(" • ") : "AI Sim",
-            shot_target_x: targetX,
-            scorer_card: scorerCard,
-          });
+            if (isWinger) {
+              targetX = isLeftSide ? 0.12 + Math.random() * 0.14 : 0.74 + Math.random() * 0.14;
+              targetY = isHome ? 0.10 + Math.random() * 0.13 : 0.77 + Math.random() * 0.13;
+            } else if (isStriker) {
+              targetX = Math.max(0.26, Math.min(0.74, 0.44 + Math.random() * 0.12 + pocketShift));
+              targetY = isHome ? 0.08 + Math.random() * 0.10 : 0.82 + Math.random() * 0.10;
+            } else if (isCam) {
+              // CAM stays mostly in opponent half / attacking pocket
+              targetX = Math.max(0.18, Math.min(0.82, 0.30 + Math.random() * 0.40 + pocketShift));
+              targetY = isHome ? 0.22 + Math.random() * 0.16 : 0.62 + Math.random() * 0.16;
+            } else if (isMid) {
+              const midX = isLeftSide ? 0.10 + Math.random() * 0.20 : isRightSide ? 0.70 + Math.random() * 0.20 : 0.28 + Math.random() * 0.44 + pocketShift;
+              targetX = midX;
+              targetY = isHome ? Math.max(0.16, act.homeY - 0.24 - ovrNorm * 0.04) : Math.min(0.84, act.homeY + 0.24 + ovrNorm * 0.04);
+            } else {
+              const isFullback = act.pos.includes("LB") || act.pos.includes("RB") || act.pos.includes("WB");
+              const defX = isLeftSide ? 0.08 + Math.random() * 0.16 : isRightSide ? 0.76 + Math.random() * 0.16 : 0.20 + Math.random() * 0.60;
+              targetX = defX;
+              targetY = isFullback
+                ? (isHome ? Math.max(0.24, act.homeY - 0.20) : Math.min(0.76, act.homeY + 0.20))
+                : (isHome ? 0.22 + Math.random() * 0.20 : 0.58 + Math.random() * 0.20);
+            }
+
+            act.committedTargetX = Math.max(0.06, Math.min(0.94, targetX));
+            act.committedTargetY = Math.max(0.08, Math.min(0.92, targetY));
+            act.runCommitTimer = 0.95 + Math.random() * 0.25;
+
+            if ((isWinger || isStriker || isCam) && Math.random() < 0.55 + ovrNorm * 0.15) {
+              const runPs = maybeTriggerActorPlaystyle(act, "through", "#38c96c", 1.25);
+              if (runPs && Math.random() < 0.30) {
+                appendMatchFeedLine(
+                  `${getMatchMinuteLabel(eng)} 🏃 ${act.name} (${act.pos} ${act.ovr}) pushes into position [${runPs.name} L${runPs.lvl}]`,
+                  "text-[#9ef0bc] border-[#38c96c]/30"
+                );
+              }
+            }
+          } else {
+            // Defending side: wide horizontal shape across both Home & AI teams + CAM in opponent half
+            const sortedPressers = foes
+              .filter((f) => f.pos !== "GK")
+              .sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y));
+            const isLooseBall = !owner && !ball.gkHoldActorId;
+            const presserCount = isLooseBall ? 4 : 2;
+            const isAssignedPresser = sortedPressers.slice(0, presserCount).some((p) => p.id === act.id);
+
+            if (isAssignedPresser && (isLooseBall || distToBall < 0.42 + ovrNorm * 0.08)) {
+              targetX = ball.x;
+              targetY = ball.y;
+              if (isLooseBall && distToBall < 0.20 && Math.random() < dt * (3.0 + ovrNorm * 1.2)) {
+                maybeTriggerActorPlaystyle(act, "trap", "#f5c642", 1.15);
+              }
+            } else if (["CAM", "LAM", "RAM"].includes(act.pos)) {
+              act.committedTargetX = Math.max(0.14, Math.min(0.86, 0.5 + (ball.x - 0.5) * 0.55 + (Math.random() - 0.5) * 0.22));
+              act.committedTargetY = isHome ? 0.32 + Math.random() * 0.14 : 0.54 + Math.random() * 0.14;
+              act.runCommitTimer = 0.90 + Math.random() * 0.25;
+              targetX = act.committedTargetX;
+              targetY = act.committedTargetY;
+            } else {
+              const zoneY = isHome ? -0.04 : 0.04;
+              const wideSpread = act.homeX < 0.35 ? -0.10 : act.homeX > 0.65 ? 0.10 : 0;
+              const driftX = (Math.random() - 0.5) * 0.16 + wideSpread;
+              act.committedTargetX = Math.max(0.06, Math.min(0.94, act.homeX + (ball.x - act.homeX) * 0.26 + driftX));
+              act.committedTargetY = Math.max(0.10, Math.min(0.90, act.homeY + zoneY + (ball.y - 0.5) * 0.12));
+              act.runCommitTimer = 0.90 + Math.random() * 0.25;
+              targetX = act.committedTargetX;
+              targetY = act.committedTargetY;
+            }
+          }
+        }
+
+        const rapidLvl = psLevel(act, "Rapid");
+        const relLvl = psLevel(act, "Relentless");
+        const chasingLoose = !owner && !ball.gkHoldActorId && Math.hypot(ball.x - act.x, ball.y - act.y) < 0.30;
+        // Higher OVR runs noticeably faster with crisp scaling
+        let speed = 0.20 + ovrNorm * 0.11 + rapidLvl * 0.025 + relLvl * 0.016;
+        if (chasingLoose) speed *= 1.14;
+        if (act.throughBoostTimer > 0) speed *= 1.26;
+        if (act.badgeText && act.badgeText.includes("MIRACLE")) speed *= 1.15;
+
+        const dx = targetX - act.x;
+        const dy = targetY - act.y;
+        const distToTarget = Math.hypot(dx, dy);
+        if (distToTarget > 0.004) {
+          const stepDist = Math.min(distToTarget, speed * dt);
+          act.x += (dx / distToTarget) * stepDist;
+          act.y += (dy / distToTarget) * stepDist;
         }
       }
 
-      events.sort((a, b) => a.minute - b.minute);
-      return events;
+      // Goalkeeper 0.5s ball-holding before distributing short to CB or direct to striker
+      if (ball.gkHoldActorId) {
+        const gk = eng.actors.find((a) => a.id === ball.gkHoldActorId);
+        if (!gk) {
+          ball.gkHoldActorId = null;
+          ball.gkHoldTimer = 0;
+        } else {
+          ball.x = gk.x + (gk.side === "home" ? 0.01 : -0.01);
+          ball.y = gk.y + (gk.side === "home" ? -0.015 : 0.015);
+          ball.vx = 0;
+          ball.vy = 0;
+          ball.gkHoldTimer -= dt;
+          if (ball.gkHoldTimer <= 0) {
+            ball.gkHoldActorId = null;
+            ball.gkHoldTimer = 0;
+            const teamMates = (gk.side === "home" ? eng.homeActors : eng.awayActors).filter((a) => a.pos !== "GK");
+            const cbMates = teamMates.filter((a) => ["CB", "LCB", "RCB"].includes(a.pos));
+            const stMates = teamMates.filter((a) => ["ST", "CF"].includes(a.pos));
+            const useDirectToStriker = stMates.length > 0 && (cbMates.length === 0 || Math.random() < 0.5);
+
+            let outlet = null;
+            let distModeLabel = "short pass";
+            if (useDirectToStriker) {
+              outlet = stMates[Math.floor(Math.random() * stMates.length)];
+              distModeLabel = "direct pass to striker";
+            } else if (cbMates.length > 0) {
+              outlet = cbMates[Math.floor(Math.random() * cbMates.length)];
+              distModeLabel = "short pass to CB";
+            } else if (teamMates.length > 0) {
+              outlet = teamMates[Math.floor(Math.random() * teamMates.length)];
+              distModeLabel = "outlet pass";
+            }
+
+            if (outlet) {
+              const dx = outlet.x - ball.x;
+              const dy = outlet.y - ball.y;
+              const d = Math.max(0.05, Math.hypot(dx, dy));
+              const spd = useDirectToStriker ? 1.24 : 0.92;
+              ball.vx = (dx / d) * spd;
+              ball.vy = (dy / d) * spd;
+              ball.lastTouchActorId = gk.id;
+              ball.lastPasserActorId = gk.id;
+              ball.shotActive = false;
+              outlet.throughBoostTimer = useDirectToStriker ? 0.95 : 0.45;
+              const gkPs = maybeTriggerActorPlaystyle(gk, "pass", "#40d6ff", 1.15);
+              appendMatchFeedLine(
+                `${getMatchMinuteLabel(eng)} 🧤 ${gk.name} (${gk.ovr}) → ${distModeLabel} to ${outlet.name} (${outlet.pos})${gkPs ? ` [${gkPs.name} L${gkPs.lvl}]` : ""}`,
+                "text-[#9fdfff] border-[#40d6ff]/40"
+              );
+            }
+          }
+        }
+        return;
+      }
+
+      // Owned ball rides cleanly at carrier's feet
+      if (owner) {
+        const dirY = owner.side === "home" ? -1 : 1;
+        ball.x = owner.x + (owner.side === "home" ? 0.012 : -0.012);
+        ball.y = owner.y + dirY * 0.018;
+        ball.vx = 0;
+        ball.vy = 0;
+
+        // Check if closely trapped by defender(s) with Trickster vs Anticipate duel rules
+        const pressers = eng.actors.filter(
+          (f) => f.side !== owner.side && f.pos !== "GK" && f.cooldownTimer <= 0 && Math.hypot(f.x - owner.x, f.y - owner.y) < 0.055
+        );
+        if (pressers.length > 0 && owner.cooldownTimer <= 0 && Math.random() < dt * 4.2) {
+          const primaryDef = pressers[0];
+          const trickLvl = psLevel(owner, "Trickster");
+          const antLvl = psLevel(primaryDef, "Anticipate");
+
+          // Trickster dribbles past defenders while retaining the ball unless Anticipate counters 60% of the time
+          if (trickLvl > 0) {
+            const anticipateCounters = antLvl > 0 && Math.random() < 0.60;
+            if (!anticipateCounters) {
+              const goalDirY = owner.side === "home" ? -1 : 1;
+              const sideStepX = (Math.random() < 0.5 ? -1 : 1) * 0.065;
+              owner.x = Math.max(0.07, Math.min(0.93, owner.x + sideStepX));
+              owner.y = Math.max(0.08, Math.min(0.92, owner.y + goalDirY * 0.055));
+              owner.throughBoostTimer = 0.65;
+              owner.cooldownTimer = 0.30;
+              primaryDef.cooldownTimer = 0.55;
+              setActorBadge(owner, `✦ TRICKSTER L${trickLvl} DRIBBLE`, "#f5c642", 1.2);
+              appendMatchFeedLine(
+                `${getMatchMinuteLabel(eng)} 🪄 ${owner.name} (${owner.pos}) dribbles past ${primaryDef.name} with [Trickster L${trickLvl}]!`,
+                "text-[#ffe38a] border-[#f5c642]/40"
+              );
+              return;
+            } else {
+              ball.ownerId = primaryDef.id;
+              ball.lastTouchActorId = primaryDef.id;
+              ball.lastPasserActorId = null;
+              ball.shotActive = false;
+              owner.cooldownTimer = 0.65;
+              primaryDef.cooldownTimer = 0.25;
+              setActorBadge(primaryDef, `✦ ANTICIPATE L${antLvl} COUNTER`, "#ff758a", 1.2);
+              appendMatchFeedLine(
+                `${getMatchMinuteLabel(eng)} 🛡️ ${primaryDef.name} reads & counters ${owner.name}'s Trickster with [Anticipate L${antLvl}] (60% counter)!`,
+                "text-[#ff9aa6] border-[#e14c4c]/40"
+              );
+              return;
+            }
+          }
+
+          const defOvrBoost = Math.max(0, (primaryDef.ovr - 114) * 0.85);
+          const ownOvrBoost = Math.max(0, (owner.ovr - 114) * 0.90);
+          const defMiracle = Math.random() < Math.max(0.02, (primaryDef.ovr - 114) * 0.018) ? 7.5 : 0;
+          const ownMiracle = Math.random() < Math.max(0.02, (owner.ovr - 114) * 0.020) ? 8.0 : 0;
+
+          const defPhys = antLvl * 2.5 + psLevel(primaryDef, "Relentless") * 1.7 + (pressers.length - 1) * 2.2;
+          const carrierEsc = psLevel(owner, "Rapid") * 1.8 + psLevel(owner, "Tiki-Taka") * 1.2;
+          const carrierScore = owner.ovr + ownOvrBoost + carrierEsc + ownMiracle + (Math.random() * 6 - 3);
+          const defScore = primaryDef.ovr + defOvrBoost + defPhys + defMiracle + (Math.random() * 6 - 3);
+
+          if (defScore > carrierScore) {
+            ball.ownerId = primaryDef.id;
+            ball.lastTouchActorId = primaryDef.id;
+            ball.lastPasserActorId = null;
+            ball.shotActive = false;
+            owner.cooldownTimer = 0.65;
+            primaryDef.cooldownTimer = 0.25;
+            const trapPs = pickPlaystyleForMove(primaryDef, "trap");
+            if (trapPs || defMiracle > 0) {
+              setActorBadge(primaryDef, defMiracle > 0 ? "✦ MIRACLE TACKLE" : trapPs.label, "#ff758a", 1.2);
+            }
+            appendMatchFeedLine(
+              `${getMatchMinuteLabel(eng)} 🛡️ ${defMiracle > 0 ? "✨ MIRACLE " : ""}Trap won by ${primaryDef.name} (${primaryDef.ovr}) over ${owner.name} (${owner.ovr})${trapPs ? ` [${trapPs.name} L${trapPs.lvl}]` : ""}!`,
+              "text-[#ff9aa6] border-[#e14c4c]/40"
+            );
+          } else {
+            const escPs = pickPlaystyleForMove(owner, "trap");
+            if (escPs || ownMiracle > 0) {
+              setActorBadge(owner, ownMiracle > 0 ? "✦ MIRACLE ESCAPE" : escPs.label, "#38c96c", 1.2);
+            }
+            owner.cooldownTimer = 0.14;
+            primaryDef.cooldownTimer = 0.40;
+            executeCarrierAction(eng, owner);
+          }
+        }
+        return;
+      }
+
+      // Free / passing / shot ball motion (keeps momentum alive so the ball never stops dead)
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.vx *= Math.pow(0.95, dt);
+      ball.vy *= Math.pow(0.95, dt);
+
+      const curSpeed = Math.hypot(ball.vx, ball.vy);
+      if (curSpeed < 0.34) {
+        let closestActor = eng.actors[0];
+        let bestDist = Infinity;
+        for (const a of eng.actors) {
+          if (a.pos === "GK" && Math.abs(a.y - ball.y) > 0.25) continue;
+          const distA = Math.hypot(a.x - ball.x, a.y - ball.y);
+          if (distA < bestDist) {
+            bestDist = distA;
+            closestActor = a;
+          }
+        }
+        const dirX = closestActor ? (closestActor.x - ball.x) : (Math.random() - 0.5);
+        const dirY = closestActor ? (closestActor.y - ball.y) : (Math.random() - 0.5);
+        const norm = Math.max(0.01, Math.hypot(dirX, dirY));
+        const minSpeed = 0.36;
+        ball.vx = (dirX / norm) * minSpeed;
+        ball.vy = (dirY / norm) * minSpeed;
+      }
+
+      // Touchline bounds with crisp bounce
+      if (ball.x < 0.06) {
+        ball.x = 0.06;
+        ball.vx = Math.abs(ball.vx) * 0.85;
+      } else if (ball.x > 0.94) {
+        ball.x = 0.94;
+        ball.vx = -Math.abs(ball.vx) * 0.85;
+      }
+
+      // Goal line check (Top = Home attacking, Bottom = Away attacking) with wider goal mouth & half-court finesse conversion
+      const inGoalMouthX = ball.x >= 0.34 && ball.x <= 0.66;
+      if (ball.y <= 0.045) {
+        if (ball.shotActive && ball.shotSide === "home" && (inGoalMouthX || ball.shotForceGoal)) {
+          const shooter = eng.actors.find((a) => a.id === ball.shotShooterId) || eng.actors.find((a) => a.id === ball.lastTouchActorId) || eng.homeActors[9];
+          const passer = ball.shotPasserId ? eng.actors.find((a) => a.id === ball.shotPasserId) : null;
+          ball.shotActive = false;
+          ball.shotForceGoal = false;
+          ball.x = Math.max(0.36, Math.min(0.64, ball.x));
+          ball.y = 0.03;
+          triggerMatchGoal(eng, "home", shooter, passer, ball.shotPlaystyleLabel, ball.shotStyle);
+          return;
+        }
+        const awayGk = eng.awayActors.find((a) => a.pos === "GK");
+        ball.y = 0.08;
+        ball.shotActive = false;
+        ball.shotForceGoal = false;
+        if (awayGk) {
+          ball.gkHoldActorId = awayGk.id;
+          ball.gkHoldTimer = 0.5;
+          const gkPs = pickPlaystyleForMove(awayGk, "save");
+          if (gkPs) setActorBadge(awayGk, gkPs.label, "#40d6ff", 1.1);
+        }
+        return;
+      }
+
+      if (ball.y >= 0.955) {
+        if (ball.shotActive && ball.shotSide === "away" && (inGoalMouthX || ball.shotForceGoal)) {
+          const shooter = eng.actors.find((a) => a.id === ball.shotShooterId) || eng.actors.find((a) => a.id === ball.lastTouchActorId) || eng.awayActors[9];
+          const passer = ball.shotPasserId ? eng.actors.find((a) => a.id === ball.shotPasserId) : null;
+          ball.shotActive = false;
+          ball.shotForceGoal = false;
+          ball.x = Math.max(0.36, Math.min(0.64, ball.x));
+          ball.y = 0.97;
+          triggerMatchGoal(eng, "away", shooter, passer, ball.shotPlaystyleLabel, ball.shotStyle);
+          return;
+        }
+        const homeGk = eng.homeActors.find((a) => a.pos === "GK");
+        ball.y = 0.92;
+        ball.shotActive = false;
+        ball.shotForceGoal = false;
+        if (homeGk) {
+          ball.gkHoldActorId = homeGk.id;
+          ball.gkHoldTimer = 0.5;
+          const gkPs = pickPlaystyleForMove(homeGk, "save");
+          if (gkPs) setActorBadge(homeGk, gkPs.label, "#40d6ff", 1.1);
+        }
+        return;
+      }
+
+      // Check player reception / interception / GK 0.5s hold (GK only collects opponent shots or opponent balls)
+      const passerActor = ball.lastPasserActorId ? eng.actors.find((a) => a.id === ball.lastPasserActorId) : null;
+      const lastTouchActor = ball.lastTouchActorId ? eng.actors.find((a) => a.id === ball.lastTouchActorId) : null;
+      for (const act of eng.actors) {
+        if (act.cooldownTimer > 0) continue;
+        if (passerActor && passerActor.id === act.id && Math.hypot(ball.x - act.x, ball.y - act.y) < 0.032 && (Math.abs(ball.vx) + Math.abs(ball.vy)) > 0.35) {
+          continue;
+        }
+        const isOpponentBall =
+          (ball.shotActive && ball.shotSide && ball.shotSide !== act.side) ||
+          (lastTouchActor && lastTouchActor.side !== act.side) ||
+          (passerActor && passerActor.side !== act.side);
+        if (act.pos === "GK" && !isOpponentBall) {
+          continue;
+        }
+        const pickupRadius = act.pos === "GK" ? 0.062 : 0.056;
+        if (Math.hypot(ball.x - act.x, ball.y - act.y) <= pickupRadius) {
+          const isIntercept = passerActor && passerActor.side !== act.side;
+          if (act.pos === "GK") {
+            ball.gkHoldActorId = act.id;
+            ball.gkHoldTimer = 0.5;
+            ball.shotActive = false;
+            ball.lastTouchActorId = act.id;
+            const gkPs = pickPlaystyleForMove(act, "save");
+            if (gkPs) setActorBadge(act, gkPs.label, "#40d6ff", 1.15);
+            appendMatchFeedLine(
+              `${getMatchMinuteLabel(eng)} 🧤 ${act.name} stops opponent ball & holds (0.5s)${gkPs ? ` [${gkPs.name} L${gkPs.lvl}]` : ""}`,
+              "text-[#9fdfff] border-[#40d6ff]/40"
+            );
+            return;
+          }
+
+          ball.ownerId = act.id;
+          ball.lastTouchActorId = act.id;
+          ball.shotActive = false;
+          act.ballHoldTimer = 0;
+          act.decisionTimer = (act.pos === "LCB" || act.pos === "RCB") ? 0.45 : (0.12 + Math.random() * 0.08);
+
+          if (isIntercept) {
+            ball.lastPasserActorId = null;
+            act.cooldownTimer = 0.25;
+            const intPs = maybeTriggerActorPlaystyle(act, "trap", "#ff758a", 1.25);
+            appendMatchFeedLine(
+              `${getMatchMinuteLabel(eng)} ✂️ Intercepted by ${act.name} (${act.pos})${intPs ? ` [${intPs.name} L${intPs.lvl}]` : ""}!`,
+              "text-[#ff9aa6] border-[#e14c4c]/40"
+            );
+          } else {
+            const recvPs = maybeTriggerActorPlaystyle(act, "pass", "#40d6ff", 1.05);
+            if (recvPs && Math.random() < 0.45) {
+              appendMatchFeedLine(
+                `${getMatchMinuteLabel(eng)} ✨ ${act.name} controls with [${recvPs.name} L${recvPs.lvl}]`,
+                "text-[#9fdfff] border-[#40d6ff]/30"
+              );
+            }
+          }
+          return;
+        }
+      }
     }
 
     // =========================================================================
-    // APPLICATION STATE & INITIALIZATION
+    // APPLICATION STATE & STORAGE
     // =========================================================================
     const state = {
       drafts: 60,
@@ -1788,42 +2483,24 @@
       sig_boxes: {},
       uid_counter: 1,
       recent_feed: ["Football Pack Simulator ready. Use Bank Transfer (HK$30 → 300 FC) when needed."],
-      save_status_msg: "Ready in browser. Export/import CD1: codes anytime.",
+      save_status_msg: "Auto-saved locally in your browser.",
 
-      // UI state
       view_mode: "start",
       col_session: "pool_a",
       col_page: 0,
       shop_page: 0,
       selected_slot_idx: 0,
       squad_list_page: 0,
-      squad_msg: "Position Tax active: CB→RB is -1; GK→ST is -60. Need 11 players for ranked match.",
+      squad_msg: "Under-121 cards have 0 outfield tax; CB→RB is -1; GK→ST is -60. Need 11 players for ranked match.",
       selected_sig_idx: 0,
-      sig_status_msg: "Signature stays '?' until won. Includes Signature Lev Yashin (GK) with Purple Lvl 3!",
+      sig_status_msg: "Signature stays '?' until won. Includes Sergio Busquets & Richard Dai!",
 
-      // Ranked & H2H Browser Lobby state
-      ranked_screen_mode: "slide", // "slide" | "arena"
-      ranked_mode: "vs_ai", // "vs_ai" | "h2h"
-      h2h_room: null, // { code, role: "host"|"client", peerName, peerOvr, createdAt }
+      ranked_screen_mode: "slide",
+      ranked_mode: "vs_ai",
+      h2h_room: null,
       room_status_msg: "Slide to VS AI or Head to Head, then click inside to start.",
+      live_match: null,
 
-      // Match simulation state
-      match_phase: "idle", // "idle" | "h1" | "ht" | "h2" | "ft"
-      match_mode_active: "vs_ai",
-      match_elapsed: 0,
-      ht_elapsed: 0,
-      match_home: null,
-      match_away: null,
-      match_events: [],
-      announced_goals: [],
-      active_shot: null,
-      scorer_popup: null, // { ev, timer }
-      home_score: 0,
-      away_score: 0,
-      rank_delta_applied: false,
-      last_rank_delta: 0,
-
-      // Walkout / Reveal queue
       reveal_queue: [],
       active_reveal: null,
       reveal_start_ms: 0,
@@ -1831,7 +2508,7 @@
 
     function initSignatureBoxes() {
       for (let i = 0; i < SIGNATURE_LEGENDS.length; i++) {
-        if (!state.sig_boxes[i]) {
+        if (!state.sig_boxes[i] || state.sig_boxes[i].slots.length !== 10) {
           state.sig_boxes[i] = createBoxState();
         }
       }
@@ -1932,118 +2609,88 @@
         });
       }
       if (players.length !== 11) return null;
-      return {
-        team_name: "Your XI",
-        formation: state.selected_formation,
-        squad_ovr: curOvr,
-        players,
-      };
-    }
-
-    function collectSavePayload() {
-      return {
-        drafts: state.drafts,
-        fc_points: state.fc_points,
-        shards: state.shards,
-        rank_tokens: state.rank_tokens,
-        pity_counter: state.pity_counter,
-        vs_ai_rp: state.vs_ai_rp,
-        h2h_rp: state.h2h_rp,
-        draft_mode: state.draft_mode,
-        selected_club: state.selected_club,
-        selected_formation: state.selected_formation,
-        lineup_map: state.lineup_map,
-        collection: state.collection,
-        sig_boxes: state.sig_boxes,
-      };
+      return { team_name: "Your XI", formation: state.selected_formation, squad_ovr: curOvr, players };
     }
 
     function persistLocalStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectSavePayload()));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          drafts: state.drafts,
+          fc_points: state.fc_points,
+          shards: state.shards,
+          rank_tokens: state.rank_tokens,
+          pity_counter: state.pity_counter,
+          vs_ai_rp: state.vs_ai_rp,
+          h2h_rp: state.h2h_rp,
+          draft_mode: state.draft_mode,
+          selected_club: state.selected_club,
+          selected_formation: state.selected_formation,
+          lineup_map: state.lineup_map,
+          collection: state.collection,
+          sig_boxes: state.sig_boxes,
+        }));
       } catch (_err) {
-        // Ignore storage quota errors
+        // Ignore storage errors
       }
-    }
-
-    function applySaveData(data, sourceLabel) {
-      state.drafts = Math.max(0, Number(data.drafts ?? 60));
-      state.fc_points = Math.max(0, Number(data.fc_points ?? 500));
-      state.shards = Math.max(0, Number(data.shards ?? 0));
-      state.rank_tokens = Math.max(0, Number(data.rank_tokens ?? 2));
-      state.pity_counter = Math.max(0, Number(data.pity_counter ?? 0));
-
-      const legacyRp = Number(data.rank_points ?? 0);
-      state.vs_ai_rp = Math.max(0, Number(data.vs_ai_rp ?? legacyRp));
-      state.h2h_rp = Math.max(0, Number(data.h2h_rp ?? legacyRp));
-
-      const dMode = data.draft_mode;
-      state.draft_mode = ["club", "world_cup", "comeback", "ucl_2026"].includes(dMode) ? dMode : "club";
-      state.selected_club = CLUB_DATA[data.selected_club] ? data.selected_club : Object.keys(CLUB_DATA)[0];
-
-      const sForm = data.selected_formation;
-      state.selected_formation = FORMATIONS[sForm] ? sForm : FORMATION_NAMES[0];
-
-      const rawCol = Array.isArray(data.collection) ? data.collection : [];
-      state.collection = rawCol.map((c, idx) => ({
-        uid: Number(c.uid) || idx + 1,
-        base_ovr: Number(c.base_ovr) || 114,
-        club: String(c.club || "Free Agent"),
-        name: String(c.name || "Player"),
-        tier: String(c.tier || "Base"),
-        country: String(c.country || "World"),
-        pos: String(c.pos || "CM"),
-        tpl: PIXEL_TEMPLATES[c.tpl] ? c.tpl : "forward",
-        hair: Array.isArray(c.hair) ? c.hair : [45, 34, 26],
-        skin: Array.isArray(c.skin) ? c.skin : [228, 186, 154],
-        kit_c: Array.isArray(c.kit_c) ? c.kit_c : [108, 171, 221],
-        acc_c: Array.isArray(c.acc_c) ? c.acc_c : [255, 255, 255],
-        playstyles: sanitizePlaystyles(Number(c.base_ovr) || 114, Boolean(c.is_sig), c.playstyles || []),
-        is_pool_a: Boolean(c.is_pool_a),
-        is_sig: Boolean(c.is_sig),
-        rank: Math.max(0, Math.min(5, Number(c.rank) || 0)),
-      }));
-
-      const maxUid = state.collection.reduce((m, c) => Math.max(m, c.uid), 0);
-      state.uid_counter = maxUid + 1;
-
-      const rawLineup = data.lineup_map && typeof data.lineup_map === "object" ? data.lineup_map : {};
-      const cleanedLineup = {};
-      for (const [k, v] of Object.entries(rawLineup)) {
-        cleanedLineup[Number(k)] = Number(v);
-      }
-      state.lineup_map = cleanedLineup;
-      sanitizeLineup();
-
-      state.sig_boxes = {};
-      if (data.sig_boxes && typeof data.sig_boxes === "object") {
-        for (const [k, v] of Object.entries(data.sig_boxes)) {
-          state.sig_boxes[Number(k)] = v;
-        }
-      }
-      initSignatureBoxes();
-
-      state.save_status_msg = `Restored from ${sourceLabel} (${state.collection.length} cards, ${state.fc_points} FC, ${state.shards} Shards).`;
-      state.recent_feed.unshift(`[LOAD] ${state.save_status_msg}`);
-      persistLocalStorage();
     }
 
     function loadInitialSave() {
       initSignatureBoxes();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.collection)) {
-            applySaveData(parsed, "Browser Storage");
-            return;
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.collection)) return;
+
+        state.drafts = Math.max(0, Number(data.drafts ?? 60));
+        state.fc_points = Math.max(0, Number(data.fc_points ?? 500));
+        state.shards = Math.max(0, Number(data.shards ?? 0));
+        state.rank_tokens = Math.max(0, Number(data.rank_tokens ?? 2));
+        state.pity_counter = Math.max(0, Number(data.pity_counter ?? 0));
+        state.vs_ai_rp = Math.max(0, Number(data.vs_ai_rp ?? 0));
+        state.h2h_rp = Math.max(0, Number(data.h2h_rp ?? 0));
+        state.draft_mode = ["club", "world_cup", "comeback", "ucl_2026"].includes(data.draft_mode) ? data.draft_mode : "club";
+        state.selected_club = CLUB_DATA[data.selected_club] ? data.selected_club : Object.keys(CLUB_DATA)[0];
+        state.selected_formation = FORMATIONS[data.selected_formation] ? data.selected_formation : FORMATION_NAMES[0];
+
+        state.collection = data.collection.map((c, idx) => ({
+          uid: Number(c.uid) || idx + 1,
+          base_ovr: Number(c.base_ovr) || 114,
+          club: String(c.club || "Free Agent"),
+          name: String(c.name || "Player"),
+          tier: String(c.tier || "Base"),
+          country: String(c.country || "World"),
+          pos: String(c.pos || "CM"),
+          tpl: PIXEL_TEMPLATES[c.tpl] ? c.tpl : "forward",
+          hair: Array.isArray(c.hair) ? c.hair : [45, 34, 26],
+          skin: Array.isArray(c.skin) ? c.skin : [228, 186, 154],
+          kit_c: Array.isArray(c.kit_c) ? c.kit_c : [108, 171, 221],
+          acc_c: Array.isArray(c.acc_c) ? c.acc_c : [255, 255, 255],
+          playstyles: sanitizePlaystyles(Number(c.base_ovr) || 114, Boolean(c.is_sig), c.playstyles || []),
+          is_pool_a: Boolean(c.is_pool_a),
+          is_sig: Boolean(c.is_sig),
+          rank: Math.max(0, Math.min(5, Number(c.rank) || 0)),
+        }));
+        state.uid_counter = state.collection.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
+
+        const cleanedLineup = {};
+        for (const [k, v] of Object.entries(data.lineup_map || {})) {
+          cleanedLineup[Number(k)] = Number(v);
+        }
+        state.lineup_map = cleanedLineup;
+        sanitizeLineup();
+
+        if (data.sig_boxes && typeof data.sig_boxes === "object") {
+          for (const [k, v] of Object.entries(data.sig_boxes)) {
+            if (v && Array.isArray(v.slots) && v.slots.length === 10) {
+              state.sig_boxes[Number(k)] = v;
+            }
           }
         }
+        state.save_status_msg = `Loaded ${state.collection.length} cards from browser storage.`;
       } catch (_err) {
-        // Fallback to default Pro V (0 points)
+        // Fallback defaults
       }
-      state.vs_ai_rp = 0;
-      state.h2h_rp = 0;
     }
 
     // =========================================================================
@@ -2052,7 +2699,7 @@
     function rollOvrWithPity(pityCounter) {
       const nextPity = pityCounter + 1;
       if (nextPity >= POOL_A_PITY_LIMIT) {
-        const ovr = weightedChoice([122, 123, 124], [1.10, 0.65, 0.25]);
+        const ovr = weightedChoice([122, 123, 124], [0.50, 0.20, 0.10]);
         return { ovr, nextPity: 0 };
       }
       const ovr = weightedChoice(OVR_ODDS.map((x) => x[0]), OVR_ODDS.map((x) => x[1]));
@@ -2137,36 +2784,8 @@
       return out;
     }
 
-    function beginMatch(homeTeam, awayTeam, modeKind) {
-      state.match_home = homeTeam;
-      state.match_away = awayTeam;
-      state.match_mode_active = modeKind;
-      state.match_events = simPlaystyleMatch(homeTeam, awayTeam);
-      state.announced_goals = [];
-      state.active_shot = null;
-      state.scorer_popup = null;
-      state.home_score = 0;
-      state.away_score = 0;
-      state.match_elapsed = 0;
-      state.ht_elapsed = 0;
-      state.rank_delta_applied = false;
-      state.last_rank_delta = 0;
-      state.match_phase = "h1";
-      document.getElementById("matchGoalsFeed").innerHTML = `<p class="text-[#94a0b8]">Match kicked off — watching play &amp; goals...</p>`;
-    }
-
-    function clearMatchPreview(statusText = "Cleared match preview/pitch (no loss penalty).") {
-      state.match_phase = "idle";
-      state.match_elapsed = 0;
-      state.ht_elapsed = 0;
-      state.match_home = null;
-      state.match_away = null;
-      state.match_events = [];
-      state.announced_goals = [];
-      state.active_shot = null;
-      state.scorer_popup = null;
-      state.home_score = 0;
-      state.away_score = 0;
+    function clearMatchPreview(statusText = "Cleared match pitch.") {
+      state.live_match = null;
       state.room_status_msg = statusText;
       document.getElementById("goalScorerModal").classList.add("hidden");
     }
@@ -2181,39 +2800,36 @@
         return;
       }
 
+      document.getElementById("matchGoalsFeed").innerHTML = `<p class="text-[#94a0b8]">Live 11v11 match underway — passes, through balls, traps &amp; goals...</p>`;
+
       if (state.ranked_mode === "h2h") {
-        let peerName = "H2H Rival";
-        let peerOvr = squadOvr;
-        if (state.h2h_room && state.h2h_room.peerName) {
-          peerName = state.h2h_room.peerName;
-          peerOvr = state.h2h_room.peerOvr || squadOvr;
-        } else {
+        if (!state.h2h_room) {
           const code = generateRoomCode();
           state.h2h_room = {
             code,
             role: "host",
-            peerName: "Online Challenger XI",
+            peerName: "Online Rival XI",
             peerOvr: Math.max(114, Math.min(124, squadOvr + (Math.floor(Math.random() * 3) - 1))),
           };
-          peerName = state.h2h_room.peerName;
-          peerOvr = state.h2h_room.peerOvr;
         }
-        const awayTeam = buildAiOpponentSquad(peerOvr, state.h2h_rp, state.selected_formation);
-        awayTeam.team_name = peerName;
-        awayTeam.squad_ovr = peerOvr;
-        beginMatch(localTeam, awayTeam, "h2h");
-        state.room_status_msg = `Started 11v11 Head to Head [${state.h2h_room.code}] vs ${peerName} (${peerOvr} OVR).`;
+        const awayTeam = buildAiOpponentSquad(state.h2h_room.peerOvr, state.h2h_rp, state.selected_formation);
+        awayTeam.team_name = state.h2h_room.peerName;
+        awayTeam.squad_ovr = state.h2h_room.peerOvr;
+        state.live_match = createLiveMatchEngine(localTeam, awayTeam, "h2h");
+        appendMatchFeedLine(`🟢 KICKOFF H2H [${state.h2h_room.code}] vs ${awayTeam.team_name} (${awayTeam.squad_ovr} OVR)`, "text-[#ba76ff] border-[#ba76ff]/50");
+        state.room_status_msg = `Started 11v11 Head to Head [${state.h2h_room.code}] vs ${awayTeam.team_name}.`;
       } else {
         const aiDiv = rankPointsToDivision(state.vs_ai_rp);
         const awayTeam = buildAiOpponentSquad(squadOvr, state.vs_ai_rp, state.selected_formation);
-        beginMatch(localTeam, awayTeam, "vs_ai");
-        state.room_status_msg = `Started VS AI (${aiDiv}) vs ${awayTeam.squad_ovr} OVR.`;
+        state.live_match = createLiveMatchEngine(localTeam, awayTeam, "vs_ai");
+        appendMatchFeedLine(`🟢 KICKOFF VS AI (${aiDiv}) vs ${awayTeam.squad_ovr} OVR`, "text-[#40d6ff] border-[#40d6ff]/50");
+        state.room_status_msg = `Started 11v11 VS AI (${aiDiv}) vs ${awayTeam.squad_ovr} OVR.`;
       }
       renderAll();
     }
 
     // =========================================================================
-    // UI RENDERING FUNCTIONS
+    // UI RENDERING
     // =========================================================================
     function renderDivisionBar(containerEl, modeTitle, rp, accentHex) {
       const prog = getDivisionProgress(rp);
@@ -2273,10 +2889,18 @@
       const panel = document.getElementById("draftModePanel");
       if (state.draft_mode === "club") {
         const clubs = Object.keys(CLUB_DATA);
+        const curClubData = CLUB_DATA[state.selected_club];
+        const club122To124 = [124, 123, 122]
+          .map((ovrVal) => curClubData.top_cards[ovrVal] ? `${curClubData.top_cards[ovrVal][0]} (${ovrVal})` : null)
+          .filter(Boolean)
+          .join(" • ");
         panel.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-xs sm:text-sm font-extrabold text-[#40d6ff]">Club Draft: ${state.selected_club} (3× 119/120/121 each)</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <span class="text-xs sm:text-sm font-extrabold text-[#40d6ff]">Club Draft: ${state.selected_club} • Pool A: 122, 123 &amp; 124 + 3× 119/120/121</span>
             <span class="text-xs font-bold text-[#f5c642]">Pity: ${state.pity_counter}/${POOL_A_PITY_LIMIT}</span>
+          </div>
+          <div class="text-xs font-semibold text-[#ffe38a] mb-2.5">
+            122–124 Stars: ${club122To124}
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
             ${clubs.map((clubName) => {
@@ -2304,28 +2928,16 @@
         });
       } else {
         const banners = {
-          world_cup: {
-            title: "WORLD CUP 2026 DRAFT: 3× 119, 3× 120, 3× 121 + Mbappé, Messi, Rodri, Yamal & Vozinha",
-            pool: WORLD_CUP_2026_POOL,
-            accent: "#40d6ff",
-          },
-          comeback: {
-            title: "COMEBACK MOMENTS DRAFT: 3× 119, 3× 120, 3× 121 + Neymar 6-1, Lucas Moura & Origi",
-            pool: COMEBACK_MOMENTS_POOL,
-            accent: "#f5c642",
-          },
-          ucl_2026: {
-            title: "CHAMPIONS LEAGUE 2026 DRAFT: 3× 119, 3× 120, 3× 121 + Kvaratskhelia, Mbappé & Vitinha",
-            pool: UCL_2026_POOL,
-            accent: "#ba76ff",
-          },
+          world_cup: { title: "WORLD CUP 2026 DRAFT: 119–124 World Cup Stars", pool: WORLD_CUP_2026_POOL, accent: "#40d6ff" },
+          comeback: { title: "COMEBACK MOMENTS DRAFT: Historic Turnaround Heroes", pool: COMEBACK_MOMENTS_POOL, accent: "#f5c642" },
+          ucl_2026: { title: "CHAMPIONS LEAGUE 2026 DRAFT: Europe's Elite", pool: UCL_2026_POOL, accent: "#ba76ff" },
         };
         const info = banners[state.draft_mode];
         const starsText = info.pool.slice(0, 8).map((p) => `${p[1]} (${p[0]})`).join(", ");
         panel.innerHTML = `
           <div class="space-y-2">
             <div class="text-xs sm:text-sm font-extrabold" style="color:${info.accent}">${info.title}</div>
-            <div class="text-xs text-white">Pool A Pity: ${state.pity_counter}/${POOL_A_PITY_LIMIT} • 114–118 Base includes wonderkids &amp; forgotten stars (incl. Evanilson).</div>
+            <div class="text-xs text-white">Pool A Pity: ${state.pity_counter}/${POOL_A_PITY_LIMIT} • 119+ cards trigger 5-stage walkout; under 119 reveal directly.</div>
             <div class="text-xs text-[#94a0b8]">Pool Stars: ${starsText}</div>
           </div>
         `;
@@ -2340,7 +2952,7 @@
         if (line.startsWith("✍")) colorClass = "text-[#ff758a] font-bold";
         else if (line.startsWith("★") || line.startsWith("[BANK]")) colorClass = "text-[#f5c642] font-bold";
         else if (line.startsWith("⚡")) colorClass = "text-[#40d6ff] font-bold";
-        else if (line.startsWith("[SAVE]") || line.startsWith("[LOAD]") || line.startsWith("[+]")) colorClass = "text-[#38c96c] font-bold";
+        else if (line.startsWith("[+]")) colorClass = "text-[#38c96c] font-bold";
         else if (line.startsWith("[!]")) colorClass = "text-[#ff6b6b] font-bold";
         return `<div class="px-2.5 py-1 rounded-lg bg-[#101624] border border-[#253048] ${colorClass}">${line}</div>`;
       }).join("");
@@ -2392,7 +3004,7 @@
         else if (isGrand) cardStyle = "bg-[#3a1622] border-[#f5c642]";
 
         return `
-          <div class="rounded-xl border-2 ${cardStyle} p-3 flex flex-col items-center justify-between text-center min-h-[112px]">
+          <div class="rounded-xl border-2 ${cardStyle} p-2.5 flex flex-col items-center justify-between text-center min-h-[104px]">
             <span class="text-xs font-extrabold ${isGrand ? "text-[#f5c642]" : "text-white"}">
               ${isGrand ? "★ SIGNATURE ?" : slot.label}
             </span>
@@ -2430,7 +3042,7 @@
     function getFilteredCollection() {
       let list = state.collection;
       if (state.col_session === "pool_a") {
-        list = list.filter((c) => c.is_sig || c.base_ovr >= 122);
+        list = list.filter((c) => c.base_ovr >= 122 && c.base_ovr <= 124);
       } else if (state.col_session === "119_plus") {
         list = list.filter((c) => c.base_ovr >= 119);
       } else {
@@ -2459,7 +3071,7 @@
       const visible = filtered.slice(state.col_page * 3, state.col_page * 3 + 3);
 
       const sessionLabels = {
-        pool_a: "Pool A (122–124 + Sig)",
+        pool_a: "Pool A (122–124)",
         "119_plus": "119+ OVR",
         low_base: "114–118 Base",
       };
@@ -2508,8 +3120,7 @@
             const idx = state.collection.findIndex((c) => c.uid === uid);
             if (idx === -1) return;
             const [sold] = state.collection.splice(idx, 1);
-            const gain = SELL_SHARDS_BY_OVR[sold.base_ovr] || 150;
-            state.shards += gain;
+            state.shards += SELL_SHARDS_BY_OVR[sold.base_ovr] || 150;
             for (const [k, v] of Object.entries(state.lineup_map)) {
               if (v === uid) delete state.lineup_map[k];
             }
@@ -2531,9 +3142,8 @@
 
       const grid = document.getElementById("shopCardsGrid");
       grid.innerHTML = visible.map((item, i) => {
-        const [ovrS, nameS, clubS, ctryS, posS, tplS, hrS, skS, kitS, accS, psS] = item;
-        const effPs = sanitizePlaystyles(ovrS, false, psS);
-        const price = getShopPrice(ovrS, effPs);
+        const effPs = sanitizePlaystyles(item[0], false, item[10]);
+        const price = getShopPrice(item[0], effPs);
         return `
           <div class="rounded-2xl bg-[#161c2c] border border-[#384460] p-3.5 flex flex-col items-center space-y-3">
             <canvas id="shopCardCanvas_${i}" width="290" height="390" class="max-w-full h-auto rounded-xl"></canvas>
@@ -2623,16 +3233,22 @@
 
         const lastNm = card ? card.name.split(/\s+/).pop().slice(0, 9) : "";
         const taxTag = card ? (tax > 0 ? `-${tax}T` : "0T") : "";
+        const iconSrc = card ? portraitDataUrl(card, 2) : "";
 
         return `
           <button data-slot-idx="${sIdx}" style="left:${xn * 100}%; top:${yn * 100}%; border-color:${bdrColor}; background:${bgColor};"
-            class="pitch-slot-btn -translate-x-1/2 -translate-y-1/2 absolute w-24 sm:w-28 rounded-xl border-2 px-2 py-1.5 text-center shadow-md transition cursor-pointer">
+            class="pitch-slot-btn -translate-x-1/2 -translate-y-1/2 absolute w-24 sm:w-28 rounded-xl border-2 px-1.5 py-1 text-center shadow-md transition cursor-pointer">
             ${
               card
-                ? `<div class="text-[11px] font-black text-[#f5c642] leading-tight">${adjOvr} ${sLbl}</div>
-                   <div class="text-[11px] font-bold text-white truncate leading-tight">${lastNm}</div>
-                   <div class="text-[10px] font-extrabold ${tax >= 20 ? "text-[#ff758a]" : tax > 0 ? "text-[#f5c642]" : "text-[#40d6ff]"} leading-tight">${taxTag}</div>`
-                : `<div class="text-xs font-extrabold text-white">+ ${sLbl}</div>`
+                ? `<div class="flex items-center justify-center gap-1">
+                     <img src="${iconSrc}" alt="${card.name}" class="w-6 h-6 rounded bg-[#0c101a] border border-white/20 shrink-0" />
+                     <div class="min-w-0 text-left">
+                       <div class="text-[10px] font-black text-[#f5c642] leading-tight">${adjOvr} ${sLbl}</div>
+                       <div class="text-[10px] font-bold text-white truncate leading-tight">${lastNm}</div>
+                     </div>
+                   </div>
+                   <div class="text-[9px] font-extrabold ${tax >= 20 ? "text-[#ff758a]" : tax > 0 ? "text-[#f5c642]" : "text-[#40d6ff]"} leading-tight mt-0.5">${taxTag}</div>`
+                : `<div class="text-xs font-extrabold text-white py-1">+ ${sLbl}</div>`
             }
           </button>
         `;
@@ -2678,21 +3294,25 @@
           const psTxt = cCand.playstyles.length ? cCand.playstyles.map(([p, l]) => `${p} L${l}`).join(", ") : "No PlayStyle";
           const taxBadge = candTax > 0 ? `→ ${adjCandOvr} (-${candTax} Tax)` : `→ ${adjCandOvr} (No Tax)`;
           const stTag = inSlot ? " [ACTIVE]" : dupBlocked ? " [DUP]" : "";
+          const iconSrc = portraitDataUrl(cCand, 3);
 
           return `
-            <button data-cand-uid="${cCand.uid}" class="squad-cand-btn w-full rounded-xl border-2 p-2.5 text-left transition cursor-pointer ${
+            <button data-cand-uid="${cCand.uid}" class="squad-cand-btn w-full rounded-xl border-2 p-2 text-left transition cursor-pointer flex items-center gap-2.5 ${
               inSlot
                 ? "bg-[#2c3c5e] border-[#f5c642]"
                 : dupBlocked
                   ? "bg-[#1c161c] border-[#e14c4c]/60 opacity-65"
                   : "bg-[#101624] hover:bg-[#1e2840] border-[#384460]"
             }">
-              <div class="flex items-center justify-between gap-2 text-xs font-extrabold ${dupBlocked ? "text-[#94a0b8]" : "text-white"}">
-                <span class="truncate">[${effectiveOvr(cCand)} ${cCand.pos}] ${cCand.name}</span>
-                <span class="shrink-0 ${candTax > 0 ? "text-[#f5c642]" : "text-[#40d6ff]"}">${taxBadge}</span>
-              </div>
-              <div class="text-[11px] text-[#94a0b8] truncate mt-0.5">
-                ${cCand.club} • ${psTxt}<span class="font-bold text-[#f5c642]">${stTag}</span>
+              <img src="${iconSrc}" alt="${cCand.name}" class="w-10 h-10 rounded-lg bg-[#0c101a] border border-white/20 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 text-xs font-extrabold ${dupBlocked ? "text-[#94a0b8]" : "text-white"}">
+                  <span class="truncate">[${effectiveOvr(cCand)} ${cCand.pos}] ${cCand.name}</span>
+                  <span class="shrink-0 ${candTax > 0 ? "text-[#f5c642]" : "text-[#40d6ff]"}">${taxBadge}</span>
+                </div>
+                <div class="text-[11px] text-[#94a0b8] truncate mt-0.5">
+                  ${cCand.club} • ${psTxt}<span class="font-bold text-[#f5c642]">${stTag}</span>
+                </div>
               </div>
             </button>
           `;
@@ -2738,10 +3358,8 @@
         renderDivisionBar(document.getElementById("slideProgAi"), "VS AI LADDER", state.vs_ai_rp, "#40d6ff");
         renderDivisionBar(document.getElementById("slideProgH2h"), "H2H LADDER", state.h2h_rp, "#ba76ff");
 
-        const aiDiv = rankPointsToDivision(state.vs_ai_rp);
-        const h2hDiv = rankPointsToDivision(state.h2h_rp);
-        document.getElementById("hubAiDivBadge").textContent = `${aiDiv} (${state.vs_ai_rp} pts)`;
-        document.getElementById("hubH2hDivBadge").textContent = `${h2hDiv} (${state.h2h_rp} pts)`;
+        document.getElementById("hubAiDivBadge").textContent = `${rankPointsToDivision(state.vs_ai_rp)} (${state.vs_ai_rp} pts)`;
+        document.getElementById("hubH2hDivBadge").textContent = `${rankPointsToDivision(state.h2h_rp)} (${state.h2h_rp} pts)`;
 
         const track = document.getElementById("rankedSlideTrack");
         if (window.innerWidth >= 768) {
@@ -2749,25 +3367,20 @@
         } else {
           track.style.transform = "translateX(0px)";
         }
-
-        document.getElementById("cardModeVsAi").classList.toggle("ring-2", state.ranked_mode === "vs_ai");
-        document.getElementById("cardModeVsAi").classList.toggle("ring-[#40d6ff]", state.ranked_mode === "vs_ai");
-        document.getElementById("cardModeH2h").classList.toggle("ring-2", state.ranked_mode === "h2h");
-        document.getElementById("cardModeH2h").classList.toggle("ring-[#ba76ff]", state.ranked_mode === "h2h");
       } else {
         sliderView.classList.add("hidden");
         arenaView.classList.remove("hidden");
 
         const isH2h = state.ranked_mode === "h2h";
-        document.getElementById("btnHostH2hRoom").disabled = !isH2h;
-        document.getElementById("btnJoinRoomCode").disabled = !isH2h;
-        document.getElementById("btnLeaveH2hRoom").disabled = !state.h2h_room;
+        document.getElementById("btnHostH2hRoom").classList.toggle("hidden", !isH2h);
+        document.getElementById("h2hRoomControls").classList.toggle("hidden", !isH2h);
+        document.getElementById("h2hRoomControls").classList.toggle("flex", isH2h);
 
-        const roomPill = document.getElementById("activeRoomPill");
-        if (state.h2h_room) {
-          roomPill.textContent = `H2H [${state.h2h_room.code}] • ${state.h2h_room.role.toUpperCase()} vs ${state.h2h_room.peerName}`;
-        } else {
-          roomPill.textContent = isH2h ? "H2H Lobby ready (0 loss penalty before start)" : "VS AI Lobby active";
+        if (isH2h) {
+          const roomPill = document.getElementById("activeRoomPill");
+          roomPill.textContent = state.h2h_room
+            ? `Room [${state.h2h_room.code}] • vs ${state.h2h_room.peerName}`
+            : "Host or Join a 6-char room code";
         }
 
         renderDivisionBar(document.getElementById("arenaProgAi"), "VS AI LADDER", state.vs_ai_rp, "#40d6ff");
@@ -2787,7 +3400,6 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Pitch stripes
       for (let i = 0; i < 6; i++) {
         ctx.fillStyle = i % 2 === 0 ? "#184c2c" : "#1e5a34";
         ctx.fillRect(4, 4 + i * ((h - 8) / 6), w - 8, (h - 8) / 6);
@@ -2796,7 +3408,6 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(4, 4, w - 8, h - 8);
 
-      // Halfway line & center circle
       ctx.beginPath();
       ctx.moveTo(4, h / 2);
       ctx.lineTo(w - 4, h / 2);
@@ -2806,28 +3417,25 @@
       ctx.arc(w / 2, h / 2, 50, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Top & Bottom Goals
-      const topGoal = { x: w / 2 - 48, y: 8, w: 96, h: 14 };
-      const botGoal = { x: w / 2 - 48, y: h - 22, w: 96, h: 14 };
+      const topGoal = { x: w / 2 - 96, y: 8, w: 192, h: 14 };
+      const botGoal = { x: w / 2 - 96, y: h - 22, w: 192, h: 14 };
       ctx.strokeStyle = "#f0f8ff";
       ctx.strokeRect(topGoal.x, topGoal.y, topGoal.w, topGoal.h);
       ctx.strokeRect(botGoal.x, botGoal.y, botGoal.w, botGoal.h);
 
-      const activeDiv = rankPointsToDivision(state.ranked_mode === "vs_ai" ? state.vs_ai_rp : state.h2h_rp);
-      const activeRp = state.ranked_mode === "vs_ai" ? state.vs_ai_rp : state.h2h_rp;
-      const xiCount = getLocalXiCount();
-
-      if (state.match_phase === "idle" || !state.match_home || !state.match_away) {
+      const eng = state.live_match;
+      if (!eng || eng.phase === "idle") {
+        const activeDiv = rankPointsToDivision(state.ranked_mode === "vs_ai" ? state.vs_ai_rp : state.h2h_rp);
+        const xiCount = getLocalXiCount();
         ctx.fillStyle = "#f2f5fa";
         ctx.font = "800 13px Inter, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(
-          `${state.ranked_mode === "vs_ai" ? "VS AI" : "HEAD TO HEAD"} • ${activeDiv} (${activeRp} pts) • XI: ${xiCount}/11`,
+          `${state.ranked_mode === "vs_ai" ? "VS AI" : "HEAD TO HEAD"} • ${activeDiv} • XI: ${xiCount}/11`,
           w / 2,
           36
         );
 
-        // Ball at center spot
         ctx.fillStyle = "#f2f5fa";
         ctx.beginPath();
         ctx.arc(w / 2, h / 2, 7, 0, Math.PI * 2);
@@ -2838,46 +3446,38 @@
 
         ctx.fillStyle = "#c6e2ce";
         ctx.font = "600 12px Inter, sans-serif";
-        ctx.fillText("Click Start a Match to kick off — leaving before start costs 0 pts", w / 2, h - 34);
+        ctx.fillText("Click Start a Match to kick off live 11v11 football", w / 2, h - 34);
         return;
       }
 
       let clkTxt = "";
-      if (state.match_phase === "h1") {
-        clkTxt = `${Math.max(1, Math.min(45, Math.floor(state.match_elapsed * 5)))}' 1ST HALF`;
-      } else if (state.match_phase === "ht") {
-        clkTxt = `HT ${Math.max(0, 3 - state.ht_elapsed).toFixed(1)}s`;
-      } else if (state.match_phase === "h2") {
-        clkTxt = `${Math.max(46, Math.min(90, Math.floor(state.match_elapsed * 5)))}' 2ND HALF`;
-      } else {
-        const dStr = state.last_rank_delta ? ` (${state.last_rank_delta > 0 ? "+" : ""}${state.last_rank_delta} pts)` : "";
-        clkTxt = `FT 90'${dStr}`;
-      }
+      if (eng.phase === "h1") clkTxt = `${Math.max(1, Math.min(45, Math.floor(eng.elapsed * 5)))}' 1ST HALF`;
+      else if (eng.phase === "ht") clkTxt = `HT ${Math.max(0, 3 - eng.htElapsed).toFixed(1)}s`;
+      else if (eng.phase === "h2") clkTxt = `${Math.max(46, Math.min(90, Math.floor(eng.elapsed * 5)))}' 2ND HALF`;
+      else clkTxt = `FT 90' (${eng.lastRankDelta > 0 ? `+${eng.lastRankDelta}` : eng.lastRankDelta} pts)`;
 
       ctx.fillStyle = "#f2f5fa";
       ctx.font = "800 13px Inter, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
-        `${state.match_home.team_name} (${state.match_home.squad_ovr}) ${state.home_score} - ${state.away_score} (${state.match_away.squad_ovr}) ${state.match_away.team_name} • ${clkTxt}`,
+        `${eng.homeTeam.team_name} (${eng.homeTeam.squad_ovr}) ${eng.homeScore} - ${eng.awayScore} (${eng.awayTeam.squad_ovr}) ${eng.awayTeam.team_name} • ${clkTxt}`,
         w / 2,
         36
       );
 
-      const passCycle = state.match_elapsed * 1.25;
-      const ballXn = 0.5 + Math.sin(passCycle * 1.4) * 0.28;
-      const ballYn = 0.5 + Math.cos(passCycle * 1.1) * 0.24;
-      const moveAmp = state.match_phase === "ht" || state.match_phase === "ft" || state.scorer_popup ? 0 : 1;
-      const activeScorer = state.active_shot ? state.active_shot.ev.scorer : "";
+      for (const act of eng.actors) {
+        const sx = act.x * w;
+        const sy = act.y * h;
+        const isOwner = eng.ball.ownerId === act.id || eng.ball.gkHoldActorId === act.id;
 
-      const drawPlayerSprite = (pObj, sx, sy, isHome) => {
-        const isHighlighted = pObj.name === activeScorer;
-        if (isHighlighted) {
-          ctx.strokeStyle = isHome ? "#f5c642" : "#40d6ff";
+        if (isOwner) {
+          ctx.strokeStyle = act.side === "home" ? "#f5c642" : "#40d6ff";
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(sx, sy + 10, 18, 0, Math.PI * 2);
+          ctx.arc(sx, sy + 8, 17, 0, Math.PI * 2);
           ctx.stroke();
         }
+
         const pxSize = 3;
         const artW = 15 * pxSize;
         drawPixelPortraitOnCanvas(
@@ -2885,81 +3485,40 @@
           Math.floor(sx - artW / 2),
           Math.floor(sy - artW / 2),
           pxSize,
-          pObj.tpl || "forward",
-          pObj.kit_c || (isHome ? [108, 171, 221] : [218, 41, 28]),
-          pObj.acc_c || [255, 255, 255],
-          pObj.hair || [45, 34, 26],
-          pObj.skin || [228, 186, 154]
+          act.tpl,
+          act.kit_c,
+          act.acc_c,
+          act.hair,
+          act.skin
         );
-        const lastNm = String(pObj.name || "").split(/\s+/).pop().slice(0, 8);
-        const hasTrick = psLevel(pObj, "Trickster") > 0;
-        ctx.fillStyle = hasTrick ? "#ba76ff" : (isHome ? "#f5c642" : "#40d6ff");
+
+        const lastNm = String(act.name || "").split(/\s+/).pop().slice(0, 8);
+        ctx.fillStyle = act.side === "home" ? "#f5c642" : "#40d6ff";
         ctx.font = "800 10px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`${pObj.pos} ${lastNm}`, sx, sy + artW / 2 + 12);
-      };
+        ctx.fillText(`${act.pos} ${lastNm}`, sx, sy + artW / 2 + 12);
 
-      // Home XI (bottom half attacking upward)
-      for (const pObj of state.match_home.players.slice(0, 11)) {
-        const pPos = pObj.pos || "CM";
-        const hxBase = pObj.xn ?? 0.5;
-        let hyBase = 0.52 + (pObj.yn ?? 0.5) * 0.38;
-        if (["ST", "CF", "LW", "RW"].includes(pPos)) hyBase -= 0.14;
-        else if (["CAM", "LAM", "RAM"].includes(pPos)) hyBase -= 0.07;
-        else if (["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(pPos)) hyBase += 0.05;
-
-        let lanePullX = (ballXn - hxBase) * 0.18 * moveAmp;
-        let atkShiftY = (0.45 - ballYn) * 0.16 * moveAmp;
-        if (pPos === "GK") {
-          lanePullX *= 0.2;
-          atkShiftY *= 0.1;
+        if (act.badgeText) {
+          ctx.font = "900 10px Inter, sans-serif";
+          const bw = Math.min(150, ctx.measureText(act.badgeText).width + 12);
+          const bh = 16;
+          const bx = Math.max(8, Math.min(w - bw - 8, sx - bw / 2));
+          const by = Math.max(22, sy - artW / 2 - 22);
+          ctx.fillStyle = "#0b0f18";
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, 5);
+          ctx.fill();
+          ctx.strokeStyle = act.badgeColor;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = act.badgeColor;
+          ctx.fillText(act.badgeText, bx + bw / 2, by + bh / 2 + 0.5);
         }
-        const sx = Math.max(0.09, Math.min(0.91, hxBase + lanePullX)) * w;
-        const sy = Math.max(0.20, Math.min(0.92, hyBase - atkShiftY)) * h;
-        drawPlayerSprite(pObj, sx, sy, true);
       }
 
-      // Away XI (top half attacking downward)
-      for (const pObj of state.match_away.players.slice(0, 11)) {
-        const pPos = pObj.pos || "CM";
-        const axBase = 1.0 - (pObj.xn ?? 0.5);
-        let ayBase = 0.48 - (pObj.yn ?? 0.5) * 0.38;
-        if (["ST", "CF", "LW", "RW"].includes(pPos)) ayBase += 0.14;
-        else if (["CAM", "LAM", "RAM"].includes(pPos)) ayBase += 0.07;
-        else if (["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(pPos)) ayBase -= 0.05;
-
-        let lanePullX = (ballXn - axBase) * 0.18 * moveAmp;
-        let pressShiftY = (ballYn - 0.55) * 0.16 * moveAmp;
-        if (pPos === "GK") {
-          lanePullX *= 0.2;
-          pressShiftY *= 0.1;
-        }
-        const sx = Math.max(0.09, Math.min(0.91, axBase + lanePullX)) * w;
-        const sy = Math.max(0.12, Math.min(0.80, ayBase + pressShiftY)) * h;
-        drawPlayerSprite(pObj, sx, sy, false);
-      }
-
-      // Ball position (shot animation, goal in net, or live midfield build-up)
-      let ballX;
-      let ballY;
-      if (state.active_shot) {
-        const t = state.active_shot.progress;
-        const gx = state.active_shot.target_x * w;
-        const gy = state.active_shot.ev.side === "home" ? topGoal.y + topGoal.h / 2 : botGoal.y + botGoal.h / 2;
-        const sxB = state.active_shot.start_x * w;
-        const syB = state.active_shot.start_y * h;
-        const curve = state.active_shot.ev.shot_style === "finesse" ? Math.sin(t * Math.PI) * 24 : 0;
-        ballX = sxB + (gx - sxB) * t + curve;
-        ballY = syB + (gy - syB) * t;
-      } else if (state.scorer_popup) {
-        const popEv = state.scorer_popup.ev;
-        ballX = (popEv.shot_target_x ?? 0.5) * w;
-        ballY = popEv.side === "home" ? topGoal.y + topGoal.h / 2 : botGoal.y + botGoal.h / 2;
-      } else {
-        ballX = Math.max(0.12, Math.min(0.88, ballXn)) * w;
-        ballY = Math.max(0.18, Math.min(0.84, ballYn)) * h;
-      }
-
+      // Draw ball
+      const ballX = eng.ball.x * w;
+      const ballY = eng.ball.y * h;
       ctx.fillStyle = "rgba(15, 38, 22, 0.55)";
       ctx.beginPath();
       ctx.arc(ballX + 2, ballY + 3, 7, 0, Math.PI * 2);
@@ -2974,19 +3533,9 @@
       ctx.stroke();
     }
 
-    function appendGoalFeedItem(ev) {
-      const feed = document.getElementById("matchGoalsFeed");
-      if (feed.querySelector("p")) feed.innerHTML = "";
-      const teamLabel = ev.side === "home"
-        ? (state.match_home ? state.match_home.team_name : "Home")
-        : (state.match_away ? state.match_away.team_name : "Away");
-      const colorCls = ev.side === "home" ? "text-[#38c96c] border-[#38c96c]/40" : "text-[#40d6ff] border-[#40d6ff]/40";
-      const row = document.createElement("div");
-      row.className = `rounded-xl bg-[#101624] border ${colorCls} px-3 py-2 font-bold`;
-      row.textContent = `⚽ ${ev.minute}' ${ev.scorer} (${ev.ovr}) [${ev.tag}] — ${teamLabel}`;
-      feed.prepend(row);
-    }
-
+    // =========================================================================
+    // TIMED 5-STAGE WALKOUT (COUNTRY -> LEAGUE/TIER -> CLUB -> POSITION -> CARD)
+    // =========================================================================
     function renderRevealModal(nowMs) {
       const modal = document.getElementById("revealModal");
       const stage = document.getElementById("revealStageContainer");
@@ -3011,629 +3560,404 @@
         skipBtn.classList.add("hidden");
       }
 
-      if (!isWalkout || elapsedSec >= 3.9) {
+      // Under-119 cards skip walkout stages and reveal directly
+      if (!isWalkout || elapsedSec >= 4.0) {
         stage.innerHTML = `
           <canvas id="revealFinalCanvas" width="300" height="400" class="rounded-2xl shadow-2xl"></canvas>
           <p class="text-xs sm:text-sm font-bold text-[#38c96c]">Click anywhere or press SPACE to continue</p>
         `;
         renderPlayerCardCanvas(document.getElementById("revealFinalCanvas"), card, { pxSize: 9 });
-      } else if (elapsedSec < 2.2) {
-        const ringColor = card.is_sig ? "#f5c642" : "#40d6ff";
-        stage.innerHTML = `
-          <div class="relative flex flex-col items-center justify-center py-10 px-6">
-            <div class="walkout-ring w-40 h-40 rounded-full border-4 flex items-center justify-center" style="border-color:${ringColor}">
-              <div class="w-24 h-24 rounded-full border-2" style="border-color:${ringColor}"></div>
-            </div>
-            <div class="mt-5 text-2xl sm:text-4xl font-black text-[#f5c642] text-center">
-              ${card.is_sig ? "★ SIGNATURE WALKOUT! ★" : `⚡ ${card.base_ovr} OVR WALKOUT! ⚡`}
-            </div>
-            <div class="mt-2 text-base sm:text-lg font-bold text-white">${String(card.club).toUpperCase()} • ${card.pos}</div>
-          </div>
-        `;
+        return;
+      }
+
+      // 5 Timed Walkout Stages (0.8s each = 4.0s total)
+      const stages = [
+        { step: "1 / 5 • COUNTRY", value: String(card.country).toUpperCase(), sub: "NATIONALITY DETECTED", color: "#40d6ff" },
+        { step: "2 / 5 • TIER / EDITION", value: String(card.tier || "BASE").toUpperCase(), sub: `${card.base_ovr} BASE OVR`, color: "#ba76ff" },
+        { step: "3 / 5 • CLUB", value: String(card.club).toUpperCase(), sub: "CLUB CREST LOCKED", color: "#f5c642" },
+        { step: "4 / 5 • POSITION", value: String(card.pos).toUpperCase(), sub: "PITCH ROLE CONFIRMED", color: "#38c96c" },
+        { step: "5 / 5 • WALKOUT", value: `${card.base_ovr} ${card.pos}`, sub: "UNVEILING PLAYER CARD...", color: "#ff758a" },
+      ];
+      const idx = Math.min(4, Math.floor(elapsedSec / 0.8));
+      const cur = stages[idx];
+
+      stage.innerHTML = `
+        <div class="relative w-64 h-64 rounded-full border-4 flex flex-col items-center justify-center text-center p-5 bg-[#121828] shadow-2xl" style="border-color:${cur.color}">
+          <div class="walkout-ring absolute inset-0 rounded-full border-2 pointer-events-none" style="border-color:${cur.color}"></div>
+          <span class="text-xs font-black tracking-widest uppercase text-[#94a0b8]">${cur.step}</span>
+          <span class="mt-2 text-2xl sm:text-3xl font-black tracking-tight break-words max-w-full" style="color:${cur.color}">${cur.value}</span>
+          <span class="mt-2 text-[11px] font-bold uppercase text-[#dce4f2]">${cur.sub}</span>
+        </div>
+        <p class="text-xs text-[#94a0b8]">Click anywhere or press SPACE to skip walkout</p>
+      `;
+    }
+
+    function advanceRevealQueue(skipAll = false) {
+      if (skipAll) {
+        state.reveal_queue = [];
+        state.active_reveal = null;
+        renderRevealModal(performance.now());
+        return;
+      }
+      if (state.reveal_queue.length > 0) {
+        state.active_reveal = state.reveal_queue.shift();
+        state.reveal_start_ms = performance.now();
+        renderRevealModal(state.reveal_start_ms);
       } else {
-        stage.innerHTML = `
-          <div class="flex flex-col items-center space-y-3">
-            <canvas id="walkoutZoomCanvas" width="225" height="225" class="rounded-2xl border-2 border-[#f5c642] bg-[#121620]"></canvas>
-            <div class="text-2xl sm:text-4xl font-black text-[#f5c642]">${String(card.name).toUpperCase()}</div>
-          </div>
-        `;
-        const zCanvas = document.getElementById("walkoutZoomCanvas");
-        const zCtx = zCanvas.getContext("2d");
-        drawPixelPortraitOnCanvas(zCtx, 0, 0, 15, card.tpl, card.kit_c, card.acc_c, card.hair, card.skin);
-        if (card.is_sig) {
-          drawAutographOnArt(zCtx, 0, 0, 225, 225, card.name);
-        }
+        state.active_reveal = null;
+        renderRevealModal(performance.now());
       }
     }
 
-    function openSaveModal() {
-      persistLocalStorage();
-      const code = encodeSaveCode(collectSavePayload());
-      document.getElementById("saveCodeTextarea").value = code;
-      document.getElementById("saveModalSummary").textContent =
-        `Current: ${state.collection.length} Cards | ${state.fc_points} FC | ${state.shards} Shards | ${state.drafts} Drafts | AI:${rankPointsToDivision(state.vs_ai_rp)} | H2H:${rankPointsToDivision(state.h2h_rp)}`;
-      document.getElementById("saveModalStatus").textContent = state.save_status_msg;
-      document.getElementById("saveCodeModal").classList.remove("hidden");
-    }
-
-    function showToast(msg, isError = false) {
-      const banner = document.getElementById("toastBanner");
-      const inner = document.getElementById("toastInner");
-      const text = document.getElementById("toastText");
-      text.textContent = msg;
-      inner.className = `rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold border flex items-center justify-between gap-3 ${
-        isError
-          ? "bg-[#3a161c] border-[#e14c4c] text-[#ffb8be]"
-          : "bg-[#142c20] border-[#38c96c] text-[#c7f9d9]"
-      }`;
-      banner.classList.remove("hidden");
-    }
-
+    // =========================================================================
+    // MASTER RENDER & EVENT WIRING
+    // =========================================================================
     function renderAll() {
       const isStart = state.view_mode === "start";
       document.getElementById("topHud").classList.toggle("hidden", isStart);
+      document.getElementById("view-start").classList.toggle("hidden", !isStart);
 
-      const views = ["start", "draft", "signature", "collection", "shop", "squad", "ranked"];
-      for (const v of views) {
-        document.getElementById(`view-${v}`).classList.toggle("hidden", state.view_mode !== v);
+      const tabs = ["draft", "signature", "collection", "shop", "squad", "ranked"];
+      for (const t of tabs) {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", state.view_mode !== t);
       }
 
       if (isStart) {
         renderStartScreen();
-      } else {
-        renderHud();
-        if (state.view_mode === "draft") renderDraftTab();
-        else if (state.view_mode === "signature") renderSignatureTab();
-        else if (state.view_mode === "collection") renderCollectionTab();
-        else if (state.view_mode === "shop") renderShopTab();
-        else if (state.view_mode === "squad") renderSquadTab();
-        else if (state.view_mode === "ranked") renderRankedTab();
+        return;
+      }
+
+      renderHud();
+      if (state.view_mode === "draft") renderDraftTab();
+      else if (state.view_mode === "signature") renderSignatureTab();
+      else if (state.view_mode === "collection") renderCollectionTab();
+      else if (state.view_mode === "shop") renderShopTab();
+      else if (state.view_mode === "squad") renderSquadTab();
+      else if (state.view_mode === "ranked") {
+        renderRankedTab();
+        renderMatchPitchCanvas();
       }
     }
 
-    // =========================================================================
-    // EVENT BINDINGS & MAIN LOOP
-    // =========================================================================
-    document.getElementById("btnDismissToast").addEventListener("click", () => {
-      document.getElementById("toastBanner").classList.add("hidden");
-    });
-
-    document.getElementById("btnEnterSim").addEventListener("click", () => {
-      state.view_mode = "draft";
-      renderAll();
-    });
-
-    document.querySelectorAll(".jump-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.view_mode = btn.dataset.jump;
-        if (state.view_mode === "ranked") state.ranked_screen_mode = "slide";
+    function bindEvents() {
+      document.getElementById("btnEnterSim").addEventListener("click", () => {
+        state.view_mode = "draft";
         renderAll();
       });
-    });
 
-    document.querySelectorAll(".nav-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.view_mode = btn.dataset.tab;
-        if (state.view_mode === "ranked") state.ranked_screen_mode = "slide";
+      document.querySelectorAll(".jump-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.view_mode = btn.dataset.jump;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.view_mode = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      // Draft controls
+      document.querySelectorAll(".draft-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.draft_mode = btn.dataset.draftMode;
+          persistLocalStorage();
+          renderAll();
+        });
+      });
+
+      document.getElementById("btnOpen1Draft").addEventListener("click", () => openDrafts(1));
+      document.getElementById("btnOpen10Drafts").addEventListener("click", () => openDrafts(10));
+
+      document.getElementById("btnBankTransferDraft").addEventListener("click", () => {
+        state.fc_points += BANK_TRANSFER_FC;
+        state.recent_feed.unshift(`[BANK] Transferred HK$${BANK_TRANSFER_HKD} → +${BANK_TRANSFER_FC} FC Points!`);
+        state.recent_feed = state.recent_feed.slice(0, 40);
+        persistLocalStorage();
         renderAll();
       });
-    });
 
-    document.getElementById("btnOpenSaveModal").addEventListener("click", openSaveModal);
-    document.getElementById("btnCloseSaveModalX").addEventListener("click", () => {
-      document.getElementById("saveCodeModal").classList.add("hidden");
-    });
-    document.getElementById("btnModalClose").addEventListener("click", () => {
-      document.getElementById("saveCodeModal").classList.add("hidden");
-    });
+      document.getElementById("btnBuyDrafts").addEventListener("click", () => {
+        if (state.fc_points >= 300) {
+          state.fc_points -= 300;
+          state.drafts += 10;
+          state.recent_feed.unshift("[+] Exchanged 300 FC Points for +10 Drafts!");
+          state.recent_feed = state.recent_feed.slice(0, 40);
+        } else {
+          state.recent_feed.unshift("[!] Need 300 FC Points. Use Bank Transfer (HK$30 → 300 FC)!");
+        }
+        persistLocalStorage();
+        renderAll();
+      });
 
-    document.getElementById("btnModalCopyCode").addEventListener("click", async () => {
-      persistLocalStorage();
-      const code = encodeSaveCode(collectSavePayload());
-      const ta = document.getElementById("saveCodeTextarea");
-      ta.value = code;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(code);
-          document.getElementById("saveModalStatus").textContent = "Save code copied to clipboard!";
+      document.getElementById("btnBuyRankTokenDraft").addEventListener("click", () => {
+        if (state.fc_points < RANK_UP_FC_COST) return;
+        state.fc_points -= RANK_UP_FC_COST;
+        state.rank_tokens += 1;
+        state.recent_feed.unshift(`[+] Bought 1 Rank Token for ${RANK_UP_FC_COST} FC!`);
+        state.recent_feed = state.recent_feed.slice(0, 40);
+        persistLocalStorage();
+        renderAll();
+      });
+
+      // Signature Box controls
+      document.getElementById("btnSigDraw").addEventListener("click", () => {
+        const sigEntry = SIGNATURE_LEGENDS[state.selected_sig_idx];
+        const box = state.sig_boxes[state.selected_sig_idx];
+        const unclaimed = box.slots.filter((s) => !s.claimed);
+        if (!unclaimed.length) {
+          state.sig_status_msg = "[!] Box completed! Click Reset Box to draw again.";
+          renderAll();
           return;
         }
-      } catch (_err) {
-        // Fallback below
-      }
-      ta.focus();
-      ta.select();
-      document.execCommand("copy");
-      document.getElementById("saveModalStatus").textContent = "Save code selected & copied!";
-    });
-
-    document.getElementById("btnModalPasteCode").addEventListener("click", async () => {
-      const ta = document.getElementById("saveCodeTextarea");
-      ta.focus();
-      try {
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          const clipText = await navigator.clipboard.readText();
-          if (clipText && clipText.trim()) {
-            ta.value = clipText.trim();
-            document.getElementById("saveModalStatus").textContent = "Pasted clipboard contents into Save Code box.";
-            return;
-          }
+        const cost = SIGNATURE_BOX_COSTS[Math.min(box.draws_done, SIGNATURE_BOX_COSTS.length - 1)];
+        if (state.fc_points < cost) {
+          state.sig_status_msg = `[!] Need ${cost} FC Points! Click 'HK$30 → 300 FC' to top up.`;
+          renderAll();
+          return;
         }
-      } catch (_err) {
-        // Fallback to manual paste
-      }
-      document.getElementById("saveModalStatus").textContent = "[!] Press Ctrl+V / Cmd+V inside the box to paste your CD1: code.";
-    });
 
-    document.getElementById("btnModalLoadCode").addEventListener("click", () => {
-      const raw = document.getElementById("saveCodeTextarea").value;
-      const { data, error } = decodeSaveCode(raw);
-      if (error || !data) {
-        document.getElementById("saveModalStatus").textContent = error;
-        return;
-      }
-      applySaveData(data, "CD1 Save Code");
-      document.getElementById("saveCodeModal").classList.add("hidden");
-      showToast(state.save_status_msg, false);
-      renderAll();
-    });
+        state.fc_points -= cost;
+        box.draws_done += 1;
+        const picked = weightedChoice(unclaimed, unclaimed.map((s) => s.weight));
+        picked.claimed = true;
 
-    // Draft actions
-    document.querySelectorAll(".draft-mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.draft_mode = btn.dataset.draftMode;
+        if (picked.type === "signature") {
+          box.won_signature = true;
+          const card = buildSignatureCard(nextUid(), sigEntry);
+          state.collection.push(card);
+          state.reveal_queue.push(card);
+          state.sig_status_msg = `✍ SIGNATURE REVEALED! ${card.name} (${card.pos}, ${card.base_ovr}) won for ${cost} FC!`;
+        } else if (picked.type === "rank_token") {
+          state.rank_tokens += picked.amount;
+          state.sig_status_msg = `Won ${picked.label} for ${cost} FC (Card remains '?').`;
+        } else {
+          state.drafts += picked.amount;
+          state.sig_status_msg = `Won ${picked.label} for ${cost} FC (Card remains '?').`;
+        }
+
         persistLocalStorage();
         renderAll();
       });
-    });
-    document.getElementById("btnOpen1Draft").addEventListener("click", () => openDrafts(1));
-    document.getElementById("btnOpen10Drafts").addEventListener("click", () => openDrafts(10));
-    document.getElementById("btnBankTransferDraft").addEventListener("click", () => {
-      state.fc_points += BANK_TRANSFER_FC;
-      state.recent_feed.unshift(`[BANK] Transferred HK$${BANK_TRANSFER_HKD} (Bank: ∞ HKD) → +${BANK_TRANSFER_FC} FC Points!`);
-      persistLocalStorage();
-      renderAll();
-    });
-    document.getElementById("btnBuyDrafts").addEventListener("click", () => {
-      if (state.fc_points >= 300) {
-        state.fc_points -= 300;
-        state.drafts += 10;
-        state.recent_feed.unshift("[+] Exchanged 300 FC Points for +10 Drafts!");
-      } else {
-        state.recent_feed.unshift("[!] Need 300 FC Points. Click Bank Transfer (HK$30 → +300 FC).");
-      }
-      persistLocalStorage();
-      renderAll();
-    });
-    document.getElementById("btnBuyRankTokenDraft").addEventListener("click", () => {
-      if (state.fc_points >= RANK_UP_FC_COST) {
-        state.fc_points -= RANK_UP_FC_COST;
-        state.rank_tokens += 1;
-        state.recent_feed.unshift(`[+] Bought +1 Rank-Up Token for ${RANK_UP_FC_COST} FC!`);
+
+      document.getElementById("btnSigReset").addEventListener("click", () => {
+        state.sig_boxes[state.selected_sig_idx] = createBoxState();
+        state.sig_status_msg = `Reset ${SIGNATURE_LEGENDS[state.selected_sig_idx][0]} box (Card remains '?').`;
         persistLocalStorage();
         renderAll();
-      }
-    });
+      });
 
-    // Signature Box actions
-    document.getElementById("btnSigBank").addEventListener("click", () => {
-      state.fc_points += BANK_TRANSFER_FC;
-      state.sig_status_msg = `[BANK] Transferred HK$${BANK_TRANSFER_HKD} → +${BANK_TRANSFER_FC} FC Points!`;
-      persistLocalStorage();
-      renderAll();
-    });
-    document.getElementById("btnSigReset").addEventListener("click", () => {
-      state.sig_boxes[state.selected_sig_idx] = createBoxState();
-      state.sig_status_msg = "Reset Signature Box! Identity hidden ('?') until won.";
-      persistLocalStorage();
-      renderAll();
-    });
-    document.getElementById("btnSigDraw").addEventListener("click", () => {
-      const box = state.sig_boxes[state.selected_sig_idx];
-      const available = box.slots.filter((s) => !s.claimed);
-      if (!available.length) {
-        state.sig_status_msg = "Box complete! Reset Box to draw again.";
-        renderAll();
-        return;
-      }
-      const cost = SIGNATURE_BOX_COSTS[Math.min(box.draws_done, SIGNATURE_BOX_COSTS.length - 1)];
-      if (state.fc_points < cost) {
-        state.sig_status_msg = `[!] Need ${cost} FC Points. Click HK$30 → 300 FC!`;
-        renderAll();
-        return;
-      }
-      state.fc_points -= cost;
-      box.draws_done += 1;
-      const chosen = weightedChoice(available, available.map((s) => s.weight));
-      chosen.claimed = true;
-
-      if (chosen.type === "signature") {
-        box.won_signature = true;
-        const sigEntry = SIGNATURE_LEGENDS[state.selected_sig_idx];
-        const sigCard = buildSignatureCard(nextUid(), sigEntry);
-        state.collection.push(sigCard);
-        state.reveal_queue.push(sigCard);
-        state.sig_status_msg = `★ SIGNATURE REVEALED! You won ${sigCard.name} (${sigCard.club})!`;
-        state.recent_feed.unshift(`✍ SIGNATURE BOX HIT: ${sigCard.name} (${sigCard.club})!`);
-      } else if (chosen.type === "rank_token") {
-        state.rank_tokens += chosen.amount;
-        state.sig_status_msg = `Won ${chosen.label} from Signature Box!`;
-        state.recent_feed.unshift(`★ Signature Box: ${chosen.label}`);
-      } else {
-        state.drafts += chosen.amount;
-        state.sig_status_msg = `Won ${chosen.label} from Signature Box!`;
-        state.recent_feed.unshift(`★ Signature Box: ${chosen.label}`);
-      }
-      persistLocalStorage();
-      renderAll();
-    });
-
-    // Collection pagination & tokens
-    document.querySelectorAll(".col-filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.col_session = btn.dataset.colFilter;
-        state.col_page = 0;
+      document.getElementById("btnSigBank").addEventListener("click", () => {
+        state.fc_points += BANK_TRANSFER_FC;
+        state.sig_status_msg = `[BANK] Transferred HK$${BANK_TRANSFER_HKD} → +${BANK_TRANSFER_FC} FC Points!`;
+        persistLocalStorage();
         renderAll();
       });
-    });
-    document.getElementById("btnColBuyToken").addEventListener("click", () => {
-      if (state.fc_points >= RANK_UP_FC_COST) {
+
+      // Collection controls
+      document.querySelectorAll(".col-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.col_session = btn.dataset.colFilter;
+          state.col_page = 0;
+          renderAll();
+        });
+      });
+
+      document.getElementById("btnColBuyToken").addEventListener("click", () => {
+        if (state.fc_points < RANK_UP_FC_COST) return;
         state.fc_points -= RANK_UP_FC_COST;
         state.rank_tokens += 1;
         persistLocalStorage();
         renderAll();
-      }
-    });
-    document.getElementById("btnColPrev").addEventListener("click", () => {
-      state.col_page = Math.max(0, state.col_page - 1);
-      renderAll();
-    });
-    document.getElementById("btnColNext").addEventListener("click", () => {
-      state.col_page += 1;
-      renderAll();
-    });
+      });
 
-    // Shard Shop pagination
-    document.getElementById("btnShopPrev").addEventListener("click", () => {
-      state.shop_page = Math.max(0, state.shop_page - 1);
-      renderAll();
-    });
-    document.getElementById("btnShopNext").addEventListener("click", () => {
-      state.shop_page += 1;
-      renderAll();
-    });
+      document.getElementById("btnColPrev").addEventListener("click", () => {
+        state.col_page = Math.max(0, state.col_page - 1);
+        renderAll();
+      });
 
-    // Squad actions
-    document.getElementById("btnSquadPrev").addEventListener("click", () => {
-      state.squad_list_page = Math.max(0, state.squad_list_page - 1);
-      renderAll();
-    });
-    document.getElementById("btnSquadNext").addEventListener("click", () => {
-      state.squad_list_page += 1;
-      renderAll();
-    });
-    document.getElementById("btnSquadClearSlot").addEventListener("click", () => {
-      if (state.lineup_map[state.selected_slot_idx] !== undefined) {
-        delete state.lineup_map[state.selected_slot_idx];
-        state.squad_msg = `Cleared slot ${state.selected_slot_idx + 1} (${getLocalXiCount()}/11).`;
+      document.getElementById("btnColNext").addEventListener("click", () => {
+        state.col_page += 1;
+        renderAll();
+      });
+
+      // Shard Shop pagination
+      document.getElementById("btnShopPrev").addEventListener("click", () => {
+        state.shop_page = Math.max(0, state.shop_page - 1);
+        renderAll();
+      });
+
+      document.getElementById("btnShopNext").addEventListener("click", () => {
+        state.shop_page += 1;
+        renderAll();
+      });
+
+      // Squad controls
+      document.getElementById("btnSquadPrev").addEventListener("click", () => {
+        state.squad_list_page = Math.max(0, state.squad_list_page - 1);
+        renderAll();
+      });
+
+      document.getElementById("btnSquadNext").addEventListener("click", () => {
+        state.squad_list_page += 1;
+        renderAll();
+      });
+
+      document.getElementById("btnSquadClearSlot").addEventListener("click", () => {
+        const slots = FORMATIONS[state.selected_formation];
+        const sLbl = slots[state.selected_slot_idx][0];
+        if (state.lineup_map[state.selected_slot_idx] !== undefined) {
+          delete state.lineup_map[state.selected_slot_idx];
+          state.squad_msg = `Cleared ${sLbl} slot (${getLocalXiCount()}/11).`;
+        } else {
+          state.squad_msg = `${sLbl} is already empty.`;
+        }
         persistLocalStorage();
         renderAll();
-      }
-    });
-    document.getElementById("btnSquadAutoFill").addEventListener("click", () => {
-      const slots = FORMATIONS[state.selected_formation];
-      const byId = getCollectionById();
-      const sorted = [...state.collection].sort((a, b) => {
-        if (Boolean(b.is_sig) !== Boolean(a.is_sig)) return (b.is_sig ? 1 : 0) - (a.is_sig ? 1 : 0);
-        return effectiveOvr(b) - effectiveOvr(a);
       });
-      const usedUids = new Set();
-      const usedNames = new Set();
-      const nextLineup = {};
 
-      slots.forEach(([sLbl, prefs], sIdx) => {
-        let bestCard = null;
-        let bestScore = -1e9;
-        for (const c of sorted) {
-          if (usedUids.has(c.uid) || usedNames.has(c.name)) continue;
-          const [adj, tax] = postTaxOvr(c, sLbl);
-          const prefBonus = prefs.includes(c.pos) ? 20 : 0;
-          const score = adj * 10 - tax * 12 + prefBonus;
-          if (score > bestScore) {
-            bestScore = score;
-            bestCard = c;
+      document.getElementById("btnSquadAutoFill").addEventListener("click", () => {
+        const slots = FORMATIONS[state.selected_formation];
+        const usedUids = new Set();
+        const usedNames = new Set();
+        const sorted = [...state.collection].sort((a, b) => effectiveOvr(b) - effectiveOvr(a));
+
+        for (let sIdx = 0; sIdx < slots.length; sIdx++) {
+          const [sLbl] = slots[sIdx];
+          let bestCard = null;
+          let bestScore = -999999;
+          for (const c of sorted) {
+            if (usedUids.has(c.uid) || usedNames.has(c.name)) continue;
+            const [adj] = postTaxOvr(c, sLbl);
+            if (adj > bestScore) {
+              bestScore = adj;
+              bestCard = c;
+            }
+          }
+          if (bestCard) {
+            state.lineup_map[sIdx] = bestCard.uid;
+            usedUids.add(bestCard.uid);
+            usedNames.add(bestCard.name);
           }
         }
-        if (bestCard) {
-          nextLineup[sIdx] = bestCard.uid;
-          usedUids.add(bestCard.uid);
-          usedNames.add(bestCard.name);
-        }
+        state.squad_msg = `Auto-filled ${getLocalXiCount()}/11 slots (Squad OVR ${computeSquadOvr()}).`;
+        persistLocalStorage();
+        renderAll();
       });
 
-      state.lineup_map = nextLineup;
-      state.squad_msg = `Auto-filled ${Object.keys(nextLineup).length}/11 unique players (${state.selected_formation}) • OVR ${computeSquadOvr()}.`;
-      persistLocalStorage();
-      renderAll();
-    });
+      // Ranked slider & arena controls
+      document.getElementById("btnSlideVsAi").addEventListener("click", () => {
+        state.ranked_mode = "vs_ai";
+        renderAll();
+      });
 
-    // Ranked Sliding & Arena controls
-    document.getElementById("btnSlideVsAi").addEventListener("click", () => {
-      state.ranked_mode = "vs_ai";
-      renderAll();
-    });
-    document.getElementById("btnSlideH2h").addEventListener("click", () => {
-      state.ranked_mode = "h2h";
-      renderAll();
-    });
-    document.getElementById("cardModeVsAi").addEventListener("click", () => {
-      state.ranked_mode = "vs_ai";
-      state.ranked_screen_mode = "arena";
-      state.room_status_msg = `Entered VS AI (${rankPointsToDivision(state.vs_ai_rp)}). Click Start a Match.`;
-      renderAll();
-    });
-    document.getElementById("btnEnterVsAi").addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.ranked_mode = "vs_ai";
-      state.ranked_screen_mode = "arena";
-      state.room_status_msg = `Entered VS AI (${rankPointsToDivision(state.vs_ai_rp)}). Click Start a Match.`;
-      renderAll();
-    });
-    document.getElementById("cardModeH2h").addEventListener("click", () => {
-      state.ranked_mode = "h2h";
-      state.ranked_screen_mode = "arena";
-      state.room_status_msg = `Entered Head to Head (${rankPointsToDivision(state.h2h_rp)}). 0 penalty before match start.`;
-      renderAll();
-    });
-    document.getElementById("btnEnterH2h").addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.ranked_mode = "h2h";
-      state.ranked_screen_mode = "arena";
-      state.room_status_msg = `Entered Head to Head (${rankPointsToDivision(state.h2h_rp)}). 0 penalty before match start.`;
-      renderAll();
-    });
+      document.getElementById("btnSlideH2h").addEventListener("click", () => {
+        state.ranked_mode = "h2h";
+        renderAll();
+      });
 
-    document.getElementById("btnBackToModes").addEventListener("click", () => {
-      clearMatchPreview("Returned to mode selector (0 loss penalty).");
-      state.ranked_screen_mode = "slide";
-      renderAll();
-    });
-
-    document.getElementById("btnStartMatch").addEventListener("click", triggerStartMatch);
-
-    document.getElementById("btnHostH2hRoom").addEventListener("click", () => {
-      if (state.ranked_mode !== "h2h") return;
-      const code = generateRoomCode();
-      const customLabel = document.getElementById("inputRoomHostLabel").value.trim();
-      state.h2h_room = {
-        code,
-        role: "host",
-        peerName: customLabel || "Challenger XI",
-        peerOvr: Math.max(114, Math.min(124, computeSquadOvr() + (Math.floor(Math.random() * 3) - 1))),
+      const openAiArena = () => {
+        state.ranked_mode = "vs_ai";
+        state.ranked_screen_mode = "arena";
+        state.room_status_msg = `VS AI (${rankPointsToDivision(state.vs_ai_rp)}) ready. Click Start a Match.`;
+        renderAll();
       };
-      state.room_status_msg = `Created H2H Room [${code}]. Share code or click Start a Match / 配對 Match.`;
-      renderAll();
-    });
 
-    document.getElementById("btnJoinRoomCode").addEventListener("click", () => {
-      if (state.ranked_mode !== "h2h") return;
-      const code = document.getElementById("inputRoomCode").value.trim().toUpperCase();
-      if (code.length < 4) {
-        state.room_status_msg = "[!] Enter a 4–6 character room code first.";
+      const openH2hArena = () => {
+        state.ranked_mode = "h2h";
+        state.ranked_screen_mode = "arena";
+        state.room_status_msg = `Head to Head (${rankPointsToDivision(state.h2h_rp)}) ready. Host or Join a room.`;
         renderAll();
-        return;
-      }
-      const label = document.getElementById("inputRoomHostLabel").value.trim();
-      state.h2h_room = {
-        code,
-        role: "client",
-        peerName: label || `Room ${code} Host`,
-        peerOvr: Math.max(114, Math.min(124, computeSquadOvr() + (Math.floor(Math.random() * 3) - 1))),
       };
-      state.room_status_msg = `Joined H2H Room [${code}] vs ${state.h2h_room.peerName}. Click Start a Match!`;
-      renderAll();
-    });
 
-    document.getElementById("btnLeaveH2hRoom").addEventListener("click", () => {
-      clearMatchPreview("Left H2H room (0 loss penalty before match start).");
-      state.h2h_room = null;
-      renderAll();
-    });
+      document.getElementById("cardModeVsAi").addEventListener("click", openAiArena);
+      document.getElementById("btnEnterVsAi").addEventListener("click", (e) => {
+        e.stopPropagation();
+        openAiArena();
+      });
 
-    document.getElementById("btnPairMatch").addEventListener("click", () => {
-      const sqOvr = computeSquadOvr();
-      if (!buildLocalTeam(sqOvr)) {
-        state.room_status_msg = `[!] Need all 11 players in Squad (${getLocalXiCount()}/11) to pair a match.`;
+      document.getElementById("cardModeH2h").addEventListener("click", openH2hArena);
+      document.getElementById("btnEnterH2h").addEventListener("click", (e) => {
+        e.stopPropagation();
+        openH2hArena();
+      });
+
+      document.getElementById("btnBackToModes").addEventListener("click", () => {
+        clearMatchPreview("Returned to Division Rivals mode selector.");
+        state.ranked_screen_mode = "slide";
         renderAll();
-        return;
-      }
-      if (state.ranked_mode === "h2h") {
-        const code = generateRoomCode();
-        const peerOvr = Math.max(114, Math.min(124, sqOvr + (Math.floor(Math.random() * 3) - 1)));
-        state.h2h_room = { code, role: "host", peerName: "Matched Rival XI", peerOvr };
-        const awayTeam = buildAiOpponentSquad(peerOvr, state.h2h_rp, state.selected_formation);
-        awayTeam.team_name = "Matched Rival XI";
-        awayTeam.squad_ovr = peerOvr;
-        beginMatch(buildLocalTeam(sqOvr), awayTeam, "h2h");
-        state.room_status_msg = `配對 Matched H2H [${code}] vs Matched Rival XI (${peerOvr} OVR)!`;
-      } else {
-        const awayTeam = buildAiOpponentSquad(sqOvr, state.vs_ai_rp, state.selected_formation);
-        beginMatch(buildLocalTeam(sqOvr), awayTeam, "vs_ai");
-        state.room_status_msg = `配對 Matched VS AI (${awayTeam.squad_ovr} OVR)!`;
-      }
-      renderAll();
-    });
+      });
 
-    document.getElementById("btnClearMatch").addEventListener("click", () => {
-      clearMatchPreview("Cleared pitch & match preview (0 loss penalty).");
-      renderAll();
-    });
-
-    document.getElementById("btnPlay18s").addEventListener("click", () => {
-      const sqOvr = computeSquadOvr();
-      if (!buildLocalTeam(sqOvr)) {
-        state.room_status_msg = `[!] Need all 11 players in Squad (${getLocalXiCount()}/11) to run Play 18s.`;
-        renderAll();
-        return;
-      }
-      if (state.match_phase === "idle" || !state.match_home || !state.match_away) {
+      document.getElementById("btnStartMatch").addEventListener("click", () => {
         triggerStartMatch();
-        return;
-      }
-      if (state.match_phase === "h1") {
-        state.match_elapsed = Math.min(9.0, state.match_elapsed + 4.5);
-      } else if (state.match_phase === "h2") {
-        state.match_elapsed = Math.min(18.0, state.match_elapsed + 4.5);
-      }
-      state.room_status_msg = "Fast-forwarded match action (+4.5s).";
-      renderAll();
-    });
+      });
 
-    // Reveal modal click/space advance
-    document.getElementById("revealModal").addEventListener("click", () => {
-      if (!state.active_reveal) return;
-      const card = state.active_reveal;
-      const elapsedSec = (performance.now() - state.reveal_start_ms) / 1000;
-      if ((card.base_ovr >= 119 || card.is_sig) && elapsedSec < 3.9) {
-        state.reveal_start_ms = performance.now() - 4000;
-        renderRevealModal(performance.now());
-        return;
-      }
-      state.active_reveal = state.reveal_queue.shift() || null;
-      state.reveal_start_ms = performance.now();
-      renderRevealModal(performance.now());
-    });
+      document.getElementById("btnClearMatch").addEventListener("click", () => {
+        clearMatchPreview("Cleared match pitch.");
+        document.getElementById("matchGoalsFeed").innerHTML = `<p class="text-[#94a0b8]">No match action yet — click Start a Match!</p>`;
+        renderAll();
+      });
 
-    document.getElementById("btnSkipRevealQueue").addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.reveal_queue = [];
-      state.active_reveal = null;
-      renderRevealModal(performance.now());
-    });
+      document.getElementById("btnHostH2hRoom").addEventListener("click", () => {
+        const code = generateRoomCode();
+        state.h2h_room = {
+          code,
+          role: "host",
+          peerName: "Rival Challenger XI",
+          peerOvr: Math.max(114, Math.min(124, computeSquadOvr())),
+        };
+        state.room_status_msg = `Hosted H2H Room [${code}]! Click Start a Match when ready.`;
+        renderAll();
+      });
 
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && state.active_reveal) {
-        e.preventDefault();
-        document.getElementById("revealModal").click();
-      }
-    });
+      document.getElementById("btnJoinRoomCode").addEventListener("click", () => {
+        const rawCode = (document.getElementById("inputRoomCode").value || "").trim().toUpperCase();
+        if (rawCode.length < 4) {
+          state.room_status_msg = "[!] Enter a valid room code (4–6 characters) or click Host Room.";
+          renderAll();
+          return;
+        }
+        state.h2h_room = {
+          code: rawCode,
+          role: "guest",
+          peerName: `Host [${rawCode}] XI`,
+          peerOvr: Math.max(114, Math.min(124, computeSquadOvr() + (Math.floor(Math.random() * 3) - 1))),
+        };
+        state.room_status_msg = `Joined H2H Room [${rawCode}] vs ${state.h2h_room.peerName}!`;
+        renderAll();
+      });
+
+      // Reveal modal interactions
+      document.getElementById("revealModal").addEventListener("click", (e) => {
+        if (e.target.id === "btnSkipRevealQueue") return;
+        advanceRevealQueue(false);
+      });
+
+      document.getElementById("btnSkipRevealQueue").addEventListener("click", (e) => {
+        e.stopPropagation();
+        advanceRevealQueue(true);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (state.active_reveal && (e.code === "Space" || e.key === " ")) {
+          e.preventDefault();
+          advanceRevealQueue(false);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (state.view_mode === "ranked") renderRankedTab();
+      });
+    }
 
     // =========================================================================
-    // SIMULATION TICK LOOP (18s Total Match: 9s H1 + 3s HT + 9s H2 + 1.5s Goal Pause)
+    // MAIN ANIMATION LOOP
     // =========================================================================
     let lastFrameTime = performance.now();
-    let lastHudSyncTime = 0;
-
-    function applyMatchRankDeltaIfNeeded() {
-      if (state.rank_delta_applied) return;
-      state.rank_delta_applied = true;
-      let delta = 0;
-      if (state.home_score > state.away_score) delta = 3;
-      else if (state.home_score === state.away_score) delta = 1;
-      else delta = -2;
-
-      state.last_rank_delta = delta;
-      if (state.match_mode_active === "h2h") {
-        state.h2h_rp = Math.max(0, state.h2h_rp + delta);
-        const divNow = rankPointsToDivision(state.h2h_rp);
-        state.room_status_msg = `FT ${state.home_score}-${state.away_score} • H2H ${delta > 0 ? `+${delta}` : delta} pts → ${divNow} (${state.h2h_rp} pts)`;
-      } else {
-        state.vs_ai_rp = Math.max(0, state.vs_ai_rp + delta);
-        const divNow = rankPointsToDivision(state.vs_ai_rp);
-        state.room_status_msg = `FT ${state.home_score}-${state.away_score} • VS AI ${delta > 0 ? `+${delta}` : delta} pts → ${divNow} (${state.vs_ai_rp} pts)`;
-      }
-      persistLocalStorage();
-      renderHud();
-      renderRankedTab();
-    }
-
-    function openGoalPopup(ev) {
-      state.scorer_popup = { ev, timer: 1.5 };
-      const modal = document.getElementById("goalScorerModal");
-      const teamName = ev.side === "home"
-        ? (state.match_home ? state.match_home.team_name : "Home")
-        : (state.match_away ? state.match_away.team_name : "Away");
-      document.getElementById("goalModalMinute").textContent = `⚽ ${ev.minute}' GOAL! (${teamName})`;
-      document.getElementById("goalModalScorer").textContent = `${ev.scorer} (${ev.pos} • ${ev.ovr} OVR)`;
-      document.getElementById("goalModalPlaystyle").textContent = `PlayStyle / Move: ${ev.tag}`;
-      document.getElementById("goalModalCountdown").textContent = "Match Paused: 1.5s";
-      renderPlayerCardCanvas(document.getElementById("goalScorerCardCanvas"), ev.scorer_card, { pxSize: 9 });
-      modal.classList.remove("hidden");
-    }
-
-    function updateMatchSimulation(dt) {
-      if (state.match_phase === "idle" || !state.match_home || !state.match_away) return;
-
-      // 1.5s Scorer Card Pop-out Pause
-      if (state.scorer_popup) {
-        state.scorer_popup.timer -= dt;
-        const rem = Math.max(0, state.scorer_popup.timer);
-        document.getElementById("goalModalCountdown").textContent = `Match Paused: ${rem.toFixed(1)}s`;
-        if (state.scorer_popup.timer <= 0) {
-          state.scorer_popup = null;
-          document.getElementById("goalScorerModal").classList.add("hidden");
-        }
-        return;
-      }
-
-      // Active Shot Flight
-      if (state.active_shot) {
-        state.active_shot.progress += dt * 2.4;
-        if (state.active_shot.progress >= 1.0) {
-          const ev = state.active_shot.ev;
-          state.active_shot = null;
-          if (ev.side === "home") state.home_score += 1;
-          else state.away_score += 1;
-          appendGoalFeedItem(ev);
-          openGoalPopup(ev);
-        }
-        return;
-      }
-
-      if (state.match_phase === "h1" || state.match_phase === "h2") {
-        state.match_elapsed += dt;
-        const simMin = state.match_phase === "h1"
-          ? Math.max(1, Math.min(45, Math.floor(state.match_elapsed * 5)))
-          : Math.max(46, Math.min(90, Math.floor(state.match_elapsed * 5)));
-
-        for (const ev of state.match_events) {
-          if (state.announced_goals.includes(ev)) continue;
-          const inHalf = (state.match_phase === "h1" && ev.minute <= 45) || (state.match_phase === "h2" && ev.minute > 45);
-          if (inHalf && simMin >= ev.minute) {
-            state.announced_goals.push(ev);
-            const startX = 0.34 + Math.random() * 0.32;
-            const startY = ev.side === "home" ? 0.28 : 0.72;
-            state.active_shot = {
-              ev,
-              progress: 0,
-              start_x: startX,
-              start_y: startY,
-              target_x: ev.shot_target_x ?? 0.5,
-            };
-            break;
-          }
-        }
-
-        if (!state.active_shot && !state.scorer_popup) {
-          if (state.match_phase === "h1" && state.match_elapsed >= 9.0) {
-            state.match_phase = "ht";
-            state.ht_elapsed = 0;
-          } else if (state.match_phase === "h2" && state.match_elapsed >= 18.0) {
-            state.match_phase = "ft";
-            applyMatchRankDeltaIfNeeded();
-          }
-        }
-      } else if (state.match_phase === "ht") {
-        state.ht_elapsed += dt;
-        if (state.ht_elapsed >= 3.0) {
-          state.match_phase = "h2";
-          state.match_elapsed = 9.0;
-        }
-      }
-    }
-
-    function animationLoop(nowMs) {
-      const dt = Math.min(0.1, Math.max(0, (nowMs - lastFrameTime) / 1000));
+    function mainLoop(nowMs) {
+      const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
       lastFrameTime = nowMs;
 
       if (!state.active_reveal && state.reveal_queue.length > 0) {
@@ -3643,25 +3967,26 @@
 
       if (state.active_reveal) {
         renderRevealModal(nowMs);
+      } else {
+        document.getElementById("revealModal").classList.add("hidden");
       }
 
-      updateMatchSimulation(dt);
-
-      if (state.view_mode === "ranked" && state.ranked_screen_mode === "arena") {
-        renderMatchPitchCanvas();
-        if (nowMs - lastHudSyncTime > 250) {
-          lastHudSyncTime = nowMs;
-          renderHud();
+      if (state.live_match) {
+        stepLiveMatchEngine(state.live_match, dt);
+        if (state.view_mode === "ranked" && state.ranked_screen_mode === "arena") {
+          renderMatchPitchCanvas();
         }
       }
 
-      requestAnimationFrame(animationLoop);
+      requestAnimationFrame(mainLoop);
     }
 
-    // Boot
-    loadInitialSave();
-    renderAll();
-    requestAnimationFrame(animationLoop);
+    window.addEventListener("DOMContentLoaded", () => {
+      loadInitialSave();
+      bindEvents();
+      renderAll();
+      requestAnimationFrame(mainLoop);
+    });
   </script>
 </body>
 </html>
