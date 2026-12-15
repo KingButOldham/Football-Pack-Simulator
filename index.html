@@ -359,12 +359,32 @@
           </div>
 
           <div id="h2hRoomControls" class="hidden flex-wrap items-center gap-2">
-            <input id="inputRoomCode" type="text" maxlength="6" placeholder="Room Code" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs font-mono uppercase text-white w-36" />
+            <input id="inputRoomCode" type="text" maxlength="6" placeholder="Room Code" aria-label="Room code" class="px-3 py-1.5 rounded-lg bg-[#101624] border border-[#384460] focus:border-[#f5c642] outline-none text-xs font-mono uppercase text-white w-36" />
             <button id="btnJoinRoomCode" class="px-3.5 py-1.5 rounded-lg bg-[#1a3a56] hover:bg-[#224c70] border border-[#40d6ff] text-xs font-bold text-[#c7f2ff] cursor-pointer">Join Room Code</button>
             <div id="activeRoomPill" class="text-xs font-bold text-[#ba76ff] px-2.5 py-1 rounded-lg bg-[#101624] border border-[#2c3852]">
               No active H2H room
             </div>
           </div>
+
+          <section id="publicRoomsPanel" class="hidden rounded-xl bg-[#101624] border border-[#2c3852] p-3" aria-labelledby="publicRoomsHeading">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 id="publicRoomsHeading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#ba76ff]">Public Head-to-Head Rooms</h3>
+              <span class="text-xs font-bold text-[#94a0b8]">Up to 10 open rooms</span>
+            </div>
+            <div id="onlineAuthPanel" class="mb-3 rounded-lg border border-[#384460] bg-[#161c2c] p-3">
+              <p id="onlineAuthStatus" class="mb-2 text-xs text-[#94a0b8]">Sign in to host or join a real online room.</p>
+              <div id="onlineAuthForm" class="flex flex-wrap items-end gap-2">
+                <label class="grid gap-1 text-[11px] font-semibold text-[#94a0b8]">Display name<input id="onlinePlayerName" maxlength="24" autocomplete="nickname" class="rounded-md border border-[#384460] bg-[#0c101a] px-2 py-1.5 text-xs text-white" /></label>
+                <label class="grid gap-1 text-[11px] font-semibold text-[#94a0b8]">Email<input id="onlineEmail" type="email" autocomplete="email" class="rounded-md border border-[#384460] bg-[#0c101a] px-2 py-1.5 text-xs text-white" /></label>
+                <label class="grid gap-1 text-[11px] font-semibold text-[#94a0b8]">Password<input id="onlinePassword" type="password" autocomplete="current-password" class="rounded-md border border-[#384460] bg-[#0c101a] px-2 py-1.5 text-xs text-white" /></label>
+                <button id="onlineSignIn" class="rounded-md border border-[#40d6ff] px-3 py-1.5 text-xs font-bold text-[#c7f2ff]">Sign in</button>
+                <button id="onlineSignUp" class="rounded-md border border-[#ba76ff] px-3 py-1.5 text-xs font-bold text-[#e7ceff]">Create account</button>
+              </div>
+              <button id="onlineSignOut" class="hidden rounded-md border border-[#384460] px-3 py-1.5 text-xs font-bold text-[#dce4f2]">Sign out</button>
+            </div>
+            <div id="publicRoomsList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2"></div>
+            <p class="mt-2 text-[11px] text-[#94a0b8]">Live public rooms hosted by signed-in players. Share the six-character code with friends anywhere.</p>
+          </section>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div id="arenaProgAi" class="rounded-xl bg-[#101624] border border-[#2c3852] p-2"></div>
@@ -1881,7 +1901,8 @@
       const isLongFinesseAttempt = shotStyle === "finesse" && distToGoal <= 0.54;
       const miracleChance = Math.min(0.45, 0.04 + ovrNorm * 0.14 + (shotPs ? 0.05 : 0));
       const miracleTriggered = Math.random() < miracleChance;
-      const forceGoal = isLongFinesseAttempt ? (Math.random() < 0.40) : (miracleTriggered && Math.random() < 0.65);
+      const closeRangeFinishChance = Math.min(0.64, 0.24 + proximityFactor * 0.27 + ovrNorm * 0.07 + (isStriker ? 0.13 : 0) + (finisherLvl > 0 ? 0.08 : 0));
+      const forceGoal = isLongFinesseAttempt ? (Math.random() < 0.40) : (Math.random() < closeRangeFinishChance || (miracleTriggered && Math.random() < 0.65));
 
       if (miracleTriggered) {
         setActorBadge(carrier, shotPs ? `✦ MIRACLE ${shotPs.name.toUpperCase()}` : "✦ MIRACLE SHOT", "#f5c642", 1.35);
@@ -2103,11 +2124,11 @@
               targetY = isHome ? Math.max(0.16, act.homeY - 0.24 - ovrNorm * 0.04) : Math.min(0.84, act.homeY + 0.24 + ovrNorm * 0.04);
             } else {
               const isFullback = act.pos.includes("LB") || act.pos.includes("RB") || act.pos.includes("WB");
-              const defX = isLeftSide ? 0.08 + Math.random() * 0.16 : isRightSide ? 0.76 + Math.random() * 0.16 : 0.20 + Math.random() * 0.60;
-              targetX = defX;
-              targetY = isFullback
-                ? (isHome ? Math.max(0.24, act.homeY - 0.20) : Math.min(0.76, act.homeY + 0.20))
-                : (isHome ? 0.22 + Math.random() * 0.20 : 0.58 + Math.random() * 0.20);
+              const ballSideShift = Math.max(-0.08, Math.min(0.08, (ball.x - act.homeX) * 0.12));
+              targetX = Math.max(0.06, Math.min(0.94, act.homeX + ballSideShift + (isFullback ? (isLeftSide ? -0.025 : 0.025) : 0)));
+              targetY = isHome
+                ? Math.max(0.12, act.homeY - (isFullback ? 0.12 : 0.035))
+                : Math.min(0.88, act.homeY + (isFullback ? 0.12 : 0.035));
             }
 
             act.committedTargetX = Math.max(0.06, Math.min(0.94, targetX));
@@ -2129,15 +2150,27 @@
               .filter((f) => f.pos !== "GK")
               .sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y));
             const isLooseBall = !owner && !ball.gkHoldActorId;
-            const presserCount = isLooseBall ? 4 : 2;
+            const presserCount = isLooseBall ? 2 : 1;
             const isAssignedPresser = sortedPressers.slice(0, presserCount).some((p) => p.id === act.id);
+            const isBackLine = ["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(act.pos);
 
-            if (isAssignedPresser && (isLooseBall || distToBall < 0.42 + ovrNorm * 0.08)) {
+            if (act.pos === "GK") {
+              targetX = Math.max(0.42, Math.min(0.58, act.homeX + (ball.x - act.homeX) * 0.08));
+              targetY = act.homeY;
+            } else if (isAssignedPresser && (!isBackLine || distToBall < 0.22) && (isLooseBall || distToBall < 0.31 + ovrNorm * 0.05)) {
               targetX = ball.x;
               targetY = ball.y;
               if (isLooseBall && distToBall < 0.20 && Math.random() < dt * (3.0 + ovrNorm * 1.2)) {
                 maybeTriggerActorPlaystyle(act, "trap", "#f5c642", 1.15);
               }
+            } else if (isBackLine) {
+              const lateralShift = Math.max(-0.055, Math.min(0.055, (ball.x - act.homeX) * 0.18));
+              const lineShift = Math.max(-0.035, Math.min(0.035, (ball.y - 0.5) * 0.07));
+              act.committedTargetX = Math.max(0.06, Math.min(0.94, act.homeX + lateralShift));
+              act.committedTargetY = Math.max(0.08, Math.min(0.92, act.homeY + lineShift));
+              act.runCommitTimer = 0.55;
+              targetX = act.committedTargetX;
+              targetY = act.committedTargetY;
             } else if (["CAM", "LAM", "RAM"].includes(act.pos)) {
               act.committedTargetX = Math.max(0.14, Math.min(0.86, 0.5 + (ball.x - 0.5) * 0.55 + (Math.random() - 0.5) * 0.22));
               act.committedTargetY = isHome ? 0.32 + Math.random() * 0.14 : 0.54 + Math.random() * 0.14;
@@ -2145,10 +2178,10 @@
               targetX = act.committedTargetX;
               targetY = act.committedTargetY;
             } else {
-              const zoneY = isHome ? -0.04 : 0.04;
-              const wideSpread = act.homeX < 0.35 ? -0.10 : act.homeX > 0.65 ? 0.10 : 0;
-              const driftX = (Math.random() - 0.5) * 0.16 + wideSpread;
-              act.committedTargetX = Math.max(0.06, Math.min(0.94, act.homeX + (ball.x - act.homeX) * 0.26 + driftX));
+              const zoneY = isHome ? -0.025 : 0.025;
+              const wideSpread = act.homeX < 0.35 ? -0.04 : act.homeX > 0.65 ? 0.04 : 0;
+              const driftX = (Math.random() - 0.5) * 0.08 + wideSpread;
+              act.committedTargetX = Math.max(0.06, Math.min(0.94, act.homeX + (ball.x - act.homeX) * 0.20 + driftX));
               act.committedTargetY = Math.max(0.10, Math.min(0.90, act.homeY + zoneY + (ball.y - 0.5) * 0.12));
               act.runCommitTimer = 0.90 + Math.random() * 0.25;
               targetX = act.committedTargetX;
@@ -2162,6 +2195,7 @@
         const chasingLoose = !owner && !ball.gkHoldActorId && Math.hypot(ball.x - act.x, ball.y - act.y) < 0.30;
         // Higher OVR runs noticeably faster with crisp scaling
         let speed = 0.20 + ovrNorm * 0.11 + rapidLvl * 0.025 + relLvl * 0.016;
+        if (["CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB"].includes(act.pos)) speed *= 0.92;
         if (chasingLoose) speed *= 1.14;
         if (act.throughBoostTimer > 0) speed *= 1.26;
         if (act.badgeText && act.badgeText.includes("MIRACLE")) speed *= 1.15;
@@ -2281,12 +2315,13 @@
             }
           }
 
-          const defOvrBoost = Math.max(0, (primaryDef.ovr - 114) * 0.85);
-          const ownOvrBoost = Math.max(0, (owner.ovr - 114) * 0.90);
+      const defOvrBoost = Math.max(0, (primaryDef.ovr - 114) * 0.55);
+      const ownOvrBoost = Math.max(0, (owner.ovr - 114) * 0.90);
+
           const defMiracle = Math.random() < Math.max(0.02, (primaryDef.ovr - 114) * 0.018) ? 7.5 : 0;
           const ownMiracle = Math.random() < Math.max(0.02, (owner.ovr - 114) * 0.020) ? 8.0 : 0;
 
-          const defPhys = antLvl * 2.5 + psLevel(primaryDef, "Relentless") * 1.7 + (pressers.length - 1) * 2.2;
+          const defPhys = antLvl * 1.7 + psLevel(primaryDef, "Relentless") * 1.1 + (pressers.length - 1) * 1.3;
           const carrierEsc = psLevel(owner, "Rapid") * 1.8 + psLevel(owner, "Tiki-Taka") * 1.2;
           const carrierScore = owner.ovr + ownOvrBoost + carrierEsc + ownMiracle + (Math.random() * 6 - 3);
           const defScore = primaryDef.ovr + defOvrBoost + defPhys + defMiracle + (Math.random() * 6 - 3);
@@ -2784,6 +2819,10 @@
       return out;
     }
 
+    function renderPublicRooms() {
+      if (window.refreshOnlineRooms) window.refreshOnlineRooms();
+    }
+
     function clearMatchPreview(statusText = "Cleared match pitch.") {
       state.live_match = null;
       state.room_status_msg = statusText;
@@ -2800,19 +2839,15 @@
         return;
       }
 
+      if (state.ranked_mode === "h2h" && (!state.h2h_room || state.h2h_room.role !== "host" || !state.h2h_room.peerTeam)) {
+        state.room_status_msg = "[!] Host a room and wait for a real player to join before starting.";
+        renderAll();
+        return;
+      }
       document.getElementById("matchGoalsFeed").innerHTML = `<p class="text-[#94a0b8]">Live 11v11 match underway — passes, through balls, traps &amp; goals...</p>`;
 
       if (state.ranked_mode === "h2h") {
-        if (!state.h2h_room) {
-          const code = generateRoomCode();
-          state.h2h_room = {
-            code,
-            role: "host",
-            peerName: "Online Rival XI",
-            peerOvr: Math.max(114, Math.min(124, squadOvr + (Math.floor(Math.random() * 3) - 1))),
-          };
-        }
-        const awayTeam = buildAiOpponentSquad(state.h2h_room.peerOvr, state.h2h_rp, state.selected_formation);
+        const awayTeam = state.h2h_room.peerTeam;
         awayTeam.team_name = state.h2h_room.peerName;
         awayTeam.squad_ovr = state.h2h_room.peerOvr;
         state.live_match = createLiveMatchEngine(localTeam, awayTeam, "h2h");
@@ -3375,6 +3410,8 @@
         document.getElementById("btnHostH2hRoom").classList.toggle("hidden", !isH2h);
         document.getElementById("h2hRoomControls").classList.toggle("hidden", !isH2h);
         document.getElementById("h2hRoomControls").classList.toggle("flex", isH2h);
+        document.getElementById("publicRoomsPanel").classList.toggle("hidden", !isH2h);
+        if (isH2h) renderPublicRooms();
 
         if (isH2h) {
           const roomPill = document.getElementById("activeRoomPill");
@@ -3912,6 +3949,21 @@
         renderAll();
       });
 
+      document.getElementById("publicRoomsList").addEventListener("click", (event) => {
+        const joinButton = event.target.closest("[data-join-public-room]");
+        if (!joinButton) return;
+        const room = PUBLIC_H2H_ROOMS.find((entry) => entry.code === joinButton.dataset.joinPublicRoom);
+        if (!room) return;
+        state.h2h_room = {
+          code: room.code,
+          role: "guest",
+          peerName: room.name,
+          peerOvr: room.ovr,
+        };
+        state.room_status_msg = `Joined public demo room [${room.code}] vs ${room.name}.`;
+        renderAll();
+      });
+
       document.getElementById("btnJoinRoomCode").addEventListener("click", () => {
         const rawCode = (document.getElementById("inputRoomCode").value || "").trim().toUpperCase();
         if (rawCode.length < 4) {
@@ -3972,7 +4024,7 @@
       }
 
       if (state.live_match) {
-        stepLiveMatchEngine(state.live_match, dt);
+        if (!window.onlineIsSpectator?.()) stepLiveMatchEngine(state.live_match, dt);
         if (state.view_mode === "ranked" && state.ranked_screen_mode === "arena") {
           renderMatchPitchCanvas();
         }
@@ -3981,12 +4033,268 @@
       requestAnimationFrame(mainLoop);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      loadInitialSave();
+      window.onlineGetTeam = () => buildLocalTeam(computeSquadOvr());
+      window.onlineGetOvr = () => computeSquadOvr();
+      window.onlineSetRoom = (room) => {
+        state.ranked_mode = "h2h";
+        state.ranked_screen_mode = "arena";
+        state.h2h_room = room;
+        state.live_match = null;
+        state.room_status_msg = room.role === "host"
+          ? `Room ${room.code} is open. Share the code and wait for a rival.`
+          : `Joined ${room.hostName}'s room ${room.code}. Waiting for the host to start.`;
+        renderAll();
+      };
+      window.onlineClearRoom = () => {
+        state.h2h_room = null;
+        state.live_match = null;
+        state.room_status_msg = "Signed out of the online room.";
+        renderAll();
+      };
+      window.onlineApplyMatchState = (engine) => {
+        if (!engine || !Array.isArray(engine.actors) || !engine.ball) return;
+        state.live_match = engine;
+        renderMatchPitchCanvas();
+        if (engine.phase === "ft") {
+          state.room_status_msg = `Full time: ${engine.homeTeam.team_name} ${engine.homeScore}–${engine.awayScore} ${engine.awayTeam.team_name}`;
+          renderAll();
+        }
+      };
+      window.onlineGetMatchState = () => state.live_match;
+      window.onlineIsSpectator = () => Boolean(state.h2h_room?.role === "guest");
+
+      window.addEventListener("DOMContentLoaded", () => {
+        loadInitialSave();
       bindEvents();
       renderAll();
       requestAnimationFrame(mainLoop);
     });
+  </script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const statusEl = document.getElementById("onlineAuthStatus");
+    const authForm = document.getElementById("onlineAuthForm");
+    const signOutButton = document.getElementById("onlineSignOut");
+    const roomsList = document.getElementById("publicRoomsList");
+    let supabase;
+    let currentUser = null;
+    let activeRoom = null;
+    let roomChannel = null;
+    let lastPublishedAt = 0;
+    let finishPublished = false;
+
+    const setStatus = (message, isError = false) => {
+      statusEl.textContent = message;
+      statusEl.className = `mb-2 text-xs ${isError ? "text-[#ff9aa6]" : "text-[#94a0b8]"}`;
+    };
+
+    const playerName = () => document.getElementById("onlinePlayerName").value.trim().slice(0, 24);
+    const roomCode = () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+    const getSquadPayload = () => window.onlineGetTeam?.();
+
+    function renderRooms(rooms) {
+      roomsList.replaceChildren();
+      if (!rooms.length) {
+        const empty = document.createElement("p");
+        empty.className = "col-span-full rounded-lg border border-dashed border-[#384460] px-3 py-4 text-center text-xs text-[#94a0b8]";
+        empty.textContent = currentUser ? "No open rooms yet. Host one and share its code with a friend." : "Sign in to browse rooms hosted by players around the world.";
+        roomsList.append(empty);
+        return;
+      }
+      for (const room of rooms.slice(0, 10)) {
+        const article = document.createElement("article");
+        article.className = "flex items-center justify-between gap-2 rounded-lg border border-[#2c3852] bg-[#161c2c] px-2.5 py-2";
+        const details = document.createElement("div");
+        details.className = "min-w-0";
+        const name = document.createElement("p");
+        name.className = "truncate text-xs font-bold text-[#dce4f2]";
+        name.textContent = room.host_name;
+        const code = document.createElement("p");
+        code.className = "text-[11px] font-mono text-[#94a0b8]";
+        code.textContent = `${room.code} · ${room.host_ovr} OVR`;
+        details.append(name, code);
+        const join = document.createElement("button");
+        join.type = "button";
+        join.dataset.joinPublicRoom = room.code;
+        join.setAttribute("aria-label", `Join ${room.host_name}, room ${room.code}`);
+        join.className = "shrink-0 rounded-md border border-[#ba76ff] px-2 py-1 text-[11px] font-extrabold text-[#ba76ff] hover:bg-[#231836]";
+        join.textContent = "Join";
+        article.append(details, join);
+        roomsList.append(article);
+      }
+    }
+
+    async function refreshOnlineRooms() {
+      if (!supabase) return;
+      if (!currentUser) {
+        renderRooms([]);
+        return;
+      }
+      const { data, error } = await supabase.rpc("list_public_ranked_rooms");
+      if (error) {
+        setStatus("Could not load online rooms. Please try again.", true);
+        return;
+      }
+      renderRooms(data || []);
+    }
+    window.refreshOnlineRooms = refreshOnlineRooms;
+
+    function updateAuthUI() {
+      authForm.classList.toggle("hidden", Boolean(currentUser));
+      signOutButton.classList.toggle("hidden", !currentUser);
+      if (currentUser) {
+        setStatus(`Signed in as ${currentUser.email}. Your room is available to friends worldwide.`);
+      } else {
+        setStatus("Sign in to host or join a real online room.");
+      }
+      refreshOnlineRooms();
+    }
+
+    async function watchRoom(room) {
+      activeRoom = room;
+      finishPublished = false;
+      lastPublishedAt = 0;
+      if (roomChannel) await supabase.removeChannel(roomChannel);
+      window.onlineSetRoom(room);
+      roomChannel = supabase.channel(`ranked-room-${room.id}`).on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "ranked_match_rooms", filter: `id=eq.${room.id}`,
+      }, ({ new: updated }) => {
+        if (room.role === "host" && updated.guest_id && updated.guest_squad) {
+          const guestTeam = updated.guest_squad;
+          activeRoom = { ...activeRoom, peerTeam: guestTeam, peerName: updated.guest_name, peerOvr: updated.guest_ovr };
+          window.onlineSetRoom(activeRoom);
+          setStatus(`${updated.guest_name} joined your room. Start the match when ready.`);
+        }
+        if (updated.game_state) {
+          window.onlineApplyMatchState(updated.game_state);
+        }
+      }).subscribe();
+
+      const { data } = await supabase.from("ranked_match_rooms").select("id,code,host_name,host_ovr,host_squad,guest_id,guest_name,guest_ovr,guest_squad,game_state,status").eq("id", room.id).maybeSingle();
+      if (data) {
+        if (room.role === "host" && data.guest_squad) {
+          activeRoom = { ...activeRoom, peerTeam: data.guest_squad, peerName: data.guest_name, peerOvr: data.guest_ovr };
+          window.onlineSetRoom(activeRoom);
+        }
+        if (data.game_state) window.onlineApplyMatchState(data.game_state);
+      }
+    }
+
+    async function hostRoom() {
+      if (!currentUser) return setStatus("Sign in first to host a room.", true);
+      const squad = getSquadPayload();
+      if (!squad || squad.players?.length !== 11) return setStatus("Fill all 11 squad positions before hosting.", true);
+      const hostName = playerName() || currentUser.user_metadata?.display_name || currentUser.email.split("@")[0].slice(0, 24);
+      let result;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        result = await supabase.from("ranked_match_rooms").insert({
+          code: roomCode(), host_id: currentUser.id, host_name: hostName,
+          host_ovr: window.onlineGetOvr(), host_squad: squad, status: "waiting",
+        }).select("id,code,host_name,host_ovr").single();
+        if (!result.error || !String(result.error.code).includes("23505")) break;
+      }
+      if (result.error) return setStatus("Could not create a room. Check your sign-in and try again.", true);
+      const room = { id: result.data.id, code: result.data.code, role: "host", hostName, peerName: "Waiting for rival", peerOvr: 0 };
+      await watchRoom(room);
+      setStatus(`Room ${room.code} is live. Share the code with your friend.`);
+      await refreshOnlineRooms();
+    }
+
+    async function joinRoom(code) {
+      if (!currentUser) return setStatus("Sign in first to join a room.", true);
+      if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return setStatus("Enter a valid six-character room code.", true);
+      const squad = getSquadPayload();
+      if (!squad || squad.players?.length !== 11) return setStatus("Fill all 11 squad positions before joining.", true);
+      const guestName = playerName() || currentUser.user_metadata?.display_name || currentUser.email.split("@")[0].slice(0, 24);
+      const { data: room, error } = await supabase.rpc("join_ranked_room", {
+        p_code: code, p_player_name: guestName, p_player_ovr: window.onlineGetOvr(), p_player_squad: squad,
+      });
+      if (error || !room) return setStatus("Room unavailable, full, or expired. Refresh and try another.", true);
+      await watchRoom({
+        id: room.id, code: room.code, role: "guest", hostName: room.host_name,
+        peerName: room.host_name, peerOvr: room.host_ovr, peerTeam: room.host_squad,
+      });
+      setStatus(`Joined ${room.host_name}. Waiting for the host to kick off.`);
+    }
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("#onlineSignIn")) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        const email = document.getElementById("onlineEmail").value.trim();
+        const password = document.getElementById("onlinePassword").value;
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) return setStatus("Sign in failed. Check your details or confirm your email.", true);
+        currentUser = data.user; updateAuthUI(); return;
+      }
+      if (target.closest("#onlineSignUp")) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        const email = document.getElementById("onlineEmail").value.trim();
+        const password = document.getElementById("onlinePassword").value;
+        const name = playerName();
+        if (!name) return setStatus("Add a display name before creating your account.", true);
+        if (password.length < 8) return setStatus("Use a password with at least 8 characters.", true);
+        const { data, error } = await supabase.auth.signUp({ email, password, options: {
+          emailRedirectTo: config.redirectUrl || `${window.location.origin}/auth/callback`,
+          data: { display_name: name },
+        } });
+        if (error) return setStatus("Account creation failed. Check the email and password requirements.", true);
+        if (!data.session) return setStatus("Check your email to confirm your account, then sign in.");
+        currentUser = data.user; updateAuthUI(); return;
+      }
+      if (target.closest("#onlineSignOut")) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        await supabase.auth.signOut();
+        if (roomChannel) await supabase.removeChannel(roomChannel);
+        roomChannel = null; currentUser = null; activeRoom = null;
+        window.onlineClearRoom?.(); updateAuthUI(); return;
+      }
+      if (target.closest("#btnHostH2hRoom")) {
+        event.preventDefault(); event.stopImmediatePropagation(); await hostRoom(); return;
+      }
+      if (target.closest("#btnJoinRoomCode")) {
+        event.preventDefault(); event.stopImmediatePropagation(); await joinRoom(document.getElementById("inputRoomCode").value.trim().toUpperCase()); return;
+      }
+      const publicJoin = target.closest("[data-join-public-room]");
+      if (publicJoin) {
+        event.preventDefault(); event.stopImmediatePropagation(); await joinRoom(publicJoin.dataset.joinPublicRoom);
+      }
+    }, true);
+
+    setInterval(async () => {
+      if (!supabase || !activeRoom || activeRoom.role !== "host") return;
+      const now = Date.now();
+      const engine = window.onlineGetMatchState?.();
+      if (!engine || engine.modeKind !== "h2h" || (engine.phase === "ft" && finishPublished) || now - lastPublishedAt < 1200) return;
+      lastPublishedAt = now;
+      const { error } = await supabase.rpc("publish_ranked_match_state", {
+        p_room_id: activeRoom.id,
+        p_game_state: engine,
+        p_finished: engine.phase === "ft",
+      });
+      if (error) setStatus("Match is running locally, but live sync was interrupted.", true);
+      else if (engine.phase === "ft") finishPublished = true;
+    }, 1200);
+
+    try {
+      const configResponse = await fetch("/api/runtime-config", { cache: "no-store" });
+      const config = await configResponse.json();
+      if (!configResponse.ok) throw new Error("configuration unavailable");
+      supabase = createClient(config.url, config.key, { auth: { flowType: "pkce", autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
+      const { data } = await supabase.auth.getUser();
+      currentUser = data.user;
+      supabase.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        updateAuthUI();
+      });
+      updateAuthUI();
+      setInterval(refreshOnlineRooms, 15000);
+    } catch {
+      setStatus("Online play is unavailable right now. Try refreshing the page.", true);
+      renderRooms([]);
+    }
   </script>
 </body>
 </html>
